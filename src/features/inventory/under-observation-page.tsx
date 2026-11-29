@@ -3,6 +3,7 @@ import { Gavel, Loader2 } from 'lucide-react';
 import { useState } from 'react';
 import { toast } from 'sonner';
 import { DataTable } from '@/components/shared/data-table';
+import { useListState } from '@/hooks/use-list-state';
 import { DateRangePicker } from '@/components/shared/date-range-picker';
 import { PageHeader } from '@/components/shared/page-header';
 import { DetailList } from '@/components/shared/panel';
@@ -265,6 +266,7 @@ function HoldSheet({
 
 export function UnderObservationPage() {
   const { isSuperAdmin, me } = useAuth();
+  const paging = useListState();
   const [status, setStatus] = useState<StockHoldStatus | 'all'>('all');
   const [search, setSearch] = useState('');
   const [reason, setReason] = useState<StockHoldReason | typeof ALL>(ALL);
@@ -366,6 +368,9 @@ export function UnderObservationPage() {
       <DataTable
         columns={columns}
         data={holds.data}
+        list={paging}
+        clientPagination
+        searchable={false}
         isLoading={holds.isLoading}
         isFetching={holds.isFetching}
         error={holds.error}
@@ -376,7 +381,13 @@ export function UnderObservationPage() {
         emptyTitle={status === 'open' ? 'Nothing under observation' : 'Nothing here'}
         toolbar={
           <>
-            <Tabs value={status} onValueChange={(v) => setStatus(v as StockHoldStatus | 'all')}>
+            <Tabs
+              value={status}
+              onValueChange={(v) => {
+                setStatus(v as StockHoldStatus | 'all');
+                paging.setPage(1);
+              }}
+            >
               <TabsList>
                 {STATUS_TABS.map((t) => (
                   <TabsTrigger key={t.value} value={t.value} className={ACTIVE_TAB}>

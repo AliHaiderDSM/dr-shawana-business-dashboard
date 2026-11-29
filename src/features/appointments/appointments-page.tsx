@@ -22,7 +22,6 @@ import {
 import { useMemo, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router';
 import { toast } from 'sonner';
-import { cn } from '@/lib/utils';
 import { ConfirmDialog } from '@/components/shared/confirm-dialog';
 import { DataTable } from '@/components/shared/data-table';
 import { DateRangeFilter, enumOptions, FilterSelect } from '@/components/shared/list-filters';
@@ -61,6 +60,7 @@ import { AppointmentCalendar } from './appointment-calendar';
 import { AppointmentFormSheet } from './appointment-form-sheet';
 import { ClinicalSheet, type ClinicalTarget } from './clinical-sheet';
 import { StatusDialog, type StatusChange } from './status-dialog';
+import { VisitCell } from './visit-cell';
 
 const CALENDAR_KEYS = new Set(['view', 'span', 'day']);
 const SUMMARY_KEYS = new Set(['doctorId', 'status', 'mode', 'visitType', 'bhrtStatus', 'repeat', 'search']);
@@ -218,21 +218,7 @@ export function AppointmentsPage() {
       id: 'visit',
       header: 'Visit',
       accessorFn: (a) => `${MODE_LABELS[a.mode]} / ${VISIT_LABELS[a.visitType]}`,
-      cell: ({ row }) => (
-        <div className="flex flex-col items-start gap-1 text-sm">
-          <span>{MODE_LABELS[row.original.mode]}</span>
-          <span
-            className={cn(
-              'rounded-full border px-2 py-0.5 text-[11px] leading-none font-medium',
-              row.original.visitType === 'followup'
-                ? 'border-info/30 bg-info-soft text-info-soft-foreground'
-                : 'border-success/30 bg-success-soft text-success-soft-foreground',
-            )}
-          >
-            {VISIT_LABELS[row.original.visitType]}
-          </span>
-        </div>
-      ),
+      cell: ({ row }) => <VisitCell mode={row.original.mode} visitType={row.original.visitType} />,
     },
     {
       id: 'receivedAmount',

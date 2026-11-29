@@ -1,6 +1,7 @@
 import type { ColumnDef } from '@tanstack/react-table';
 import { useState } from 'react';
 import { DataTable } from '@/components/shared/data-table';
+import { useListState } from '@/hooks/use-list-state';
 import { DateRangePicker } from '@/components/shared/date-range-picker';
 import { PageHeader } from '@/components/shared/page-header';
 import { StatCard } from '@/components/shared/stat-card';
@@ -97,6 +98,7 @@ function TransferSheet({ transfer, onClose }: { transfer: StockOutTransfer | nul
 export function StockOutReportPage() {
   const [range, setRange] = useState<{ from?: string; to?: string }>({});
   const [toBranchId, setToBranchId] = useState<string>(ALL);
+  const paging = useListState();
   const [status, setStatus] = useState<StockOutReportStatus>('all');
   const [open, setOpen] = useState<StockOutTransfer | null>(null);
   const report = useStockOutReport({
@@ -225,6 +227,9 @@ export function StockOutReportPage() {
       <DataTable
         columns={columns}
         data={report.data}
+        list={paging}
+        clientPagination
+        searchable={false}
         isLoading={report.isLoading}
         isFetching={report.isFetching}
         error={report.error}
@@ -237,7 +242,13 @@ export function StockOutReportPage() {
         emptyDescription="Stock sent against approved requests shows here."
         toolbar={
           <>
-            <Tabs value={status} onValueChange={(v) => setStatus(v as StockOutReportStatus)}>
+            <Tabs
+              value={status}
+              onValueChange={(v) => {
+                setStatus(v as StockOutReportStatus);
+                paging.setPage(1);
+              }}
+            >
               <TabsList>
                 <TabsTrigger value="all">All</TabsTrigger>
                 <TabsTrigger value="on_the_way">On the way</TabsTrigger>

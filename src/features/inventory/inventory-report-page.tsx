@@ -17,7 +17,7 @@ import { cn } from '@/lib/utils';
 import { Link, useNavigate } from 'react-router';
 import { useInventoryReport, type InventoryReport } from '@redux/features/inventory';
 
-type ReportRow = InventoryReport['rows'][number] & { isTotal?: boolean };
+type ReportRow = InventoryReport['rows'][number] & { isTotal?: boolean; serial?: number };
 type QuantityKey = keyof InventoryReport['totals'];
 type BranchPart = 'sent' | 'sold' | 'booked' | 'returned' | 'writtenOff' | 'inBranch';
 
@@ -108,10 +108,10 @@ const columnsFor = (
     id: 'sr',
     header: 'Sr.',
     meta: { hideable: false },
-    accessorFn: (r, index) => (r.isTotal ? '' : index + 1),
+    accessorFn: (r) => (r.isTotal ? '' : r.serial),
     cell: ({ row }) =>
       row.original.isTotal ? null : (
-        <span className="text-muted-foreground tabular-nums">{row.index + 1}</span>
+        <span className="text-muted-foreground tabular-nums">{row.original.serial}</span>
       ),
   },
   {
@@ -324,7 +324,7 @@ export function InventoryReportPage() {
   const rows: ReportRow[] =
     shown.length && totals
       ? [
-          ...shown,
+          ...shown.map((r, index) => ({ ...r, serial: index + 1 })),
           {
             productId: 'total',
             name: 'Total',
@@ -352,6 +352,10 @@ export function InventoryReportPage() {
       <DataTable
         columns={columns}
         data={report.data ? rows : undefined}
+        list={list}
+        clientPagination
+        searchable={false}
+        pinnedRow={(r) => Boolean(r.isTotal)}
         isLoading={report.isLoading}
         isFetching={report.isFetching}
         error={report.error}

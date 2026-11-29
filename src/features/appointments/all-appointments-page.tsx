@@ -18,6 +18,7 @@ import {
   type AllBranchesAppointment,
 } from '@redux/features/appointments';
 import { appointmentNumber, MODE_LABELS, STATUS_LABELS, timeLabel, VISIT_LABELS } from './constants';
+import { VisitCell } from './visit-cell';
 
 export const branchAppointmentColumns = (
   list: ListState,
@@ -86,11 +87,7 @@ export const branchAppointmentColumns = (
     id: 'visit',
     header: 'Visit',
     accessorFn: (a) => `${MODE_LABELS[a.mode]} / ${VISIT_LABELS[a.visitType]}`,
-    cell: ({ row }) => (
-      <div className="text-sm">
-        {MODE_LABELS[row.original.mode]} · {VISIT_LABELS[row.original.visitType]}
-      </div>
-    ),
+    cell: ({ row }) => <VisitCell mode={row.original.mode} visitType={row.original.visitType} />,
   },
   {
     id: 'fee',

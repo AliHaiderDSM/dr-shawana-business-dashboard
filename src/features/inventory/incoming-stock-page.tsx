@@ -18,6 +18,7 @@ import { toast } from 'sonner';
 import { EmptyState } from '@/components/shared/empty-state';
 import { ErrorState } from '@/components/shared/error-state';
 import { PageHeader } from '@/components/shared/page-header';
+import { PageNumbers } from '@/components/shared/page-numbers';
 import { StatusBadge } from '@/components/shared/status-badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -25,7 +26,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { toastError } from '@/lib/api/errors';
 import { useAuth } from '@/lib/auth/auth-context';
-import { formatDate, formatDateTime, formatQuantity, isoDate } from '@/lib/format';
+import { formatCount, formatDate, formatDateTime, formatQuantity, isoDate } from '@/lib/format';
 import { TraceNumber } from '@/features/trace/trace-page';
 import {
   useIncomingStock,
@@ -338,10 +339,17 @@ function TransferCard({ transfer, canReceive }: { transfer: IncomingStock; canRe
   );
 }
 
+const CARDS_PER_PAGE = 10;
+
 export function IncomingStockPage() {
   const { me, isSuperAdmin } = useAuth();
   const [status, setStatus] = useState<'waiting' | 'received' | 'all'>('waiting');
   const transfers = useIncomingStock(status === 'all' ? undefined : status);
+  const [page, setPage] = useState(1);
+  const all = transfers.data ?? [];
+  const totalPages = Math.max(1, Math.ceil(all.length / CARDS_PER_PAGE));
+  const currentPage = Math.min(page, totalPages);
+  const visible = all.slice((currentPage - 1) * CARDS_PER_PAGE, currentPage * CARDS_PER_PAGE);
   const canReceive = !isSuperAdmin && me?.role === 'branch_admin';
   const outgoing = isSuperAdmin || me?.role === 'warehouse_keeper';
 
@@ -357,7 +365,14 @@ export function IncomingStockPage() {
               : 'Stock sent to your branch, from the Super Admin stock or another branch. Your branch admin checks and receives it.'
         }
       />
-      <Tabs className="mb-4" value={status} onValueChange={(v) => setStatus(v as typeof status)}>
+      <Tabs
+        className="mb-4"
+        value={status}
+        onValueChange={(v) => {
+          setStatus(v as typeof status);
+          setPage(1);
+        }}
+      >
         <TabsList>
           <TabsTrigger value="waiting">Waiting</TabsTrigger>
           <TabsTrigger value="received">Received</TabsTrigger>
@@ -383,9 +398,16 @@ export function IncomingStockPage() {
         />
       ) : (
         <div className="space-y-4">
-          {(transfers.data ?? []).map((t) => (
+          {visible.map((t) => (
             <TransferCard key={`${t.transferNo}-${t.toBranch.id}`} transfer={t} canReceive={canReceive} />
           ))}
+          <div className="flex flex-col gap-3 text-sm sm:flex-row sm:items-center sm:justify-between">
+            <p className="text-muted-foreground tabular-nums">
+              Showing {formatCount((currentPage - 1) * CARDS_PER_PAGE + 1)}–
+              {formatCount(Math.min(currentPage * CARDS_PER_PAGE, all.length))} of {formatCount(all.length)}
+            </p>
+            <PageNumbers page={currentPage} totalPages={totalPages} onChange={setPage} />
+          </div>
         </div>
       )}
     </>

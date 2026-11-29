@@ -6,6 +6,7 @@ import { toast } from 'sonner';
 import { BarcodeScanInput } from '@/components/shared/barcode-scan-input';
 import { Combobox } from '@/components/shared/combobox';
 import { DataTable } from '@/components/shared/data-table';
+import { useListState } from '@/hooks/use-list-state';
 import { MoneyInput } from '@/components/shared/money-input';
 import { PageHeader } from '@/components/shared/page-header';
 import { DetailList } from '@/components/shared/panel';
@@ -453,6 +454,7 @@ function WriteOffSheet({
 export function WriteOffsPage() {
   const { isSuperAdmin, can, me } = useAuth();
   const canReport = can('stock.update') || me?.role === 'dispatcher' || me?.role === 'warehouse_keeper';
+  const paging = useListState();
   const [status, setStatus] = useState<WriteOffRecord['status'] | 'all'>('all');
   const [search, setSearch] = useState('');
   const [reporting, setReporting] = useState(false);
@@ -614,6 +616,9 @@ export function WriteOffsPage() {
       <DataTable
         columns={columns}
         data={list.data}
+        list={paging}
+        clientPagination
+        searchable={false}
         isLoading={list.isLoading}
         isFetching={list.isFetching}
         error={list.error}
@@ -624,7 +629,13 @@ export function WriteOffsPage() {
         emptyTitle="Nothing here"
         toolbar={
           <>
-            <Tabs value={status} onValueChange={(v) => setStatus(v as WriteOffRecord['status'] | 'all')}>
+            <Tabs
+              value={status}
+              onValueChange={(v) => {
+                setStatus(v as WriteOffRecord['status'] | 'all');
+                paging.setPage(1);
+              }}
+            >
               <TabsList>
                 <TabsTrigger value="all">All</TabsTrigger>
                 <TabsTrigger value="pending">Waiting{pending.data ? ` (${pending.data})` : ''}</TabsTrigger>

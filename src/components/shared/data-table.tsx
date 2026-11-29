@@ -71,6 +71,7 @@ interface DataTableProps<T> {
   totalsRow?: Partial<Record<string, ReactNode>>;
   dense?: boolean;
   clientPagination?: boolean;
+  pinnedRow?: (row: T) => boolean;
   searchable?: boolean;
 }
 
@@ -107,23 +108,34 @@ export function DataTable<T>({
   totalsRow,
   dense,
   clientPagination,
+  pinnedRow,
   searchable = true,
 }: DataTableProps<T>) {
   const [columnVisibility, setColumnVisibility] = useState<VisibilityState>({});
 
+  const pinned = clientPagination && pinnedRow && data ? data.filter(pinnedRow) : [];
+  const pageable = pinned.length && data && pinnedRow ? data.filter((row) => !pinnedRow(row)) : data;
+  const clientTotalPages =
+    clientPagination && list && pageable ? Math.max(1, Math.ceil(pageable.length / list.pageSize)) : 1;
   const clientMeta =
-    clientPagination && list && data
+    clientPagination && list && pageable
       ? {
-          page: list.page,
+          page: Math.min(list.page, clientTotalPages),
           pageSize: list.pageSize,
-          total: data.length,
-          totalPages: Math.max(1, Math.ceil(data.length / list.pageSize)),
+          total: pageable.length,
+          totalPages: clientTotalPages,
         }
       : undefined;
   const effectiveMeta = clientMeta ?? meta;
   const pageData =
-    clientMeta && data && list
-      ? data.slice((list.page - 1) * list.pageSize, list.page * list.pageSize)
+    clientMeta && pageable
+      ? [
+          ...pageable.slice(
+            (clientMeta.page - 1) * clientMeta.pageSize,
+            clientMeta.page * clientMeta.pageSize,
+          ),
+          ...pinned,
+        ]
       : data;
 
   const table = useReactTable({

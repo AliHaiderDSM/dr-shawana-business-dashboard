@@ -5,6 +5,7 @@ import { Link } from 'react-router';
 import { toast } from 'sonner';
 import { Combobox } from '@/components/shared/combobox';
 import { DataTable } from '@/components/shared/data-table';
+import { useListState } from '@/hooks/use-list-state';
 import { MoneyInput } from '@/components/shared/money-input';
 import { PageHeader } from '@/components/shared/page-header';
 import { StatusBadge, type Tone } from '@/components/shared/status-badge';
@@ -589,6 +590,7 @@ export function StockRequestsPage() {
   const { isSuperAdmin, can, me } = useAuth();
   const overview = isSuperAdmin || me?.role === 'warehouse_keeper';
   const kind = useBranchKind();
+  const paging = useListState();
   const [status, setStatus] = useState<StockRequestStatus | 'all'>('all');
   const requests = useStockRequests(status === 'all' ? undefined : status);
   const counts = useStockRequestCounts(isSuperAdmin);
@@ -693,6 +695,9 @@ export function StockRequestsPage() {
       <DataTable
         columns={columns}
         data={requests.data}
+        list={paging}
+        clientPagination
+        searchable={false}
         isLoading={requests.isLoading}
         isFetching={requests.isFetching}
         error={requests.error}
@@ -702,7 +707,13 @@ export function StockRequestsPage() {
         exportFileName="stock-requests"
         emptyTitle="No stock requests"
         toolbar={
-          <Tabs value={status} onValueChange={(v) => setStatus(v as StockRequestStatus | 'all')}>
+          <Tabs
+            value={status}
+            onValueChange={(v) => {
+              setStatus(v as StockRequestStatus | 'all');
+              paging.setPage(1);
+            }}
+          >
             <TabsList>
               <TabsTrigger value="all">All</TabsTrigger>
               <TabsTrigger value="pending">
