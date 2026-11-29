@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
 import { toast } from 'sonner';
 import { z } from 'zod';
-import { FieldRow, FormSection, SelectField, TextField } from '@/components/shared/form-fields';
+import { FieldRow, FormSection, SelectField, SwitchField, TextField } from '@/components/shared/form-fields';
 import { FormSheet } from '@/components/shared/form-sheet';
 import { generatePassword, SecretReveal } from '@/components/shared/secret-reveal';
 import { Form, FormLabel } from '@/components/ui/form';
@@ -25,6 +25,7 @@ const schema = z.object({
   branchId: z.string(),
   role: z.enum(BRANCH_ROLES as [string, ...string[]], 'Choose a role'),
   password: z.string(),
+  canBookAllBranches: z.boolean(),
 });
 
 type Values = z.input<typeof schema>;
@@ -64,16 +65,17 @@ export function StaffFormSheet({
       branchId: staff?.branchId ?? defaultBranchId ?? '',
       role: staff?.role ?? '',
       password: staff ? '' : suggested,
+      canBookAllBranches: staff?.canBookAllBranches ?? false,
     },
   });
 
   const submit = form.handleSubmit((values) => {
-    const { password, branchId, ...rest } = values;
+    const { password, branchId, canBookAllBranches, ...rest } = values;
     if (isSuperAdmin && !branchId) {
       form.setError('branchId', { message: 'Choose the branch' });
       return;
     }
-    const body = staff ? rest : { ...rest, password };
+    const body = staff ? (canChooseBooking ? { ...rest, canBookAllBranches } : rest) : { ...rest, password };
     void saveStaff({ id: staff?.id, body: body as never, branchId: isSuperAdmin ? branchId : undefined })
       .unwrap()
       .then((result) => {
@@ -92,6 +94,7 @@ export function StaffFormSheet({
     ? ((branchOptions.data ?? []).find((b) => b.id === chosenBranch)?.kind ?? staff?.branch?.kind ?? null)
     : ownKind;
   const roles = creatableRoles(me?.role ?? 'front_desk', branchKind);
+  const canChooseBooking = Boolean(staff) && isSuperAdmin && branchKind === 'branch';
   const roleOptions = roles.map((r) => ({ value: r, label: ROLE_LABELS[r] }));
 
   return (
@@ -167,6 +170,14 @@ export function StaffFormSheet({
             <TextField control={form.control} name="email" label="Email" type="email" required />
             <TextField control={form.control} name="username" label="Username" required />
           </FieldRow>
+          {canChooseBooking ? (
+            <SwitchField
+              control={form.control}
+              name="canBookAllBranches"
+              label="Book appointments for every branch"
+              description="Adds an Other branches page where this employee books appointments in any branch. Each booking shows in that branch and uses its doctors and account sheets."
+            />
+          ) : null}
           {staff ? null : (
             <div className="space-y-2">
               <FormLabel>Temporary password</FormLabel>

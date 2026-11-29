@@ -111,6 +111,7 @@ interface AppointmentFormSheetProps {
   defaults?: BookingDefaults;
   open: boolean;
   onOpenChange: (open: boolean) => void;
+  branchName?: string;
 }
 
 function addMinutes(time: string, minutes: number) {
@@ -124,6 +125,7 @@ export function AppointmentFormSheet({
   defaults,
   open,
   onOpenChange,
+  branchName,
 }: AppointmentFormSheetProps) {
   const navigate = useNavigate();
   const { me, can } = useAuth();
@@ -274,7 +276,11 @@ export function AppointmentFormSheet({
               ? 'Book repeat visit'
               : 'Book appointment'
         }
-        description="Patient, doctor and time first, then payments, as in posSoft."
+        description={
+          branchName
+            ? `For ${branchName}: its doctors, time slots and account sheets.`
+            : 'Patient, doctor and time first, then payments, as in posSoft.'
+        }
         onSubmit={submit}
         submitting={bookState.isLoading || updateState.isLoading || savePaymentState.isLoading}
         submitLabel={editing ? 'Save changes' : 'Book appointment'}

@@ -55,6 +55,16 @@ let superAdmin = false;
 let warehouseId: string | null = null;
 
 const VIEW_BRANCH_KEY = 'dsm.viewBranch';
+const BOOKING_BRANCH_KEY = 'dsm.bookingBranch';
+let leftBookingBranch = false;
+
+function bookingBranch() {
+  try {
+    return window.sessionStorage.getItem(BOOKING_BRANCH_KEY);
+  } catch {
+    return null;
+  }
+}
 
 function viewBranch() {
   try {
@@ -82,6 +92,23 @@ export const branchStore = {
     } catch {
       return;
     }
+  },
+  bookingBranch,
+  setBookingBranch: (branchId: string | null) => {
+    if (bookingBranch() === branchId) return false;
+    try {
+      if (branchId) window.sessionStorage.setItem(BOOKING_BRANCH_KEY, branchId);
+      else window.sessionStorage.removeItem(BOOKING_BRANCH_KEY);
+    } catch {
+      return false;
+    }
+    if (!branchId) leftBookingBranch = true;
+    return true;
+  },
+  takeBookingExit: () => {
+    const left = leftBookingBranch;
+    leftBookingBranch = false;
+    return left;
   },
   queryValue: () => {
     if (!superAdmin) return null;

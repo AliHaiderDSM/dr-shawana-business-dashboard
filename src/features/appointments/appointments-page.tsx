@@ -17,6 +17,7 @@ import {
   Printer,
   Stethoscope,
   Trash2,
+  Waypoints,
 } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router';
@@ -407,6 +408,12 @@ export function AppointmentsPage() {
                 Calendar
               </ToggleGroupItem>
             </ToggleGroup>
+            {can('appointments.create') && me?.profile.canBookAllBranches ? (
+              <Button variant="outline" onClick={() => void navigate('/appointments/other-branches')}>
+                <Waypoints />
+                Other branches
+              </Button>
+            ) : null}
             {can('appointments.create') ? (
               <Button onClick={openBooking}>
                 <CalendarPlus />

@@ -1,5 +1,5 @@
 import { Building2, KeyRound, Loader2 } from 'lucide-react';
-import { Suspense, useState, type ReactNode } from 'react';
+import { Suspense, useEffect, useState, type ReactNode } from 'react';
 import { Link, Navigate, Outlet, useLocation } from 'react-router';
 import { EmptyState } from '@/components/shared/empty-state';
 import { ErrorBoundary } from '@/components/shared/error-boundary';
@@ -11,13 +11,16 @@ import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sh
 import { useAuth } from '@/lib/auth/auth-context';
 import { branchStore } from '@/lib/auth/session';
 import { cn } from '@/lib/utils';
+import { clearApiCacheKeepingMe } from '@redux/features/auth';
 import { useBranchOptions } from '@redux/features/branches';
+import { useAppDispatch } from '@redux/hooks';
 import { BrandMark, Sidebar, SidebarNav } from './sidebar';
 import { StaffNotifications } from './staff-notifications';
 import { Topbar } from './topbar';
 
 const COLLAPSE_KEY = 'dsm.sidebar.collapsed';
 const SALE_VIEW = /^\/sales\/(?!new$)[^/]+(\/edit)?$/;
+const BOOKING_VIEW = /^\/appointments\/other-branches$/;
 
 export function FullPageLoader() {
   return (
@@ -107,7 +110,13 @@ export function AppShell() {
   });
   const [mobileOpen, setMobileOpen] = useState(false);
   const location = useLocation();
+  const dispatch = useAppDispatch();
   if (!SALE_VIEW.test(location.pathname)) branchStore.setViewBranch(null);
+  if (!BOOKING_VIEW.test(location.pathname)) branchStore.setBookingBranch(null);
+
+  useEffect(() => {
+    if (branchStore.takeBookingExit()) dispatch(clearApiCacheKeepingMe());
+  }, [location.pathname, dispatch]);
 
   function toggle() {
     setCollapsed((value) => {

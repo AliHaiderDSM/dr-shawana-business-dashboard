@@ -230,6 +230,12 @@ export const screenRoutes: ScreenRoute[] = [
     scope: 'platform',
   },
   {
+    path: 'appointments/other-branches',
+    element: page(() => import('@/features/appointments/other-branches-page'), 'OtherBranchesPage'),
+    anyOf: ['appointments.create'],
+    scope: 'branch',
+  },
+  {
     path: 'appointments/:id',
     element: page(() => import('@/features/appointments/appointment-detail-page'), 'AppointmentDetailPage'),
     anyOf: ['appointments.view'],

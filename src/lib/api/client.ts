@@ -123,7 +123,23 @@ function apiPath(url: URL) {
   return url.pathname.replace(new URL(env.VITE_API_BASE_URL, window.location.origin).pathname, '');
 }
 
+const BOOKING_PATHS = [
+  /^\/branch\/appointments(\/[^/]+(\/(status|payments|attachments|medical-records)(\/.*)?)?)?$/,
+  /^\/branch\/doctors\/(options|[^/]+\/slots)$/,
+  /^\/branch\/account-sheets\/options$/,
+];
+
+function withBookingBranch(href: string, branchId: string): string {
+  const url = new URL(href, window.location.origin);
+  const path = apiPath(url);
+  if (url.searchParams.has('branchId') || !BOOKING_PATHS.some((p) => p.test(path))) return href;
+  url.searchParams.set('branchId', branchId);
+  return url.toString();
+}
+
 function withBranch(href: string): string {
+  const booking = branchStore.bookingBranch();
+  if (booking) return withBookingBranch(href, booking);
   const branchId = branchStore.queryValue();
   if (!branchId) return href;
   const url = new URL(href, window.location.origin);

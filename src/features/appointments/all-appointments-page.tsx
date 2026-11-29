@@ -19,7 +19,10 @@ import {
 } from '@redux/features/appointments';
 import { appointmentNumber, MODE_LABELS, STATUS_LABELS, timeLabel, VISIT_LABELS } from './constants';
 
-const columns = (list: ListState, total: number | undefined): ColumnDef<AllBranchesAppointment, unknown>[] => [
+export const branchAppointmentColumns = (
+  list: ListState,
+  total: number | undefined,
+): ColumnDef<AllBranchesAppointment, unknown>[] => [
   serialColumn<AllBranchesAppointment>({
     page: list.page,
     pageSize: list.pageSize,
@@ -31,7 +34,9 @@ const columns = (list: ListState, total: number | undefined): ColumnDef<AllBranc
     header: 'Appointment #',
     accessorFn: (a) => `APP#${appointmentNumber(a)}`,
     meta: { sortKey: 'appointmentNo', hideable: false },
-    cell: ({ row }) => <span className="font-medium whitespace-nowrap">APP#{appointmentNumber(row.original)}</span>,
+    cell: ({ row }) => (
+      <span className="font-medium whitespace-nowrap">APP#{appointmentNumber(row.original)}</span>
+    ),
   },
   {
     id: 'date',
@@ -44,7 +49,9 @@ const columns = (list: ListState, total: number | undefined): ColumnDef<AllBranc
     id: 'time',
     header: 'Time',
     accessorFn: (a) => a.timeFrom,
-    cell: ({ row }) => <span className="whitespace-nowrap tabular-nums">{timeLabel(row.original.timeFrom)}</span>,
+    cell: ({ row }) => (
+      <span className="whitespace-nowrap tabular-nums">{timeLabel(row.original.timeFrom)}</span>
+    ),
   },
   {
     id: 'patient',
@@ -103,7 +110,7 @@ const columns = (list: ListState, total: number | undefined): ColumnDef<AllBranc
     header: 'Entry By',
     accessorFn: (a) => a.createdByName ?? '',
     cell: ({ row }) => (
-      <div className="whitespace-nowrap text-sm">
+      <div className="text-sm whitespace-nowrap">
         <div className="text-muted-foreground">{formatDateTime(row.original.createdAt)}</div>
         <div>{row.original.createdByName ?? '—'}</div>
       </div>
@@ -138,7 +145,12 @@ export function AllAppointmentsPage() {
           value={summary.data?.total ?? '—'}
           hint="Across every branch, with the filters applied"
         />
-        <StatCard label="Booked" icon={CalendarClock} value={summary.data?.booked ?? '—'} hint="Not yet completed" />
+        <StatCard
+          label="Booked"
+          icon={CalendarClock}
+          value={summary.data?.booked ?? '—'}
+          hint="Not yet completed"
+        />
         <StatCard
           label="Completed"
           icon={CircleCheck}
@@ -147,7 +159,7 @@ export function AllAppointmentsPage() {
         />
       </div>
       <DataTable
-        columns={columns(list, query.data?.meta?.total)}
+        columns={branchAppointmentColumns(list, query.data?.meta?.total)}
         data={query.data?.data}
         meta={query.data?.meta}
         list={list}
