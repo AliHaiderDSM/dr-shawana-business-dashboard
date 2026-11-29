@@ -1,5 +1,5 @@
 import type { paths } from '@/lib/api/schema';
-import type { Schemas } from '@/lib/api/types';
+import type { PageMeta, Schemas } from '@/lib/api/types';
 
 type JsonOk<R> = R extends { 200: { content: { 'application/json': infer B } } }
   ? B
@@ -34,6 +34,16 @@ export type WriteOffRecord = Schemas['WriteOffRecord'];
 export type WriteOffReason = WriteOffRecord['reason'];
 
 export type IncomingStockStatus = 'waiting' | 'received';
+
+export interface PageQuery {
+  page: number;
+  pageSize: number;
+}
+
+export interface Paged<T> {
+  data: T[];
+  meta?: PageMeta;
+}
 
 export interface WriteOffsQuery {
   reason?: WriteOffReason;

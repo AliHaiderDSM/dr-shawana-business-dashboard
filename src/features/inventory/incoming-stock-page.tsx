@@ -29,7 +29,7 @@ import { useAuth } from '@/lib/auth/auth-context';
 import { formatCount, formatDate, formatDateTime, formatQuantity, isoDate } from '@/lib/format';
 import { TraceNumber } from '@/features/trace/trace-page';
 import {
-  useIncomingStock,
+  useIncomingStockPage,
   useReceiveIncomingStockMutation,
   type IncomingStock,
   type ReceiveIssue,
@@ -344,12 +344,15 @@ const CARDS_PER_PAGE = 10;
 export function IncomingStockPage() {
   const { me, isSuperAdmin } = useAuth();
   const [status, setStatus] = useState<'waiting' | 'received' | 'all'>('waiting');
-  const transfers = useIncomingStock(status === 'all' ? undefined : status);
   const [page, setPage] = useState(1);
-  const all = transfers.data ?? [];
-  const totalPages = Math.max(1, Math.ceil(all.length / CARDS_PER_PAGE));
+  const transfers = useIncomingStockPage(status === 'all' ? undefined : status, {
+    page,
+    pageSize: CARDS_PER_PAGE,
+  });
+  const visible = transfers.data?.data ?? [];
+  const total = transfers.data?.meta?.total ?? visible.length;
+  const totalPages = transfers.data?.meta?.totalPages ?? 1;
   const currentPage = Math.min(page, totalPages);
-  const visible = all.slice((currentPage - 1) * CARDS_PER_PAGE, currentPage * CARDS_PER_PAGE);
   const canReceive = !isSuperAdmin && me?.role === 'branch_admin';
   const outgoing = isSuperAdmin || me?.role === 'warehouse_keeper';
 
@@ -386,7 +389,7 @@ export function IncomingStockPage() {
         </div>
       ) : transfers.error ? (
         <ErrorState error={transfers.error} onRetry={() => void transfers.refetch()} />
-      ) : (transfers.data ?? []).length === 0 ? (
+      ) : visible.length === 0 ? (
         <EmptyState
           icon={Truck}
           title={status === 'waiting' ? 'Nothing is on the way' : 'No transfers yet'}
@@ -404,7 +407,7 @@ export function IncomingStockPage() {
           <div className="flex flex-col gap-3 text-sm sm:flex-row sm:items-center sm:justify-between">
             <p className="text-muted-foreground tabular-nums">
               Showing {formatCount((currentPage - 1) * CARDS_PER_PAGE + 1)}–
-              {formatCount(Math.min(currentPage * CARDS_PER_PAGE, all.length))} of {formatCount(all.length)}
+              {formatCount(Math.min(currentPage * CARDS_PER_PAGE, total))} of {formatCount(total)}
             </p>
             <PageNumbers page={currentPage} totalPages={totalPages} onChange={setPage} />
           </div>

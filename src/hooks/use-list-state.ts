@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router';
 
 export interface ListState {
@@ -93,4 +93,13 @@ export function useListState(options: { defaultSort?: string; pageSize?: number;
     resetFilters: () => update(Object.fromEntries(Object.keys(filters).map((f) => [f, undefined]))),
     query,
   } satisfies ListState;
+}
+
+export function useResetPageOn(setPage: (page: number) => void, key: string) {
+  const last = useRef(key);
+  useEffect(() => {
+    if (last.current === key) return;
+    last.current = key;
+    setPage(1);
+  }, [key, setPage]);
 }

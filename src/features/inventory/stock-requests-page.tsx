@@ -37,7 +37,7 @@ import {
   useStockRequestCatalog,
   useStockRequestCounts,
   useStockRequestSources,
-  useStockRequests,
+  useStockRequestsPage,
   useWithdrawStockRequestMutation,
   type StockRequest,
   type StockRequestStatus,
@@ -592,13 +592,16 @@ export function StockRequestsPage() {
   const kind = useBranchKind();
   const paging = useListState();
   const [status, setStatus] = useState<StockRequestStatus | 'all'>('all');
-  const requests = useStockRequests(status === 'all' ? undefined : status);
+  const requests = useStockRequestsPage(status === 'all' ? undefined : status, {
+    page: paging.page,
+    pageSize: paging.pageSize,
+  });
   const counts = useStockRequestCounts(isSuperAdmin);
   const [asking, setAsking] = useState(false);
   const [openId, setOpenId] = useState<string | null>(null);
   const [editingRequest, setEditingRequest] = useState<StockRequest | null>(null);
   const [prefill, setPrefill] = useState<StockRequestPrefill | null>(null);
-  const opened = (requests.data ?? []).find((r) => r.id === openId) ?? null;
+  const opened = (requests.data?.data ?? []).find((r) => r.id === openId) ?? null;
   const canAsk =
     !isSuperAdmin &&
     (kind === 'branch' || kind === 'dispatch') &&
@@ -694,9 +697,9 @@ export function StockRequestsPage() {
       />
       <DataTable
         columns={columns}
-        data={requests.data}
+        data={requests.data?.data}
+        meta={requests.data?.meta}
         list={paging}
-        clientPagination
         searchable={false}
         isLoading={requests.isLoading}
         isFetching={requests.isFetching}

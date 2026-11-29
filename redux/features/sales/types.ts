@@ -213,9 +213,13 @@ export interface DeliverySlipsQuery {
   dateBy?: 'booked' | 'dispatched';
   branchId?: string;
   saleIds?: string;
+  page?: number;
+  pageSize?: number;
 }
 
 export interface DeliverySlipsResult {
   slipsPerPage: number;
   slips: DeliverySlip[];
+  meta?: PageMeta;
+  totalQty?: string;
 }

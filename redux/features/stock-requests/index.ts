@@ -8,10 +8,14 @@ import type {
   DecideWriteOffInput,
   IncomingStock,
   IncomingStockStatus,
+  PageQuery,
+  Paged,
+  StockRequest,
   StockRequestsGetData,
   StockRequestsPatchData,
   StockRequestsPostData,
   StockRequestStatus,
+  WriteOffRecord,
   WriteOffsQuery,
 } from './types';
 
@@ -63,6 +67,19 @@ export const stockRequestsApi = baseApi.injectEndpoints({
         ),
       providesTags: ['stock-requests'],
     }),
+    getStockRequestsPage: build.query<Paged<StockRequest>, { status: StockRequestStatus | null } & PageQuery>(
+      {
+        queryFn: ({ status, page, pageSize }) =>
+          fromApi<Paged<StockRequest>>(() =>
+            unwrap(
+              api.GET('/branch/stock-requests', {
+                params: { query: { ...(status ? { status } : {}), page, pageSize } },
+              }),
+            ),
+          ),
+        providesTags: ['stock-requests'],
+      },
+    ),
     getStockRequestCatalog: build.query<
       StockRequestsGetData<'/branch/stock-requests/catalog'>,
       { search: string; fromBranchId: string | null }
@@ -152,6 +169,20 @@ export const stockRequestsApi = baseApi.injectEndpoints({
         providesTags: ['incoming-stock'],
       },
     ),
+    getIncomingStockPage: build.query<
+      Paged<IncomingStock>,
+      { status: IncomingStockStatus | null } & PageQuery
+    >({
+      queryFn: ({ status, page, pageSize }) =>
+        fromApi<Paged<IncomingStock>>(() =>
+          unwrap(
+            api.GET('/branch/incoming-stock', {
+              params: { query: { ...(status ? { status } : {}), page, pageSize } },
+            }),
+          ),
+        ),
+      providesTags: ['incoming-stock'],
+    }),
     getIncomingTransferByNo: build.query<IncomingStock | null, string>({
       queryFn: (transferNo) =>
         fromApi<IncomingStock | null>(() =>
@@ -172,6 +203,13 @@ export const stockRequestsApi = baseApi.injectEndpoints({
       queryFn: (query) =>
         fromApi<StockRequestsGetData<'/branch/inventory/write-offs'>>(() =>
           unwrap(api.GET('/branch/inventory/write-offs', { params: { query } })).then((r) => r.data),
+        ),
+      providesTags: ['stock'],
+    }),
+    getWriteOffsPage: build.query<Paged<WriteOffRecord>, WriteOffsQuery & PageQuery>({
+      queryFn: (query) =>
+        fromApi<Paged<WriteOffRecord>>(() =>
+          unwrap(api.GET('/branch/inventory/write-offs', { params: { query } })),
         ),
       providesTags: ['stock'],
     }),
@@ -235,6 +273,18 @@ export function useStockRequestSources(enabled: boolean) {
 
 export function useStockRequestCounts(enabled: boolean) {
   return useGetStockRequestCountsQuery(undefined, { skip: !enabled });
+}
+
+export function useStockRequestsPage(status: StockRequestStatus | undefined, page: PageQuery) {
+  return stockRequestsApi.useGetStockRequestsPageQuery({ status: status ?? null, ...page });
+}
+
+export function useIncomingStockPage(status: IncomingStockStatus | undefined, page: PageQuery) {
+  return stockRequestsApi.useGetIncomingStockPageQuery({ status: status ?? null, ...page });
+}
+
+export function useWriteOffsPage(query: WriteOffsQuery, page: PageQuery) {
+  return stockRequestsApi.useGetWriteOffsPageQuery({ ...query, ...page });
 }
 
 export function useIncomingStock(status?: IncomingStockStatus) {

@@ -204,7 +204,7 @@ export function DeliveryReportPage() {
   const query = readQuery(params);
   const paging = useListState();
   const effective = withMonth(query);
-  const slips = useDeliverySlips(effective);
+  const slips = useDeliverySlips({ ...effective, page: paging.page, pageSize: paging.pageSize });
   const [invoiceFrom, setInvoiceFrom] = useState(params.get('invoiceFrom') ?? '');
   const [invoiceTo, setInvoiceTo] = useState(params.get('invoiceTo') ?? '');
 
@@ -223,9 +223,11 @@ export function DeliveryReportPage() {
     );
 
   const rows = slips.data?.slips ?? [];
+  const total = slips.data?.meta?.total ?? rows.length;
   const [picked, setPicked] = useState<Set<string>>(new Set());
-  const chosen = rows.filter((r) => picked.has(r.saleId));
-  const allPicked = rows.length > 0 && chosen.length === rows.length;
+  const chosen = [...picked];
+  const pickedHere = rows.filter((r) => picked.has(r.saleId)).length;
+  const allPicked = rows.length > 0 && pickedHere === rows.length;
   const toggle = (id: string) =>
     setPicked((current) => {
       const next = new Set(current);
@@ -238,9 +240,16 @@ export function DeliveryReportPage() {
     header: () => (
       <Checkbox
         aria-label="Select all orders"
-        checked={allPicked ? true : chosen.length ? 'indeterminate' : false}
+        checked={allPicked ? true : pickedHere ? 'indeterminate' : false}
         onCheckedChange={(value) =>
-          setPicked(value === true ? new Set(rows.map((r) => r.saleId)) : new Set())
+          setPicked((current) => {
+            const next = new Set(current);
+            for (const r of rows) {
+              if (value === true) next.add(r.saleId);
+              else next.delete(r.saleId);
+            }
+            return next;
+          })
         }
       />
     ),
@@ -267,15 +276,13 @@ export function DeliveryReportPage() {
             onClick={() =>
               void navigate(
                 chosen.length
-                  ? `/print/delivery-slips?saleIds=${chosen.map((r) => r.saleId).join(',')}`
+                  ? `/print/delivery-slips?saleIds=${chosen.join(',')}`
                   : `/print/delivery-slips?${params.toString()}`,
               )
             }
           >
             <Printer />
-            {chosen.length
-              ? `Print ${chosen.length} selected`
-              : `Print ${rows.length ? `all ${rows.length}` : ''} slips`}
+            {chosen.length ? `Print ${chosen.length} selected` : `Print ${total ? `all ${total}` : ''} slips`}
           </Button>
         }
       />
@@ -369,8 +376,8 @@ export function DeliveryReportPage() {
       <DataTable
         columns={isSuperAdmin ? [pickColumn, branchColumn, ...slipColumns] : [pickColumn, ...slipColumns]}
         data={slips.data ? rows : undefined}
+        meta={slips.data?.meta}
         list={paging}
-        clientPagination
         searchable={false}
         isLoading={slips.isLoading}
         isFetching={slips.isFetching}
@@ -382,8 +389,8 @@ export function DeliveryReportPage() {
         emptyTitle="No orders"
         emptyDescription="No sales match these filters."
         totalsRow={{
-          invoiceNo: `Total · ${rows.length} orders`,
-          qty: formatQuantity(rows.reduce((sum, r) => sum + totalQty(r), 0)),
+          invoiceNo: `Total · ${total} orders`,
+          qty: formatQuantity(slips.data?.totalQty ?? rows.reduce((sum, r) => sum + totalQty(r), 0)),
         }}
       />
     </>

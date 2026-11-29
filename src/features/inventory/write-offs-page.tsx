@@ -6,7 +6,7 @@ import { toast } from 'sonner';
 import { BarcodeScanInput } from '@/components/shared/barcode-scan-input';
 import { Combobox } from '@/components/shared/combobox';
 import { DataTable } from '@/components/shared/data-table';
-import { useListState } from '@/hooks/use-list-state';
+import { useListState, useResetPageOn } from '@/hooks/use-list-state';
 import { MoneyInput } from '@/components/shared/money-input';
 import { PageHeader } from '@/components/shared/page-header';
 import { DetailList } from '@/components/shared/panel';
@@ -47,7 +47,7 @@ import {
   useDecideWriteOffMutation,
   usePendingWriteOffCount,
   useReportWriteOffsMutation,
-  useWriteOffs,
+  useWriteOffsPage,
   type WriteOffReason,
   type WriteOffRecord,
 } from '@redux/features/stock-requests';
@@ -467,7 +467,7 @@ export function WriteOffsPage() {
   const products = productsApi.useOptions();
   const branches = useBranchOptions(isSuperAdmin);
   const pending = usePendingWriteOffCount(isSuperAdmin);
-  const list = useWriteOffs({
+  const filters = {
     ...(status === 'all' ? {} : { status }),
     ...(search.trim() ? { search: search.trim() } : {}),
     ...(reason === 'all' ? {} : { reason }),
@@ -475,9 +475,11 @@ export function WriteOffsPage() {
     ...(branchId === 'all' ? {} : { branchId }),
     ...(range.from ? { from: range.from } : {}),
     ...(range.to ? { to: range.to } : {}),
-  });
+  };
+  useResetPageOn(paging.setPage, JSON.stringify(filters));
+  const list = useWriteOffsPage(filters, { page: paging.page, pageSize: paging.pageSize });
 
-  const selected = list.data?.find((r) => r.id === selectedId) ?? null;
+  const selected = list.data?.data.find((r) => r.id === selectedId) ?? null;
 
   const columns: ColumnDef<WriteOffRecord, unknown>[] = [
     {
@@ -615,9 +617,9 @@ export function WriteOffsPage() {
       />
       <DataTable
         columns={columns}
-        data={list.data}
+        data={list.data?.data}
+        meta={list.data?.meta}
         list={paging}
-        clientPagination
         searchable={false}
         isLoading={list.isLoading}
         isFetching={list.isFetching}

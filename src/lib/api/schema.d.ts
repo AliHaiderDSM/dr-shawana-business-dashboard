@@ -24740,6 +24740,9 @@ export interface paths {
                     to?: string;
                     search?: string;
                     branchId?: string;
+                    /** @description Send to get one page and `meta`; leave out for the whole list */
+                    page?: number;
+                    pageSize?: number;
                 };
                 header?: never;
                 path?: never;
@@ -24755,6 +24758,7 @@ export interface paths {
                     content: {
                         "application/json": {
                             data: components["schemas"]["WriteOffRecord"][];
+                            meta?: components["schemas"]["PageMeta"];
                         };
                     };
                 };
@@ -26504,6 +26508,9 @@ export interface paths {
                     /** @description booked (default): from/to is the sale date. dispatched: from/to is the dispatch date of online orders */
                     dateBy?: "booked" | "dispatched";
                     branchId?: string;
+                    /** @description Send to get one page and `meta`; leave out for the whole list */
+                    page?: number;
+                    pageSize?: number;
                 };
                 header?: never;
                 path?: never;
@@ -27850,6 +27857,9 @@ export interface paths {
                 query?: {
                     status?: "pending" | "approved" | "rejected" | "cancelled" | "sent" | "received";
                     branchId?: string;
+                    /** @description Send to get one page and `meta`; leave out for the whole list */
+                    page?: number;
+                    pageSize?: number;
                 };
                 header?: never;
                 path?: never;
@@ -27865,6 +27875,7 @@ export interface paths {
                     content: {
                         "application/json": {
                             data: components["schemas"]["StockRequest"][];
+                            meta?: components["schemas"]["PageMeta"];
                         };
                     };
                 };
@@ -28710,6 +28721,9 @@ export interface paths {
                     status?: "waiting" | "received";
                     transferNo?: string;
                     branchId?: string;
+                    /** @description Send to get one page and `meta`; leave out for the whole list */
+                    page?: number;
+                    pageSize?: number;
                 };
                 header?: never;
                 path?: never;
@@ -28725,6 +28739,7 @@ export interface paths {
                     content: {
                         "application/json": {
                             data: components["schemas"]["IncomingStock"][];
+                            meta?: components["schemas"]["PageMeta"];
                         };
                     };
                 };

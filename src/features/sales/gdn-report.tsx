@@ -38,7 +38,7 @@ import { useGdnReport, type GdnOrder, type GdnOrderStatus, type GdnReportType } 
 type View = 'all' | GdnOrderStatus;
 
 const PALETTE = 8;
-const PAGE_SIZE = 25;
+const PAGE_SIZE = 15;
 
 const ALL_PRODUCTS = '__all__';
 
