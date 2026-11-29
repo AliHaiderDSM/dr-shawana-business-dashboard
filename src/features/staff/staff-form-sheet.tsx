@@ -15,6 +15,8 @@ import { useSaveStaffMutation } from '@redux/features/staff';
 import type { Staff } from '@redux/features/staff/types';
 import { BRANCH_ROLES, creatableRoles, ROLE_LABELS } from './constants';
 
+const ALL_BRANCH_BOOKING_BRANCH_CODE = 'LHR';
+
 const schema = z.object({
   firstName: requiredText(100, 'First name'),
   lastName: requiredText(100, 'Last name'),
@@ -95,7 +97,7 @@ export function StaffFormSheet({
     : ownKind;
   const roles = creatableRoles(me?.role ?? 'front_desk', branchKind);
   const canChooseBooking =
-    Boolean(staff) && isSuperAdmin && branchKind !== 'warehouse' && branchKind !== 'dispatch';
+    Boolean(staff) && isSuperAdmin && staff?.branch?.code === ALL_BRANCH_BOOKING_BRANCH_CODE;
   const roleOptions = roles.map((r) => ({ value: r, label: ROLE_LABELS[r] }));
 
   return (
@@ -176,7 +178,7 @@ export function StaffFormSheet({
               control={form.control}
               name="canBookAllBranches"
               label="Book appointments for every branch"
-              description="Adds an Other branches page where this employee books appointments in any branch. Each booking shows in that branch and uses its doctors and account sheets."
+              description="Lahore employees only. Adds a branch choice to the booking form and an Other branches page. Each booking shows in that branch and uses its doctors and account sheets."
             />
           ) : null}
           {staff ? null : (
