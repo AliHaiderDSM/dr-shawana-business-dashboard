@@ -21,6 +21,11 @@ import { FormSheet } from '@/components/shared/form-sheet';
 import { Button } from '@/components/ui/button';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { branchStore } from '@/lib/auth/session';
+import { baseApi } from '@redux/api/baseApi';
+import { useAppDispatch } from '@redux/hooks';
 import { doctorsApi, useMyDoctorProfile } from '@redux/features/doctors';
 import { usePatientSearch } from '@redux/features/patients';
 import {
@@ -39,6 +44,7 @@ import {
   appointmentsApi,
   useBookAppointmentMutation,
   useGetAppointmentListQuery,
+  useGetBookingBranchesQuery,
   useSaveAppointmentPaymentMutation,
   type Appointment,
   type AppointmentPayment,
@@ -114,6 +120,8 @@ interface AppointmentFormSheetProps {
   branchName?: string;
 }
 
+const OWN_BRANCH = 'own';
+
 function addMinutes(time: string, minutes: number) {
   const [h = 0, m = 0] = time.split(':').map(Number);
   const total = Math.min(h * 60 + m + minutes, 23 * 60 + 59);
@@ -152,6 +160,10 @@ export function AppointmentFormSheet({
       : (defaults?.patientName ?? null),
   );
   const [recordFiles, setRecordFiles] = useState<File[]>([]);
+  const dispatch = useAppDispatch();
+  const canBookElsewhere = Boolean(me?.profile.canBookAllBranches) && !editing;
+  const bookingBranches = useGetBookingBranchesQuery(undefined, { skip: !open || !canBookElsewhere });
+  const [bookingBranchId, setBookingBranchId] = useState(() => branchStore.bookingBranch() ?? OWN_BRANCH);
 
   const form = useForm<Values, unknown, z.output<typeof schema>>({
     resolver: zodResolver(schema),
@@ -175,6 +187,29 @@ export function AppointmentFormSheet({
     resetOptions: { keepDirtyValues: true },
   });
   const payments = useFieldArray({ control: form.control, name: 'payments' });
+
+  const chooseBranch = (value: string) => {
+    setBookingBranchId(value);
+    if (!branchStore.setBookingBranch(value === OWN_BRANCH ? null : value)) return;
+    dispatch(baseApi.util.invalidateTags(['doctors', 'account-sheets']));
+    form.setValue('doctorId', '');
+    form.setValue('timeFrom', '');
+    form.setValue('timeTo', '');
+    form.setValue('fee', '');
+    payments.replace([]);
+  };
+
+  const handleOpenChange = (value: boolean) => {
+    if (!value && canBookElsewhere && branchStore.setBookingBranch(null))
+      dispatch(baseApi.util.invalidateTags(['doctors', 'account-sheets', 'appointments']));
+    onOpenChange(value);
+  };
+
+  const chosenBranchName =
+    branchName ??
+    (bookingBranchId === OWN_BRANCH
+      ? undefined
+      : (bookingBranches.data ?? []).find((b) => b.id === bookingBranchId)?.name);
   const [patientMode, doctorId, date, timeFrom, chosenPatientId, isRepeatValue] = useWatch({
     control: form.control,
     name: ['patientMode', 'doctorId', 'date', 'timeFrom', 'patientId', 'isRepeat'],
@@ -231,7 +266,7 @@ export function AppointmentFormSheet({
           submitKey.renew();
           toast.success(values.payments.length ? 'Appointment and payments saved' : 'Appointment updated');
           payments.replace([]);
-          onOpenChange(false);
+          handleOpenChange(false);
         })
         .catch((error) => applyServerErrors(form, error));
       return;
@@ -259,7 +294,7 @@ export function AppointmentFormSheet({
         });
         setRecordFiles([]);
         form.reset();
-        onOpenChange(false);
+        handleOpenChange(false);
       })
       .catch((error) => applyServerErrors(form, error));
   });
@@ -268,7 +303,7 @@ export function AppointmentFormSheet({
     <Form {...form}>
       <FormSheet
         open={open}
-        onOpenChange={onOpenChange}
+        onOpenChange={handleOpenChange}
         title={
           editing
             ? `Edit appointment #${appointment ? appointmentNumber(appointment) : ''}`
@@ -277,8 +312,8 @@ export function AppointmentFormSheet({
               : 'Book appointment'
         }
         description={
-          branchName
-            ? `For ${branchName}: its doctors, time slots and account sheets.`
+          chosenBranchName
+            ? `For ${chosenBranchName}: its doctors, time slots and account sheets.`
             : 'Patient, doctor and time first, then payments, as in posSoft.'
         }
         onSubmit={submit}
@@ -286,6 +321,30 @@ export function AppointmentFormSheet({
         submitLabel={editing ? 'Save changes' : 'Book appointment'}
         size="lg"
       >
+        {canBookElsewhere ? (
+          <FormSection title="Branch">
+            <div className="space-y-2">
+              <Label htmlFor="booking-branch">Book for</Label>
+              <Select value={bookingBranchId} onValueChange={chooseBranch}>
+                <SelectTrigger id="booking-branch" className="w-full">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value={OWN_BRANCH}>{me?.branch?.name ?? 'My branch'} (my branch)</SelectItem>
+                  {(bookingBranches.data ?? []).map((b) => (
+                    <SelectItem key={b.id} value={b.id}>
+                      {b.code} · {b.name}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+              <p className="text-xs text-muted-foreground">
+                The appointment shows in this branch, with its doctors and account sheets.
+              </p>
+            </div>
+          </FormSection>
+        ) : null}
+
         <FormSection title="Patient">
           {patientMode === 'existing' ? (
             <FormField
@@ -487,12 +546,6 @@ export function AppointmentFormSheet({
           )}
         </FormSection>
 
-        {editing ? null : (
-          <FormSection title="Medical record" description="Optional reports the patient brought.">
-            <FilePicker files={recordFiles} onChange={setRecordFiles} />
-          </FormSection>
-        )}
-
         {canPay && !repeatVisit ? (
           <FormSection title="Payments" description="Add one line per payment received.">
             <ReceivingAccountsNotice error={accounts.error} />
@@ -584,6 +637,12 @@ export function AppointmentFormSheet({
             ) : null}
           </FormSection>
         ) : null}
+
+        {editing ? null : (
+          <FormSection title="Medical record" description="Optional reports the patient brought.">
+            <FilePicker files={recordFiles} onChange={setRecordFiles} />
+          </FormSection>
+        )}
       </FormSheet>
       {appointment && editingPayment ? (
         <PaymentSheet

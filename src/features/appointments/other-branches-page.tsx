@@ -8,7 +8,6 @@ import { DateRangeFilter, enumOptions, FilterSelect } from '@/components/shared/
 import { PageHeader } from '@/components/shared/page-header';
 import { RowActions } from '@/components/shared/row-actions';
 import { Button } from '@/components/ui/button';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useListState } from '@/hooks/use-list-state';
 import { useAuth } from '@/lib/auth/auth-context';
 import { branchStore } from '@/lib/auth/session';
@@ -33,21 +32,20 @@ export function OtherBranchesPage() {
   const list = useListState({ defaultSort: '-date' });
   const query = useGetBookedByMeAppointmentsQuery(list.query, { skip: !allowed });
   const branches = useGetBookingBranchesQuery(undefined, { skip: !allowed });
-  const [branchId, setBranchId] = useState(() => branchStore.bookingBranch() ?? '');
   const [formOpen, setFormOpen] = useState(false);
   const [formKey, setFormKey] = useState(0);
   const [editingId, setEditingId] = useState<string | null>(null);
   const editing = appointmentsApi.useDetail(editingId ?? undefined);
   const [statusChange, setStatusChange] = useState<StatusChange | null>(null);
 
-  const bookIn = (id: string) => {
-    setBranchId(id);
+  const bookIn = (id: string | null) => {
     if (branchStore.setBookingBranch(id)) dispatch(clearApiCacheKeepingMe());
   };
 
-  const branchName = (branches.data ?? []).find((b) => b.id === branchId)?.name;
+  const editingBranch = (query.data?.data ?? []).find((a) => a.id === editingId)?.branch?.name;
 
   const openForm = (appointmentId: string | null) => {
+    if (!appointmentId) bookIn(null);
     setEditingId(appointmentId);
     setFormKey((k) => k + 1);
     setFormOpen(true);
@@ -119,23 +117,11 @@ export function OtherBranchesPage() {
     <>
       <PageHeader
         title="Other branches"
-        description="Book appointments for any branch. Each booking shows in that branch, with its doctors and account sheets."
+        description="Appointments you booked for other branches. Choose the branch in the booking form."
         actions={
           <>
-            <Select value={branchId} onValueChange={bookIn}>
-              <SelectTrigger className="w-52">
-                <SelectValue placeholder="Choose branch" />
-              </SelectTrigger>
-              <SelectContent>
-                {(branches.data ?? []).map((b) => (
-                  <SelectItem key={b.id} value={b.id}>
-                    {b.code} · {b.name}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
             {can('appointments.create') ? (
-              <Button disabled={!branchId} onClick={() => openForm(null)}>
+              <Button onClick={() => openForm(null)}>
                 <CalendarPlus />
                 Book appointment
               </Button>
@@ -184,7 +170,7 @@ export function OtherBranchesPage() {
             if (!value) setEditingId(null);
           }}
           appointment={editingId ? editing.data : null}
-          branchName={branchName}
+          branchName={editingId ? editingBranch : undefined}
         />
       ) : null}
       <StatusDialog change={statusChange} onClose={() => setStatusChange(null)} />

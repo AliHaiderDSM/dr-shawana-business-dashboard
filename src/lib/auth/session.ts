@@ -58,11 +58,26 @@ const VIEW_BRANCH_KEY = 'dsm.viewBranch';
 const BOOKING_BRANCH_KEY = 'dsm.bookingBranch';
 let leftBookingBranch = false;
 
-function bookingBranch() {
+function booking(): { branchId: string; path: string } | null {
   try {
-    return window.sessionStorage.getItem(BOOKING_BRANCH_KEY);
+    const raw = window.sessionStorage.getItem(BOOKING_BRANCH_KEY);
+    return raw ? (JSON.parse(raw) as { branchId: string; path: string }) : null;
   } catch {
     return null;
+  }
+}
+
+function saveBooking(branchId: string | null) {
+  try {
+    if (branchId)
+      window.sessionStorage.setItem(
+        BOOKING_BRANCH_KEY,
+        JSON.stringify({ branchId, path: window.location.pathname }),
+      );
+    else window.sessionStorage.removeItem(BOOKING_BRANCH_KEY);
+    return true;
+  } catch {
+    return false;
   }
 }
 
@@ -93,17 +108,14 @@ export const branchStore = {
       return;
     }
   },
-  bookingBranch,
-  setBookingBranch: (branchId: string | null) => {
-    if (bookingBranch() === branchId) return false;
-    try {
-      if (branchId) window.sessionStorage.setItem(BOOKING_BRANCH_KEY, branchId);
-      else window.sessionStorage.removeItem(BOOKING_BRANCH_KEY);
-    } catch {
-      return false;
-    }
-    if (!branchId) leftBookingBranch = true;
-    return true;
+  bookingBranch: () => booking()?.branchId ?? null,
+  setBookingBranch: (branchId: string | null) =>
+    (booking()?.branchId ?? null) !== branchId && saveBooking(branchId),
+  leaveBookingOutside: (path: string) => {
+    const current = booking();
+    if (!current || current.path === path) return;
+    saveBooking(null);
+    leftBookingBranch = true;
   },
   takeBookingExit: () => {
     const left = leftBookingBranch;

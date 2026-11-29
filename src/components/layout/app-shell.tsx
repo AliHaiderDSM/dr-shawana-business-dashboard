@@ -20,7 +20,6 @@ import { Topbar } from './topbar';
 
 const COLLAPSE_KEY = 'dsm.sidebar.collapsed';
 const SALE_VIEW = /^\/sales\/(?!new$)[^/]+(\/edit)?$/;
-const BOOKING_VIEW = /^\/appointments\/other-branches$/;
 
 export function FullPageLoader() {
   return (
@@ -112,7 +111,7 @@ export function AppShell() {
   const location = useLocation();
   const dispatch = useAppDispatch();
   if (!SALE_VIEW.test(location.pathname)) branchStore.setViewBranch(null);
-  if (!BOOKING_VIEW.test(location.pathname)) branchStore.setBookingBranch(null);
+  branchStore.leaveBookingOutside(location.pathname);
 
   useEffect(() => {
     if (branchStore.takeBookingExit()) dispatch(clearApiCacheKeepingMe());

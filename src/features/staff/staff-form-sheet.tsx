@@ -94,7 +94,8 @@ export function StaffFormSheet({
     ? ((branchOptions.data ?? []).find((b) => b.id === chosenBranch)?.kind ?? staff?.branch?.kind ?? null)
     : ownKind;
   const roles = creatableRoles(me?.role ?? 'front_desk', branchKind);
-  const canChooseBooking = Boolean(staff) && isSuperAdmin && branchKind === 'branch';
+  const canChooseBooking =
+    Boolean(staff) && isSuperAdmin && branchKind !== 'warehouse' && branchKind !== 'dispatch';
   const roleOptions = roles.map((r) => ({ value: r, label: ROLE_LABELS[r] }));
 
   return (
