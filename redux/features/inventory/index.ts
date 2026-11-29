@@ -432,14 +432,12 @@ export const inventoryApi = baseApi.injectEndpoints({
       invalidatesTags: (_r, error) => (error ? [] : ['stock', 'sidebar-badges']),
     }),
     getStockOutReport: build.query<
-      InventoryGetResponse<'/branch/inventory/stock-out-report'>['data'],
+      InventoryGetResponse<'/branch/inventory/stock-out-report'>,
       StockOutReportParams
     >({
       queryFn: (params) =>
-        fromApi<InventoryGetResponse<'/branch/inventory/stock-out-report'>['data']>(() =>
-          unwrap(api.GET('/branch/inventory/stock-out-report', { params: { query: params } })).then(
-            (r) => r.data,
-          ),
+        fromApi<InventoryGetResponse<'/branch/inventory/stock-out-report'>>(() =>
+          unwrap(api.GET('/branch/inventory/stock-out-report', { params: { query: params } })),
         ),
       providesTags: ['stock-out-report'],
     }),
@@ -637,6 +635,7 @@ export function useStockOutReport(query: StockOutReportQuery) {
     ...(query.to ? { to: query.to } : {}),
     ...(query.toBranchId ? { toBranchId: query.toBranchId } : {}),
     ...(query.status && query.status !== 'all' ? { status: query.status } : {}),
+    ...(query.page ? { page: query.page, pageSize: query.pageSize } : {}),
   };
   return useGetStockOutReportQuery(params);
 }

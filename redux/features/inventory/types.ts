@@ -99,4 +99,6 @@ export interface StockOutReportQuery {
   to?: string;
   toBranchId?: string;
   status?: StockOutReportStatus;
+  page?: number;
+  pageSize?: number;
 }

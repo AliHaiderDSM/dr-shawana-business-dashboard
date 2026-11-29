@@ -3,7 +3,7 @@ import { Gavel, Loader2 } from 'lucide-react';
 import { useState } from 'react';
 import { toast } from 'sonner';
 import { DataTable } from '@/components/shared/data-table';
-import { useListState } from '@/hooks/use-list-state';
+import { useListState, useResetPageOn } from '@/hooks/use-list-state';
 import { DateRangePicker } from '@/components/shared/date-range-picker';
 import { PageHeader } from '@/components/shared/page-header';
 import { DetailList } from '@/components/shared/panel';
@@ -33,7 +33,7 @@ import { cn } from '@/lib/utils';
 import { productsApi } from '@redux/features/catalog';
 import {
   useDecideStockHoldMutation,
-  useStockHolds,
+  useStockHoldsPage,
   type StockHold,
   type StockHoldDecision,
   type StockHoldReason,
@@ -276,15 +276,17 @@ export function UnderObservationPage() {
   const [deciding, setDeciding] = useState<StockHold | null>(null);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const products = productsApi.useOptions();
-  const holds = useStockHolds({
+  const filters = {
     status: status === 'all' ? null : status,
     search: search.trim() || null,
     reason: reason === ALL ? null : reason,
     productId: productId === ALL ? null : productId,
     from: from || null,
     to: to || null,
-  });
-  const selected = holds.data?.find((h) => h.id === selectedId) ?? null;
+  };
+  useResetPageOn(paging.setPage, JSON.stringify(filters));
+  const holds = useStockHoldsPage(filters, { page: paging.page, pageSize: paging.pageSize });
+  const selected = holds.data?.data.find((h) => h.id === selectedId) ?? null;
   const decider = isSuperAdmin || me?.role === 'warehouse_keeper' || me?.role === 'branch_admin';
 
   const columns: ColumnDef<StockHold, unknown>[] = [
@@ -367,9 +369,9 @@ export function UnderObservationPage() {
       />
       <DataTable
         columns={columns}
-        data={holds.data}
+        data={holds.data?.data}
+        meta={holds.data?.meta}
         list={paging}
-        clientPagination
         searchable={false}
         isLoading={holds.isLoading}
         isFetching={holds.isFetching}

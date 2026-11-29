@@ -19831,6 +19831,9 @@ export interface paths {
                     stockRequestId?: string;
                     search?: string;
                     branchId?: string;
+                    /** @description Send to get one page and `meta`; leave out for the whole list */
+                    page?: number;
+                    pageSize?: number;
                 };
                 header?: never;
                 path?: never;
@@ -19846,6 +19849,7 @@ export interface paths {
                     content: {
                         "application/json": {
                             data: components["schemas"]["StockHold"][];
+                            meta?: components["schemas"]["PageMeta"];
                         };
                     };
                 };
@@ -29160,6 +29164,9 @@ export interface paths {
                     toBranchId?: string;
                     status?: "received" | "on_the_way";
                     branchId?: string;
+                    /** @description Send to get one page and `meta`; leave out for the whole list */
+                    page?: number;
+                    pageSize?: number;
                 };
                 header?: never;
                 path?: never;
@@ -29175,6 +29182,20 @@ export interface paths {
                     content: {
                         "application/json": {
                             data: components["schemas"]["StockOutTransfer"][];
+                            meta?: components["schemas"]["PageMeta"] & {
+                                summary: {
+                                    transfers: number;
+                                    qty: string;
+                                    serials: number;
+                                    onTheWay: number;
+                                    destinations: {
+                                        /** Format: uuid */
+                                        id: string;
+                                        name: string;
+                                        code: string;
+                                    }[];
+                                };
+                            };
                         };
                     };
                 };

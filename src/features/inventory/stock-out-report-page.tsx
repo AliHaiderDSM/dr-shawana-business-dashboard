@@ -1,7 +1,7 @@
 import type { ColumnDef } from '@tanstack/react-table';
 import { useState } from 'react';
 import { DataTable } from '@/components/shared/data-table';
-import { useListState } from '@/hooks/use-list-state';
+import { useListState, useResetPageOn } from '@/hooks/use-list-state';
 import { DateRangePicker } from '@/components/shared/date-range-picker';
 import { PageHeader } from '@/components/shared/page-header';
 import { StatCard } from '@/components/shared/stat-card';
@@ -105,14 +105,12 @@ export function StockOutReportPage() {
     ...range,
     toBranchId: toBranchId === ALL ? undefined : toBranchId,
     status,
+    page: paging.page,
+    pageSize: paging.pageSize,
   });
-  const rows = report.data ?? [];
-  const branches = [...new Map(rows.flatMap((t) => (t.to ? [[t.to.id, t.to] as const] : []))).values()].sort(
-    (a, b) => a.name.localeCompare(b.name),
-  );
-  const totalQty = rows.reduce((sum, t) => sum + Number(t.qty), 0);
-  const totalSerials = rows.reduce((sum, t) => sum + t.serials, 0);
-  const waiting = rows.filter((t) => !t.receivedAt).length;
+  useResetPageOn(paging.setPage, JSON.stringify([range, toBranchId]));
+  const summary = report.data?.meta?.summary;
+  const branches = summary?.destinations ?? [];
 
   const columns: ColumnDef<StockOutTransfer, unknown>[] = [
     {
@@ -219,16 +217,16 @@ export function StockOutReportPage() {
         description="Every transfer sent from stock: where it went, against which request, the labels scanned, who sent it and who received it. Open a row for the items and labels."
       />
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <StatCard label="Transfers" value={String(rows.length)} />
-        <StatCard label="Quantity sent" value={formatQuantity(String(totalQty))} />
-        <StatCard label="Labels scanned" value={String(totalSerials)} />
-        <StatCard label="On the way" value={String(waiting)} />
+        <StatCard label="Transfers" value={String(summary?.transfers ?? 0)} />
+        <StatCard label="Quantity sent" value={formatQuantity(summary?.qty ?? '0')} />
+        <StatCard label="Labels scanned" value={String(summary?.serials ?? 0)} />
+        <StatCard label="On the way" value={String(summary?.onTheWay ?? 0)} />
       </div>
       <DataTable
         columns={columns}
-        data={report.data}
+        data={report.data?.data}
+        meta={report.data?.meta}
         list={paging}
-        clientPagination
         searchable={false}
         isLoading={report.isLoading}
         isFetching={report.isFetching}

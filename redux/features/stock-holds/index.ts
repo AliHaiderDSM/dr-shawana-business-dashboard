@@ -1,6 +1,7 @@
 import { baseApi, fromApi, toApi } from '@redux/api/baseApi';
 import type { TagType } from '@redux/api/tagTypes';
 import { api, unwrap } from '@/lib/api/client';
+import type { PageMeta } from '@/lib/api/types';
 import type { DecideStockHoldArgs, ReportStockHoldInput, StockHold, StockHoldsQuery } from './types';
 
 export type * from './types';
@@ -19,10 +20,22 @@ const clean = (query: StockHoldsQuery) =>
     saleId?: string;
     stockRequestId?: string;
     search?: string;
+    page?: number;
+    pageSize?: number;
   };
 
 export const stockHoldsApi = baseApi.injectEndpoints({
   endpoints: (build) => ({
+    getStockHoldsPage: build.query<
+      { data: StockHold[]; meta?: PageMeta },
+      StockHoldsQuery & { page: number; pageSize: number }
+    >({
+      queryFn: (query) =>
+        fromApi<{ data: StockHold[]; meta?: PageMeta }>(() =>
+          unwrap(api.GET('/branch/stock-holds', { params: { query: clean(query) } })),
+        ),
+      providesTags: ['stock-holds'],
+    }),
     getStockHolds: build.query<StockHold[], StockHoldsQuery>({
       queryFn: (query) =>
         fromApi<StockHold[]>(() =>
@@ -50,6 +63,10 @@ export const stockHoldsApi = baseApi.injectEndpoints({
 
 export const { useGetStockHoldsQuery, useReportStockHoldMutation, useDecideStockHoldMutation } =
   stockHoldsApi;
+
+export function useStockHoldsPage(query: StockHoldsQuery, page: { page: number; pageSize: number }) {
+  return stockHoldsApi.useGetStockHoldsPageQuery({ ...query, ...page });
+}
 
 export function useStockHolds(query: StockHoldsQuery, enabled = true) {
   return useGetStockHoldsQuery(query, { skip: !enabled });
