@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router';
 import { DateRangePicker } from '@/components/shared/date-range-picker';
 import { DataTable } from '@/components/shared/data-table';
+import { useListState } from '@/hooks/use-list-state';
 import { StatusBadge } from '@/components/shared/status-badge';
 import { PageHeader } from '@/components/shared/page-header';
 import { PrintPage } from '@/components/shared/print-document';
@@ -201,6 +202,7 @@ export function DeliveryReportPage() {
   const branches = useBranchOptions(isSuperAdmin);
   const [params, setParams] = useSearchParams();
   const query = readQuery(params);
+  const paging = useListState();
   const effective = withMonth(query);
   const slips = useDeliverySlips(effective);
   const [invoiceFrom, setInvoiceFrom] = useState(params.get('invoiceFrom') ?? '');
@@ -210,6 +212,7 @@ export function DeliveryReportPage() {
     setParams(
       (current) => {
         const next = new URLSearchParams(current);
+        next.delete('page');
         for (const [key, value] of Object.entries(changes)) {
           if (value) next.set(key, value);
           else next.delete(key);
@@ -366,6 +369,9 @@ export function DeliveryReportPage() {
       <DataTable
         columns={isSuperAdmin ? [pickColumn, branchColumn, ...slipColumns] : [pickColumn, ...slipColumns]}
         data={slips.data ? rows : undefined}
+        list={paging}
+        clientPagination
+        searchable={false}
         isLoading={slips.isLoading}
         isFetching={slips.isFetching}
         error={slips.error}

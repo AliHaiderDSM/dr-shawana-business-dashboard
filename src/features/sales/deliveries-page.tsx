@@ -25,6 +25,7 @@ import {
 import { useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router';
 import { DataTable } from '@/components/shared/data-table';
+import { useListState } from '@/hooks/use-list-state';
 import { PageHeader } from '@/components/shared/page-header';
 import { RowActions } from '@/components/shared/row-actions';
 import { StatCard } from '@/components/shared/stat-card';
@@ -129,6 +130,7 @@ export function DeliveriesPage() {
   const inDispatch = useInDispatch();
   const [params, setParams] = useSearchParams();
   const todayIso = isoDate();
+  const paging = useListState();
   const month = params.get('month') ?? todayIso.slice(0, 7);
   const selected = params.get('date') ?? (month === todayIso.slice(0, 7) ? todayIso : `${month}-01`);
   const view = (params.get('view') as View | null) ?? 'awaiting';
@@ -145,6 +147,7 @@ export function DeliveriesPage() {
     setParams(
       (current) => {
         const next = new URLSearchParams(current);
+        next.delete('page');
         for (const [key, value] of Object.entries(changes)) {
           if (value) next.set(key, value);
           else next.delete(key);
@@ -452,6 +455,9 @@ export function DeliveriesPage() {
       <DataTable
         columns={columns}
         data={orders.data ? rows : undefined}
+        list={paging}
+        clientPagination
+        searchable={false}
         isLoading={orders.isLoading}
         isFetching={orders.isFetching}
         error={orders.error}
