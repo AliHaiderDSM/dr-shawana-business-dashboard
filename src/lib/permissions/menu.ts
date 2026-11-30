@@ -609,6 +609,15 @@ export const MENU: MenuGroup[] = [
         scope: 'any',
       },
       {
+        key: 'gdn-sales-report',
+        label: 'GDN Report',
+        path: '/gdn-sales-report',
+        icon: ClipboardCheck,
+        anyOf: ['branches.view'],
+        scope: 'any',
+        superAdminOnly: true,
+      },
+      {
         key: 'appointment-payments-report',
         label: 'Appointment Payments',
         path: '/appointment-payments-report',
