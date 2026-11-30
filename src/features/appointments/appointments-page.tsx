@@ -29,6 +29,7 @@ import { formatDate, formatDateTime, formatMoney } from '@/lib/format';
 import {
   useAppointmentList,
   useAppointmentSummary,
+  useGetEntryNamesQuery,
   type Appointment,
   type AppointmentSummaryQuery,
 } from '@redux/features/appointments';
@@ -45,7 +46,16 @@ import { useAppointmentActions } from './use-appointment-actions';
 import { VisitCell } from './visit-cell';
 
 const CALENDAR_KEYS = new Set(['view', 'span', 'day']);
-const SUMMARY_KEYS = new Set(['doctorId', 'status', 'mode', 'visitType', 'bhrtStatus', 'repeat', 'search']);
+const SUMMARY_KEYS = new Set([
+  'doctorId',
+  'status',
+  'mode',
+  'visitType',
+  'bhrtStatus',
+  'repeat',
+  'search',
+  'enteredBy',
+]);
 
 function PatientName({ name }: { name: string | undefined }) {
   const [open, setOpen] = useState(false);
@@ -100,6 +110,7 @@ export function AppointmentsPage() {
         : `${formatDate(summaryFrom)} – ${formatDate(summaryTo)}`
       : 'All dates';
   const doctors = doctorsApi.useOptions();
+  const entryNames = useGetEntryNamesQuery({});
   const myDoctor = useMyDoctorProfile(isDoctor);
   const prefillPatientId = params.get('patientId') ?? undefined;
   const prefillPatient = patientsApi.useDetail(params.get('new') === '1' ? prefillPatientId : undefined);
@@ -338,6 +349,13 @@ export function AppointmentsPage() {
                   options={doctorOptions}
                 />
               )}
+              <FilterSelect
+                list={list}
+                name="enteredBy"
+                allLabel="Any entry by"
+                className="w-44"
+                options={(entryNames.data ?? []).map((name) => ({ value: name, label: name }))}
+              />
               <FilterSelect
                 list={list}
                 name="status"

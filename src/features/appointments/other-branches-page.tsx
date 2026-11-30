@@ -12,6 +12,7 @@ import { branchStore } from '@/lib/auth/session';
 import {
   useGetBookingBranchesQuery,
   useGetBookingDoctorsQuery,
+  useGetEntryNamesQuery,
   useGetOtherBranchesAppointmentsQuery,
   type OtherBranchAppointment,
 } from '@redux/features/appointments';
@@ -29,6 +30,7 @@ export function OtherBranchesPage() {
   const query = useGetOtherBranchesAppointmentsQuery(list.query, { skip: !allowed });
   const branches = useGetBookingBranchesQuery(undefined, { skip: !allowed });
   const doctors = useGetBookingDoctorsQuery(undefined, { skip: !allowed });
+  const entryNames = useGetEntryNamesQuery({ otherBranches: true }, { skip: !allowed });
   const branchFilter = list.filters.branchId;
   const doctorOptions = (doctors.data ?? [])
     .filter((d) => !branchFilter || d.branchId === branchFilter)
@@ -108,6 +110,13 @@ export function OtherBranchesPage() {
               allLabel="All doctors"
               className="w-48"
               options={doctorOptions}
+            />
+            <FilterSelect
+              list={list}
+              name="enteredBy"
+              allLabel="Any entry by"
+              className="w-44"
+              options={(entryNames.data ?? []).map((name) => ({ value: name, label: name }))}
             />
             <FilterSelect
               list={list}

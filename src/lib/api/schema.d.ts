@@ -12090,6 +12090,8 @@ export interface paths {
                     to?: string;
                     visitType?: "new" | "followup";
                     createdBy?: string;
+                    /** @description Entry By name: the staff member who booked it, or the posSoft user for imported ones */
+                    enteredBy?: string;
                     /** @description Booking date (posSoft "appointment date" filter) */
                     createdOn?: string;
                     /** @description true: only repeat visits, false: only main appointments */
@@ -12335,6 +12337,92 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/branch/appointments/entry-names": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Names for the Entry By filter: staff who booked appointments and posSoft users of imported ones */
+        get: {
+            parameters: {
+                query?: {
+                    /** @description true: names from the other branches (book-for-all-branches staff) */
+                    otherBranches?: "true" | "false";
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Names */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: string[];
+                        };
+                    };
+                };
+                /** @description Validation error */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Not authenticated */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Not allowed */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Not found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Conflict */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/branch/appointments/booking-doctors": {
         parameters: {
             query?: never;
@@ -12451,6 +12539,8 @@ export interface paths {
                     to?: string;
                     visitType?: "new" | "followup";
                     createdBy?: string;
+                    /** @description Entry By name: the staff member who booked it, or the posSoft user for imported ones */
+                    enteredBy?: string;
                     /** @description Booking date (posSoft "appointment date" filter) */
                     createdOn?: string;
                     /** @description true: only repeat visits, false: only main appointments */
@@ -12557,6 +12647,8 @@ export interface paths {
                     to?: string;
                     visitType?: "new" | "followup";
                     createdBy?: string;
+                    /** @description Entry By name: the staff member who booked it, or the posSoft user for imported ones */
+                    enteredBy?: string;
                     /** @description Booking date (posSoft "appointment date" filter) */
                     createdOn?: string;
                     /** @description true: only repeat visits, false: only main appointments */
@@ -12661,6 +12753,8 @@ export interface paths {
                     to?: string;
                     visitType?: "new" | "followup";
                     createdBy?: string;
+                    /** @description Entry By name: the staff member who booked it, or the posSoft user for imported ones */
+                    enteredBy?: string;
                     /** @description Booking date (posSoft "appointment date" filter) */
                     createdOn?: string;
                     /** @description true: only repeat visits, false: only main appointments */
@@ -12761,6 +12855,7 @@ export interface paths {
                     bhrtStatus?: "none" | "on" | "off" | "recommended";
                     repeat?: "true" | "false";
                     search?: string;
+                    enteredBy?: string;
                 };
                 header?: never;
                 path?: never;

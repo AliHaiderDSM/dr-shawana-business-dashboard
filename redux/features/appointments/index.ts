@@ -59,6 +59,17 @@ export const appointmentsQueryApi = baseApi.injectEndpoints({
         ),
       providesTags: ['appointments'],
     }),
+    getEntryNames: build.query<string[], { otherBranches?: boolean }>({
+      queryFn: ({ otherBranches }) =>
+        fromApi<string[]>(() =>
+          unwrap(
+            api.GET('/branch/appointments/entry-names', {
+              params: { query: otherBranches ? { otherBranches: 'true' } : {} },
+            }),
+          ).then((r) => r.data),
+        ),
+      providesTags: ['appointments'],
+    }),
     getBookingDoctors: build.query<BookingDoctor[], void>({
       queryFn: () =>
         fromApi<BookingDoctor[]>(() =>
@@ -254,6 +265,7 @@ export const {
   useGetOtherBranchesAppointmentsQuery,
   useGetBookingBranchesQuery,
   useGetBookingDoctorsQuery,
+  useGetEntryNamesQuery,
   useGetAllBranchesAppointmentsSummaryQuery,
   useGetAppointmentCalendarQuery,
   useGetAppointmentSummaryQuery,
