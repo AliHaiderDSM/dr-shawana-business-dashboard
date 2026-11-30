@@ -2,10 +2,10 @@ import type { StockDocument } from '@redux/features/inventory/types';
 import type { StockRequestStatus, WriteOffReason } from '@redux/features/stock-requests/types';
 
 export const STOCK_DESTINATIONS = [
-  'Islamabad Office',
-  'Multan Office',
-  'Karachi Office',
-  'Lahore Office',
+  'DSM Islamabad',
+  'DSM Multan',
+  'DSM Karachi',
+  'DSM Lahore',
   'Al-Latif Center',
 ];
 

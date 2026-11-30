@@ -92,7 +92,7 @@ export function StockDocumentsPage({ kind }: { kind: StockKind }) {
       ...(sentTo.data?.meta?.summary?.destinations ?? []).map((d) => d.name),
       ...STOCK_DESTINATIONS,
     ]),
-  ];
+  ].sort((a, b) => a.localeCompare(b));
   const [creating, setCreating] = useState(false);
   const [editing, setEditing] = useState<StockDocument | null>(null);
   const [removing, setRemoving] = useState<StockDocument | null>(null);
