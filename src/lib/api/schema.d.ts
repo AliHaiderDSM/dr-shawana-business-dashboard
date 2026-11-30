@@ -12335,14 +12335,14 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/branch/appointments/booked-by-me": {
+    "/branch/appointments/other-branches": {
         parameters: {
             query?: never;
             header?: never;
             path?: never;
             cookie?: never;
         };
-        /** Appointments the caller booked for other branches (needs the book-for-all-branches option) */
+        /** Appointments of every other branch, for staff with the book-for-all-branches option (mine=true: only their own bookings) */
         get: {
             parameters: {
                 query?: {
@@ -12365,6 +12365,8 @@ export interface paths {
                     createdOn?: string;
                     /** @description true: only repeat visits, false: only main appointments */
                     repeat?: "true" | "false";
+                    /** @description true: only the appointments the caller booked */
+                    mine?: "true" | "false";
                 };
                 header?: never;
                 path?: never;
@@ -36386,6 +36388,8 @@ export interface components {
             /** Format: date-time */
             createdAt: string;
             createdByName: string | null;
+            /** @description Other-branches view: the caller booked this appointment */
+            bookedByMe?: boolean;
             patient: {
                 /** Format: uuid */
                 id: string;

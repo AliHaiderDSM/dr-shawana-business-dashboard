@@ -64,10 +64,10 @@ export const appointmentsQueryApi = baseApi.injectEndpoints({
         ),
       providesTags: ['branches'],
     }),
-    getBookedByMeAppointments: build.query<AllBranchesAppointmentPage, Record<string, unknown>>({
+    getOtherBranchesAppointments: build.query<AllBranchesAppointmentPage, Record<string, unknown>>({
       queryFn: (query) =>
         fromApi<AllBranchesAppointmentPage>(() =>
-          unwrap(api.GET('/branch/appointments/booked-by-me', { params: { query } })),
+          unwrap(api.GET('/branch/appointments/other-branches', { params: { query } })),
         ),
       providesTags: ['appointments'],
     }),
@@ -242,7 +242,7 @@ export const appointmentsQueryApi = baseApi.injectEndpoints({
 export const {
   useGetAppointmentListQuery,
   useGetAllBranchesAppointmentsQuery,
-  useGetBookedByMeAppointmentsQuery,
+  useGetOtherBranchesAppointmentsQuery,
   useGetBookingBranchesQuery,
   useGetAllBranchesAppointmentsSummaryQuery,
   useGetAppointmentCalendarQuery,

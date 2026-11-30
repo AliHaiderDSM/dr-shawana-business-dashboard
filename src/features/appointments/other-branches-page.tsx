@@ -13,7 +13,7 @@ import { useAuth } from '@/lib/auth/auth-context';
 import { branchStore } from '@/lib/auth/session';
 import {
   appointmentsApi,
-  useGetBookedByMeAppointmentsQuery,
+  useGetOtherBranchesAppointmentsQuery,
   useGetBookingBranchesQuery,
   type AllBranchesAppointment,
 } from '@redux/features/appointments';
@@ -30,7 +30,7 @@ export function OtherBranchesPage() {
   const { me, can } = useAuth();
   const allowed = Boolean(me?.profile.canBookAllBranches);
   const list = useListState({ defaultSort: '-date' });
-  const query = useGetBookedByMeAppointmentsQuery(list.query, { skip: !allowed });
+  const query = useGetOtherBranchesAppointmentsQuery(list.query, { skip: !allowed });
   const branches = useGetBookingBranchesQuery(undefined, { skip: !allowed });
   const [formOpen, setFormOpen] = useState(false);
   const [formKey, setFormKey] = useState(0);
@@ -69,6 +69,7 @@ export function OtherBranchesPage() {
       cell: ({ row }) => {
         const a = row.original;
         const open = a.status === 'booked';
+        const mine = Boolean(a.bookedByMe);
         const inBranch = (run: () => void) => () => {
           if (a.branch) bookIn(a.branch.id);
           run();
@@ -79,19 +80,20 @@ export function OtherBranchesPage() {
               {
                 label: 'Edit',
                 icon: Pencil,
-                hidden: !can('appointments.update') || !open,
+                hidden: !mine || !can('appointments.update') || !open,
                 onSelect: inBranch(() => openForm(a.id)),
               },
               {
                 label: 'Print',
                 icon: Printer,
+                hidden: !mine,
                 onSelect: inBranch(() => void navigate(`/print/appointment/${a.id}`)),
               },
               {
                 label: 'Cancel',
                 icon: CalendarX,
                 separatorBefore: true,
-                hidden: !can('appointments.update') || !open,
+                hidden: !mine || !can('appointments.update') || !open,
                 onSelect: inBranch(() =>
                   setStatusChange({
                     appointment: {
@@ -117,7 +119,7 @@ export function OtherBranchesPage() {
     <>
       <PageHeader
         title="Other branches"
-        description="Appointments you booked for other branches. Choose the branch in the booking form."
+        description="Appointments of every other branch. You can edit, print and cancel the ones you booked. Choose the branch in the booking form."
         actions={
           <>
             {can('appointments.create') ? (
@@ -139,8 +141,8 @@ export function OtherBranchesPage() {
         error={query.error}
         onRetry={() => void query.refetch()}
         searchPlaceholder="Patient, phone or number"
-        exportFileName="booked-for-other-branches"
-        emptyTitle="No bookings for other branches yet"
+        exportFileName="other-branches-appointments"
+        emptyTitle="No appointments in other branches"
         toolbar={
           <>
             <FilterSelect
@@ -149,6 +151,13 @@ export function OtherBranchesPage() {
               allLabel="All branches"
               className="w-44"
               options={(branches.data ?? []).map((b) => ({ value: b.id, label: `${b.code} · ${b.name}` }))}
+            />
+            <FilterSelect
+              list={list}
+              name="mine"
+              allLabel="Everyone's bookings"
+              className="w-44"
+              options={[{ value: 'true', label: 'Booked by me' }]}
             />
             <DateRangeFilter list={list} />
             <FilterSelect
