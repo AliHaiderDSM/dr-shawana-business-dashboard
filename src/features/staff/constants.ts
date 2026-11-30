@@ -6,7 +6,7 @@ export const ROLE_LABELS: Record<Role, string> = {
   branch_admin: 'Branch Admin',
   accountant: 'Accountant',
   doctor: 'Doctor',
-  front_desk: 'Front Desk',
+  front_desk: 'Appointment Management',
   team_manager: 'Team Manager',
   pharmacy: 'Pharmacy',
   store_keeper: 'Store Keeper',

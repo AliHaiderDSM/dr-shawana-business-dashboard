@@ -15,6 +15,7 @@ import {
   appointmentsApi,
   useGetOtherBranchesAppointmentsQuery,
   useGetBookingBranchesQuery,
+  useGetBookingDoctorsQuery,
   type AllBranchesAppointment,
 } from '@redux/features/appointments';
 import { clearApiCacheKeepingMe } from '@redux/features/auth';
@@ -32,6 +33,11 @@ export function OtherBranchesPage() {
   const list = useListState({ defaultSort: '-date' });
   const query = useGetOtherBranchesAppointmentsQuery(list.query, { skip: !allowed });
   const branches = useGetBookingBranchesQuery(undefined, { skip: !allowed });
+  const doctors = useGetBookingDoctorsQuery(undefined, { skip: !allowed });
+  const branchFilter = list.filters.branchId;
+  const doctorOptions = (doctors.data ?? [])
+    .filter((d) => !branchFilter || d.branchId === branchFilter)
+    .map((d) => ({ value: d.id, label: branchFilter ? d.name : `${d.name} · ${d.branchCode}` }));
   const [formOpen, setFormOpen] = useState(false);
   const [formKey, setFormKey] = useState(0);
   const [editingId, setEditingId] = useState<string | null>(null);
@@ -151,6 +157,13 @@ export function OtherBranchesPage() {
               allLabel="All branches"
               className="w-44"
               options={(branches.data ?? []).map((b) => ({ value: b.id, label: `${b.code} · ${b.name}` }))}
+            />
+            <FilterSelect
+              list={list}
+              name="doctorId"
+              allLabel="All doctors"
+              className="w-48"
+              options={doctorOptions}
             />
             <FilterSelect
               list={list}
