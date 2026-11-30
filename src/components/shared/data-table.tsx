@@ -257,7 +257,7 @@ export function DataTable<T>({
 
       <div
         className={cn(
-          'relative overflow-x-auto transition-opacity',
+          'relative overflow-x-auto transition-opacity print:overflow-visible',
           isFetching && !isLoading && 'opacity-70',
         )}
       >

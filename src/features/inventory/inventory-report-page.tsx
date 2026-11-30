@@ -10,12 +10,16 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet';
 import { categoriesApi, productsApi, suppliersApi } from '@redux/features/catalog';
-import { useBranchOptions, useInWarehouse } from '@/lib/auth/branches';
+import { useInWarehouse } from '@/lib/auth/branches';
 import { useListState } from '@/hooks/use-list-state';
 import { formatDate, formatQuantity, isoDate } from '@/lib/format';
 import { cn } from '@/lib/utils';
 import { Link, useNavigate } from 'react-router';
-import { useInventoryReport, type InventoryReport } from '@redux/features/inventory';
+import {
+  useGetStockOutReportQuery,
+  useInventoryReport,
+  type InventoryReport,
+} from '@redux/features/inventory';
 
 type ReportRow = InventoryReport['rows'][number] & { isTotal?: boolean; serial?: number };
 type QuantityKey = keyof InventoryReport['totals'];
@@ -300,8 +304,9 @@ export function InventoryReportPage() {
   const suppliers = suppliersApi.useOptions({ type: 'supplier' });
   const dispatchers = suppliersApi.useOptions({ type: 'dispatcher' });
   const inWarehouse = useInWarehouse();
-  const branches = useBranchOptions(inWarehouse);
-  const targetBranch = (branches.data ?? []).find((b) => b.id === list.filters.toBranchId);
+  const sentTo = useGetStockOutReportQuery({ page: 1, pageSize: 1 }, { skip: !inWarehouse });
+  const branches = sentTo.data?.meta?.summary?.destinations ?? [];
+  const targetBranch = branches.find((b) => b.id === list.filters.toBranchId);
   const perBranch = Boolean(report.data?.perBranch);
   const show = SHOW.find((o) => o.value === list.filters.show);
   const bookedOnly = show?.value === 'booked';
@@ -349,97 +354,98 @@ export function InventoryReportPage() {
         }
         actions={<PrintButton />}
       />
-      <DataTable
-        columns={columns}
-        data={report.data ? rows : undefined}
-        list={list}
-        clientPagination
-        searchable={false}
-        pinnedRow={(r) => Boolean(r.isTotal)}
-        isLoading={report.isLoading}
-        isFetching={report.isFetching}
-        error={report.error}
-        onRetry={() => void report.refetch()}
-        getRowId={(r) => r.productId}
-        onRowClick={(r) => {
-          if (r.isTotal) return;
-          if (perBranch && !targetBranch) setSplit(r);
-          else history(r.productId);
-        }}
-        rowClassName={(r) => (r.isTotal ? 'bg-muted/50 font-semibold hover:bg-muted/50' : undefined)}
-        exportFileName={
-          from || to ? `inventory-report-${from ?? 'start'}-to-${to ?? 'today'}` : 'inventory-report-all'
-        }
-        emptyTitle={
-          bookedOnly
-            ? 'No booked orders waiting'
-            : show
-              ? `No product matches "${show.label}"`
-              : 'No stock in this period'
-        }
-        toolbar={
-          <>
-            <Input
-              type="month"
-              aria-label="Month"
-              className="h-9 w-40"
-              value={month}
-              onChange={(e) => {
-                if (!e.target.value) return;
-                const first = new Date(`${e.target.value}-01T00:00:00`);
-                list.setFilters({ from: isoDate(startOfMonth(first)), to: isoDate(endOfMonth(first)) });
-              }}
-            />
-            <DateRangeFilter list={list} placeholder="All dates" />
-            <FilterSelect
-              list={list}
-              name="show"
-              allLabel="Show: every product"
-              className="w-56"
-              options={SHOW.map(({ value, label }) => ({ value, label }))}
-            />
-            {inWarehouse ? (
+      <style>{'@page { size: A4 landscape; margin: 8mm; }'}</style>
+      <div className="print:[&_table]:text-[9px] print:[&_td]:px-1.5 print:[&_td]:py-1 print:[&_th]:px-1.5">
+        <DataTable
+          columns={columns}
+          data={report.data ? rows : undefined}
+          list={list}
+          clientPagination
+          searchable={false}
+          pinnedRow={(r) => Boolean(r.isTotal)}
+          isLoading={report.isLoading}
+          isFetching={report.isFetching}
+          error={report.error}
+          onRetry={() => void report.refetch()}
+          getRowId={(r) => r.productId}
+          onRowClick={(r) => {
+            if (r.isTotal) return;
+            if (perBranch && !targetBranch) setSplit(r);
+            else history(r.productId);
+          }}
+          rowClassName={(r) => (r.isTotal ? 'bg-muted/50 font-semibold hover:bg-muted/50' : undefined)}
+          exportFileName={
+            from || to ? `inventory-report-${from ?? 'start'}-to-${to ?? 'today'}` : 'inventory-report-all'
+          }
+          emptyTitle={
+            bookedOnly
+              ? 'No booked orders waiting'
+              : show
+                ? `No product matches "${show.label}"`
+                : 'No stock in this period'
+          }
+          toolbar={
+            <>
+              <Input
+                type="month"
+                aria-label="Month"
+                className="h-9 w-40"
+                value={month}
+                onChange={(e) => {
+                  if (!e.target.value) return;
+                  const first = new Date(`${e.target.value}-01T00:00:00`);
+                  list.setFilters({ from: isoDate(startOfMonth(first)), to: isoDate(endOfMonth(first)) });
+                }}
+              />
+              <DateRangeFilter list={list} placeholder="All dates" />
               <FilterSelect
                 list={list}
-                name="toBranchId"
-                allLabel="Stock to: any"
-                className="w-44"
-                options={(branches.data ?? [])
-                  .filter((b) => b.kind === 'branch' || b.kind === 'dispatch')
-                  .map((b) => ({ value: b.id, label: b.name }))}
+                name="show"
+                allLabel="Show: every product"
+                className="w-56"
+                options={SHOW.map(({ value, label }) => ({ value, label }))}
               />
-            ) : null}
-            <FilterSelect
-              list={list}
-              name="supplierId"
-              allLabel="All suppliers"
-              className="w-44"
-              options={(suppliers.data ?? []).map((s) => ({ value: s.id, label: s.name }))}
-            />
-            <FilterSelect
-              list={list}
-              name="dispatcherId"
-              allLabel="All dispatchers"
-              className="w-44"
-              options={(dispatchers.data ?? []).map((s) => ({ value: s.id, label: s.name }))}
-            />
-            <FilterSelect
-              list={list}
-              name="categoryId"
-              allLabel="All categories"
-              className="w-44"
-              options={(categories.data ?? []).map((c) => ({ value: c.id, label: c.name }))}
-            />
-            <FilterSelect
-              list={list}
-              name="productId"
-              allLabel="All products"
-              className="w-48"
-              options={(products.data ?? []).map((p) => ({ value: p.id, label: p.name }))}
-            />
-          </>
-        }
-      />
+              {inWarehouse ? (
+                <FilterSelect
+                  list={list}
+                  name="toBranchId"
+                  allLabel="All branches"
+                  className="w-44"
+                  options={branches.map((b) => ({ value: b.id, label: b.name }))}
+                />
+              ) : null}
+              <FilterSelect
+                list={list}
+                name="supplierId"
+                allLabel="All suppliers"
+                className="w-44"
+                options={(suppliers.data ?? []).map((s) => ({ value: s.id, label: s.name }))}
+              />
+              <FilterSelect
+                list={list}
+                name="dispatcherId"
+                allLabel="All dispatchers"
+                className="w-44"
+                options={(dispatchers.data ?? []).map((s) => ({ value: s.id, label: s.name }))}
+              />
+              <FilterSelect
+                list={list}
+                name="categoryId"
+                allLabel="All categories"
+                className="w-44"
+                options={(categories.data ?? []).map((c) => ({ value: c.id, label: c.name }))}
+              />
+              <FilterSelect
+                list={list}
+                name="productId"
+                allLabel="All products"
+                className="w-48"
+                options={(products.data ?? []).map((p) => ({ value: p.id, label: p.name }))}
+              />
+            </>
+          }
+        />
+      </div>
       <BranchSplitSheet
         row={split}
         onClose={() => setSplit(null)}
