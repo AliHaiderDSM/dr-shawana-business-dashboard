@@ -13,10 +13,9 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { endOfMonth, startOfMonth } from 'date-fns';
 import { useAuth } from '@/lib/auth/auth-context';
 import { useBranchOptions } from '@/lib/auth/branches';
-import { formatDate, formatQuantity, isoDate } from '@/lib/format';
+import { formatDate, formatQuantity } from '@/lib/format';
 import logo from '@/assets/logo-hd.png';
 import { useDeliverySlips, type DeliverySlip, type DeliverySlipsQuery } from '@redux/features/sales';
 
@@ -124,12 +123,6 @@ function readQuery(params: URLSearchParams): DeliverySlipsQuery {
   };
 }
 
-function withMonth(query: DeliverySlipsQuery): DeliverySlipsQuery {
-  if (query.from || query.invoiceFrom || query.invoiceTo || query.saleIds) return query;
-  const now = new Date();
-  return { ...query, from: isoDate(startOfMonth(now)), to: isoDate(endOfMonth(now)) };
-}
-
 const branchColumn: ColumnDef<DeliverySlip, unknown> = {
   id: 'branch',
   header: 'Branch',
@@ -203,8 +196,7 @@ export function DeliveryReportPage() {
   const [params, setParams] = useSearchParams();
   const query = readQuery(params);
   const paging = useListState();
-  const effective = withMonth(query);
-  const slips = useDeliverySlips({ ...effective, page: paging.page, pageSize: paging.pageSize });
+  const slips = useDeliverySlips({ ...query, page: paging.page, pageSize: paging.pageSize });
   const [invoiceFrom, setInvoiceFrom] = useState(params.get('invoiceFrom') ?? '');
   const [invoiceTo, setInvoiceTo] = useState(params.get('invoiceTo') ?? '');
 
@@ -269,7 +261,7 @@ export function DeliveryReportPage() {
     <>
       <PageHeader
         title="Delivery report"
-        description="This month by default. Booking date: orders by the day they were booked. Dispatch / hand-over date: online orders by the day they were sent, and office sales by their sale day (handed over at the counter). Prints two slips per A4 page."
+        description="All dates until you pick a range, newest order number first. Booking date: orders by the day they were booked. Dispatch / hand-over date: online orders by the day they were sent, and office sales by their sale day (handed over at the counter). Prints two slips per A4 page."
         actions={
           <Button
             disabled={rows.length === 0}
@@ -330,7 +322,7 @@ export function DeliveryReportPage() {
           <DateRangePicker
             from={params.get('from') ?? undefined}
             to={params.get('to') ?? undefined}
-            placeholder="This month"
+            placeholder="All dates"
             onChange={({ from, to }) => set({ from, to: to ?? from })}
           />
         </div>
@@ -400,7 +392,7 @@ export function DeliveryReportPage() {
 export function DeliverySlipsPrint() {
   const [params] = useSearchParams();
   const query = readQuery(params);
-  const slips = useDeliverySlips(withMonth(query));
+  const slips = useDeliverySlips(query);
   return (
     <PrintPage isLoading={slips.isLoading} error={slips.error} onRetry={() => void slips.refetch()}>
       {() => {

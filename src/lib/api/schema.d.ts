@@ -26689,7 +26689,7 @@ export interface paths {
                 query?: {
                     patientId?: string;
                     saleType?: "office" | "online";
-                    /** @description Defaults to today, as posSoft */
+                    /** @description Left out: every date */
                     from?: string;
                     to?: string;
                     invoiceFrom?: number;
