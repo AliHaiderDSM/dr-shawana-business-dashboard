@@ -6,7 +6,7 @@ export const STOCK_DESTINATIONS = [
   'Multan Office',
   'Karachi Office',
   'Lahore Office',
-  'Leading Pharma',
+  'Al-Latif Center',
 ];
 
 export const STOCK_PATHS = { in: '/branch/stock-ins', out: '/branch/stock-outs' } as const;

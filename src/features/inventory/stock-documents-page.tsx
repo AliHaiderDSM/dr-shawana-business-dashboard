@@ -22,6 +22,7 @@ import {
   useStockDocuments,
   type StockDocument,
   type StockKind,
+  useGetStockOutReportQuery,
 } from '@redux/features/inventory';
 import { STOCK_DESTINATIONS, stockLineDetail, stockParty } from './constants';
 import { STOCK_KINDS } from './stock-config';
@@ -85,6 +86,13 @@ export function StockDocumentsPage({ kind }: { kind: StockKind }) {
   const [editGrn] = useEditStoreReceiptMutation();
   const products = productsApi.useOptions();
   const parties = suppliersApi.useOptions({ type: config.partyType });
+  const sentTo = useGetStockOutReportQuery({ page: 1, pageSize: 1 }, { skip: kind !== 'out' });
+  const destinations = [
+    ...new Set([
+      ...(sentTo.data?.meta?.summary?.destinations ?? []).map((d) => d.name),
+      ...STOCK_DESTINATIONS,
+    ]),
+  ];
   const [creating, setCreating] = useState(false);
   const [editing, setEditing] = useState<StockDocument | null>(null);
   const [removing, setRemoving] = useState<StockDocument | null>(null);
@@ -391,7 +399,7 @@ export function StockDocumentsPage({ kind }: { kind: StockKind }) {
                 list={list}
                 name="destination"
                 allLabel="All destinations"
-                options={STOCK_DESTINATIONS.map((d) => ({ value: d, label: d }))}
+                options={destinations.map((d) => ({ value: d, label: d }))}
               />
             ) : null}
             <DateRangeFilter list={list} />

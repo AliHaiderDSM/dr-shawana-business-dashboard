@@ -12,6 +12,7 @@ import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { TraceNumber } from '@/features/trace/trace-page';
 import { ROLE_LABELS } from '@/features/staff/constants';
 import type { Role } from '@/lib/api/types';
+import { cn } from '@/lib/utils';
 import { formatDate, formatDateTime, formatQuantity } from '@/lib/format';
 import {
   useStockOutReport,
@@ -22,6 +23,13 @@ import {
 const ALL = 'all';
 
 const roleLabel = (role: string) => ROLE_LABELS[role as Role] ?? role.replace(/_/g, ' ');
+
+const SERIAL_STATE_LABELS: Record<string, string> = {
+  received: 'Received',
+  sent: 'On the way',
+  missing: 'Missing on receipt',
+  damaged: 'Damaged on receipt',
+};
 
 function TransferSheet({ transfer, onClose }: { transfer: StockOutTransfer | null; onClose: () => void }) {
   return (
@@ -71,14 +79,26 @@ function TransferSheet({ transfer, onClose }: { transfer: StockOutTransfer | nul
                       </div>
                       {item.serials.length ? (
                         <div className="flex flex-wrap gap-1">
-                          {item.serials.map((serial) => (
-                            <span
-                              key={serial}
-                              className="rounded bg-muted px-1.5 py-0.5 font-mono text-xs text-muted-foreground"
-                            >
-                              {serial}
-                            </span>
-                          ))}
+                          {item.serials.map((serial) => {
+                            const issue = item.issues.find((i) => i.serial === serial);
+                            const state = issue ? issue.reason : transfer.receivedAt ? 'received' : 'sent';
+                            return (
+                              <span
+                                key={serial}
+                                title={SERIAL_STATE_LABELS[state] ?? state}
+                                className={cn(
+                                  'rounded px-1.5 py-0.5 font-mono text-xs',
+                                  state === 'received'
+                                    ? 'bg-success-soft text-success-soft-foreground'
+                                    : state === 'sent'
+                                      ? 'bg-muted text-muted-foreground'
+                                      : 'bg-destructive-soft text-destructive-soft-foreground',
+                                )}
+                              >
+                                {serial}
+                              </span>
+                            );
+                          })}
                         </div>
                       ) : (
                         <div className="text-xs text-muted-foreground">No labels scanned</div>

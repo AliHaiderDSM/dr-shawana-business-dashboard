@@ -39681,6 +39681,11 @@ export interface components {
                 product: string;
                 qty: string;
                 serials: string[];
+                /** @description Labels the branch marked missing or damaged on receipt; the rest arrived */
+                issues: {
+                    serial: string;
+                    reason: string;
+                }[];
             }[];
         };
         CreateSaleReplacement: {
