@@ -8,6 +8,7 @@ import { RowActions } from '@/components/shared/row-actions';
 import { Button } from '@/components/ui/button';
 import { useListState } from '@/hooks/use-list-state';
 import { useAuth } from '@/lib/auth/auth-context';
+import { formatMoney } from '@/lib/format';
 import { branchStore } from '@/lib/auth/session';
 import {
   useGetBookingBranchesQuery,
@@ -21,6 +22,30 @@ import { useAppDispatch } from '@redux/hooks';
 import { branchAppointmentColumns } from './all-appointments-page';
 import { STATUS_LABELS } from './constants';
 import { useAppointmentActions } from './use-appointment-actions';
+
+const moneyColumns: ColumnDef<OtherBranchAppointment, unknown>[] = [
+  {
+    id: 'receivedAmount',
+    header: 'Received',
+    accessorKey: 'receivedAmount',
+    meta: { align: 'right' },
+    cell: ({ row }) => <span className="tabular-nums">{formatMoney(row.original.receivedAmount)}</span>,
+  },
+  {
+    id: 'remainingAmount',
+    header: 'Remaining',
+    accessorKey: 'remainingAmount',
+    meta: { align: 'right' },
+    cell: ({ row }) =>
+      Number(row.original.remainingAmount) > 0 ? (
+        <span className="font-medium text-destructive tabular-nums">
+          {formatMoney(row.original.remainingAmount)}
+        </span>
+      ) : (
+        <span className="text-muted-foreground">—</span>
+      ),
+  },
+];
 
 export function OtherBranchesPage() {
   const dispatch = useAppDispatch();
@@ -55,7 +80,9 @@ export function OtherBranchesPage() {
     );
 
   const columns: ColumnDef<OtherBranchAppointment, unknown>[] = [
-    ...branchAppointmentColumns<OtherBranchAppointment>(list, query.data?.meta?.total),
+    ...branchAppointmentColumns<OtherBranchAppointment>(list, query.data?.meta?.total).flatMap((column) =>
+      column.id === 'fee' ? moneyColumns : [column],
+    ),
     {
       id: 'actions',
       header: '',
