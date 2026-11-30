@@ -2,27 +2,14 @@ import type { ColumnDef } from '@tanstack/react-table';
 import {
   CalendarCheck,
   CalendarPlus,
-  CalendarX,
-  Eye,
-  FilePlus2,
-  FileText,
-  HeartPulse,
   LayoutList,
   CalendarDays,
-  Link2,
   Repeat,
   UserPlus,
-  MessageSquareText,
-  Pencil,
-  Printer,
-  Stethoscope,
-  Trash2,
   Waypoints,
 } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router';
-import { toast } from 'sonner';
-import { ConfirmDialog } from '@/components/shared/confirm-dialog';
 import { DataTable } from '@/components/shared/data-table';
 import { DateRangeFilter, enumOptions, FilterSelect } from '@/components/shared/list-filters';
 import { PageHeader } from '@/components/shared/page-header';
@@ -37,12 +24,9 @@ import { doctorsApi, useMyDoctorProfile } from '@redux/features/doctors';
 import { BHRT_LABELS } from '@/features/patients/constants';
 import { patientsApi } from '@redux/features/patients';
 import { useListState } from '@/hooks/use-list-state';
-import { toastError } from '@/lib/api/errors';
 import { useAuth } from '@/lib/auth/auth-context';
 import { formatDate, formatDateTime, formatMoney } from '@/lib/format';
 import {
-  appointmentsApi,
-  patientLink,
   useAppointmentList,
   useAppointmentSummary,
   type Appointment,
@@ -57,9 +41,7 @@ import {
   VISIT_LABELS,
 } from './constants';
 import { AppointmentCalendar } from './appointment-calendar';
-import { AppointmentFormSheet } from './appointment-form-sheet';
-import { ClinicalSheet, type ClinicalTarget } from './clinical-sheet';
-import { StatusDialog, type StatusChange } from './status-dialog';
+import { useAppointmentActions } from './use-appointment-actions';
 import { VisitCell } from './visit-cell';
 
 const CALENDAR_KEYS = new Set(['view', 'span', 'day']);
@@ -89,7 +71,7 @@ function PatientName({ name }: { name: string | undefined }) {
 
 export function AppointmentsPage() {
   const navigate = useNavigate();
-  const { me, can, isSuperAdmin } = useAuth();
+  const { me, can } = useAuth();
   const isDoctor = me?.role === 'doctor';
   const [params, setParams] = useSearchParams();
   const list = useListState({ defaultSort: '-appointmentNo' });
@@ -117,44 +99,27 @@ export function AppointmentsPage() {
         ? formatDate(summaryFrom)
         : `${formatDate(summaryFrom)} – ${formatDate(summaryTo)}`
       : 'All dates';
-  const [repeatOf, setRepeatOf] = useState<Appointment | null>(null);
   const doctors = doctorsApi.useOptions();
   const myDoctor = useMyDoctorProfile(isDoctor);
-  const [remove] = appointmentsApi.useRemove();
   const prefillPatientId = params.get('patientId') ?? undefined;
   const prefillPatient = patientsApi.useDetail(params.get('new') === '1' ? prefillPatientId : undefined);
-  const [booking, setBooking] = useState(params.get('new') === '1');
-  const [formKey, setFormKey] = useState(0);
-  const [editing, setEditing] = useState<Appointment | null>(null);
-  const [statusChange, setStatusChange] = useState<StatusChange | null>(null);
-  const [removing, setRemoving] = useState<Appointment | null>(null);
-  const [clinical, setClinical] = useState<ClinicalTarget | null>(null);
-  const canConsult = can('consultations.view');
-
-  const copyLink = (a: Appointment) => {
-    patientLink(a.id)
-      .then((link) => navigator.clipboard.writeText(link))
-      .then(
-        () => toast.success('Patient link copied. It works without login for 30 days.'),
-        (error: unknown) => toastError(error),
-      );
-  };
-
-  const openBooking = () => {
-    setEditing(null);
-    setRepeatOf(null);
-    setFormKey((k) => k + 1);
-    setBooking(true);
-  };
-
-  const closeBooking = (open: boolean) => {
-    setBooking(open);
-    if (!open && params.has('new')) {
+  const actions = useAppointmentActions<Appointment>({
+    initiallyBooking: params.get('new') === '1',
+    formKey: prefillPatient.data?.id ?? '',
+    newDefaults: {
+      patientId: prefillPatientId,
+      patientName: prefillPatient.data
+        ? `${prefillPatient.data.name} · ${prefillPatient.data.phone}`
+        : undefined,
+      doctorId: list.filters.doctorId,
+    },
+    onFormClose: () => {
+      if (!params.has('new')) return;
       params.delete('new');
       params.delete('patientId');
       setParams(params, { replace: true });
-    }
-  };
+    },
+  });
 
   const columns: ColumnDef<Appointment, unknown>[] = [
     serialColumn<Appointment>({
@@ -262,105 +227,7 @@ export function AppointmentsPage() {
       id: 'actions',
       header: '',
       meta: { align: 'right', hideable: false },
-      cell: ({ row }) => {
-        const a = row.original;
-        const open = a.status === 'booked';
-        return (
-          <RowActions
-            actions={[
-              {
-                label: 'Add prescription',
-                icon: FilePlus2,
-                hidden: !can('prescriptions.create'),
-                onSelect: () =>
-                  void navigate(
-                    `/prescriptions/new?patientId=${a.patientId}&doctorId=${a.doctorId}&date=${a.date}`,
-                  ),
-              },
-              { label: 'View', icon: Eye, onSelect: () => void navigate(`/appointments/${a.id}`) },
-              {
-                label: 'Copy link',
-                icon: Link2,
-                hidden: !canConsult || isSuperAdmin,
-                onSelect: () => copyLink(a),
-              },
-              {
-                label: 'Remarks 2.0',
-                icon: Stethoscope,
-                hidden: !canConsult || isSuperAdmin || a.status === 'cancelled',
-                onSelect: () => void navigate(`/appointments/${a.id}/consultation`),
-              },
-              {
-                label: 'Remarks',
-                icon: MessageSquareText,
-                hidden: !can('appointments.update'),
-                onSelect: () => setStatusChange({ appointment: a, status: a.status, remarks: true }),
-              },
-              {
-                label: 'BHRT',
-                icon: HeartPulse,
-                hidden: !canConsult || isSuperAdmin,
-                onSelect: () => setClinical({ appointment: a, view: 'bhrt' }),
-              },
-              {
-                label: 'Medical record',
-                icon: FileText,
-                hidden: !canConsult || isSuperAdmin,
-                onSelect: () => setClinical({ appointment: a, view: 'records' }),
-              },
-              {
-                label: 'Print',
-                icon: Printer,
-                hidden: isSuperAdmin,
-                onSelect: () => void navigate(`/print/appointment/${a.id}`),
-              },
-              {
-                label: 'Edit',
-                icon: Pencil,
-                hidden: !can('appointments.update') || !open,
-                onSelect: () => {
-                  setEditing(a);
-                  setRepeatOf(null);
-                  setFormKey((k) => k + 1);
-                  setBooking(true);
-                },
-              },
-              {
-                label: 'Repeat visit',
-                icon: Repeat,
-                hidden: !can('appointments.create') || a.status !== 'completed',
-                onSelect: () => {
-                  setEditing(null);
-                  setRepeatOf(a);
-                  setFormKey((k) => k + 1);
-                  setBooking(true);
-                },
-              },
-              {
-                label: 'Complete',
-                icon: CalendarCheck,
-                separatorBefore: true,
-                hidden: !can('appointments.update') || !open,
-                onSelect: () => setStatusChange({ appointment: a, status: 'completed' }),
-              },
-              {
-                label: 'Cancel',
-                icon: CalendarX,
-                hidden: !can('appointments.update') || !open,
-                onSelect: () => setStatusChange({ appointment: a, status: 'cancelled' }),
-              },
-              {
-                label: 'Delete',
-                icon: Trash2,
-                destructive: true,
-                separatorBefore: true,
-                hidden: !can('appointments.delete'),
-                onSelect: () => setRemoving(a),
-              },
-            ]}
-          />
-        );
-      },
+      cell: ({ row }) => <RowActions actions={actions.actionsFor(row.original)} />,
     },
   ];
 
@@ -401,7 +268,7 @@ export function AppointmentsPage() {
               </Button>
             ) : null}
             {can('appointments.create') ? (
-              <Button onClick={openBooking}>
+              <Button onClick={actions.openNew}>
                 <CalendarPlus />
                 Book appointment
               </Button>
@@ -513,48 +380,7 @@ export function AppointmentsPage() {
           }
         />
       )}
-      <AppointmentFormSheet
-        key={`${formKey}-${prefillPatient.data?.id ?? ''}`}
-        appointment={editing}
-        defaults={
-          repeatOf
-            ? {
-                patientId: repeatOf.patientId,
-                patientName: `${repeatOf.patient?.name ?? ''} · ${repeatOf.patient?.phone ?? ''}`,
-                repeatOf: {
-                  id: repeatOf.id,
-                  label: `APP#${appointmentNumber(repeatOf)} · ${formatDate(repeatOf.date)} · ${repeatOf.doctor?.name ?? ''}`,
-                },
-              }
-            : {
-                patientId: prefillPatientId,
-                patientName: prefillPatient.data
-                  ? `${prefillPatient.data.name} · ${prefillPatient.data.phone}`
-                  : undefined,
-                doctorId: list.filters.doctorId,
-              }
-        }
-        open={booking}
-        onOpenChange={closeBooking}
-      />
-      <StatusDialog change={statusChange} onClose={() => setStatusChange(null)} />
-      <ClinicalSheet target={clinical} onClose={() => setClinical(null)} />
-      <ConfirmDialog
-        open={removing !== null}
-        onOpenChange={(o) => !o && setRemoving(null)}
-        title={`Delete appointment #${removing ? appointmentNumber(removing) : ''}?`}
-        description="The appointment and its payments are removed from reports. This cannot be undone here."
-        confirmLabel="Delete"
-        destructive
-        onConfirm={() =>
-          removing
-            ? remove(removing.id)
-                .unwrap()
-                .then(() => toast.success('Appointment deleted'))
-                .catch(toastError)
-            : undefined
-        }
-      />
+      {actions.dialogs}
     </>
   );
 }

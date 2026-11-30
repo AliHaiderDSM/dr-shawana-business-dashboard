@@ -1,7 +1,5 @@
 import type { ColumnDef } from '@tanstack/react-table';
-import { CalendarPlus, CalendarX, Lock, Pencil, Printer } from 'lucide-react';
-import { useState } from 'react';
-import { useNavigate } from 'react-router';
+import { CalendarPlus, Lock } from 'lucide-react';
 import { DataTable } from '@/components/shared/data-table';
 import { EmptyState } from '@/components/shared/empty-state';
 import { DateRangeFilter, enumOptions, FilterSelect } from '@/components/shared/list-filters';
@@ -12,21 +10,18 @@ import { useListState } from '@/hooks/use-list-state';
 import { useAuth } from '@/lib/auth/auth-context';
 import { branchStore } from '@/lib/auth/session';
 import {
-  appointmentsApi,
-  useGetOtherBranchesAppointmentsQuery,
   useGetBookingBranchesQuery,
   useGetBookingDoctorsQuery,
-  type AllBranchesAppointment,
+  useGetOtherBranchesAppointmentsQuery,
+  type OtherBranchAppointment,
 } from '@redux/features/appointments';
 import { clearApiCacheKeepingMe } from '@redux/features/auth';
 import { useAppDispatch } from '@redux/hooks';
 import { branchAppointmentColumns } from './all-appointments-page';
-import { AppointmentFormSheet } from './appointment-form-sheet';
 import { STATUS_LABELS } from './constants';
-import { StatusDialog, type StatusChange } from './status-dialog';
+import { useAppointmentActions } from './use-appointment-actions';
 
 export function OtherBranchesPage() {
-  const navigate = useNavigate();
   const dispatch = useAppDispatch();
   const { me, can } = useAuth();
   const allowed = Boolean(me?.profile.canBookAllBranches);
@@ -38,24 +33,15 @@ export function OtherBranchesPage() {
   const doctorOptions = (doctors.data ?? [])
     .filter((d) => !branchFilter || d.branchId === branchFilter)
     .map((d) => ({ value: d.id, label: branchFilter ? d.name : `${d.name} · ${d.branchCode}` }));
-  const [formOpen, setFormOpen] = useState(false);
-  const [formKey, setFormKey] = useState(0);
-  const [editingId, setEditingId] = useState<string | null>(null);
-  const editing = appointmentsApi.useDetail(editingId ?? undefined);
-  const [statusChange, setStatusChange] = useState<StatusChange | null>(null);
 
   const bookIn = (id: string | null) => {
     if (branchStore.setBookingBranch(id)) dispatch(clearApiCacheKeepingMe());
   };
 
-  const editingBranch = (query.data?.data ?? []).find((a) => a.id === editingId)?.branch?.name;
-
-  const openForm = (appointmentId: string | null) => {
-    if (!appointmentId) bookIn(null);
-    setEditingId(appointmentId);
-    setFormKey((k) => k + 1);
-    setFormOpen(true);
-  };
+  const actions = useAppointmentActions<OtherBranchAppointment>({
+    beforeAction: (a) => bookIn(a.branch?.id ?? null),
+    branchName: (a) => a.branch?.name,
+  });
 
   if (!allowed)
     return (
@@ -66,75 +52,33 @@ export function OtherBranchesPage() {
       />
     );
 
-  const columns: ColumnDef<AllBranchesAppointment, unknown>[] = [
-    ...branchAppointmentColumns(list, query.data?.meta?.total),
+  const columns: ColumnDef<OtherBranchAppointment, unknown>[] = [
+    ...branchAppointmentColumns<OtherBranchAppointment>(list, query.data?.meta?.total),
     {
       id: 'actions',
       header: '',
       meta: { align: 'right', hideable: false },
-      cell: ({ row }) => {
-        const a = row.original;
-        const open = a.status === 'booked';
-        const mine = Boolean(a.bookedByMe);
-        const inBranch = (run: () => void) => () => {
-          if (a.branch) bookIn(a.branch.id);
-          run();
-        };
-        return (
-          <RowActions
-            actions={[
-              {
-                label: 'Edit',
-                icon: Pencil,
-                hidden: !mine || !can('appointments.update') || !open,
-                onSelect: inBranch(() => openForm(a.id)),
-              },
-              {
-                label: 'Print',
-                icon: Printer,
-                hidden: !mine,
-                onSelect: inBranch(() => void navigate(`/print/appointment/${a.id}`)),
-              },
-              {
-                label: 'Cancel',
-                icon: CalendarX,
-                separatorBefore: true,
-                hidden: !mine || !can('appointments.update') || !open,
-                onSelect: inBranch(() =>
-                  setStatusChange({
-                    appointment: {
-                      id: a.id,
-                      appointmentNo: a.appointmentNo,
-                      repeatNo: a.repeatNo,
-                      remark: null,
-                    },
-                    status: 'cancelled',
-                  }),
-                ),
-              },
-            ]}
-          />
-        );
-      },
+      cell: ({ row }) => <RowActions actions={actions.actionsFor(row.original)} />,
     },
   ];
-
-  const editReady = !editingId || Boolean(editing.data);
 
   return (
     <>
       <PageHeader
         title="Other branches"
-        description="Appointments of every other branch. You can edit, print and cancel the ones you booked. Choose the branch in the booking form."
+        description="Appointments of every other branch. Choose the branch in the booking form."
         actions={
-          <>
-            {can('appointments.create') ? (
-              <Button onClick={() => openForm(null)}>
-                <CalendarPlus />
-                Book appointment
-              </Button>
-            ) : null}
-          </>
+          can('appointments.create') ? (
+            <Button
+              onClick={() => {
+                bookIn(null);
+                actions.openNew();
+              }}
+            >
+              <CalendarPlus />
+              Book appointment
+            </Button>
+          ) : null
         }
       />
       <DataTable
@@ -183,19 +127,7 @@ export function OtherBranchesPage() {
           </>
         }
       />
-      {formOpen && editReady ? (
-        <AppointmentFormSheet
-          key={formKey}
-          open={formOpen}
-          onOpenChange={(value) => {
-            setFormOpen(value);
-            if (!value) setEditingId(null);
-          }}
-          appointment={editingId ? editing.data : null}
-          branchName={editingId ? editingBranch : undefined}
-        />
-      ) : null}
-      <StatusDialog change={statusChange} onClose={() => setStatusChange(null)} />
+      {actions.dialogs}
     </>
   );
 }

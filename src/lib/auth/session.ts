@@ -57,6 +57,10 @@ let warehouseId: string | null = null;
 const VIEW_BRANCH_KEY = 'dsm.viewBranch';
 const BOOKING_BRANCH_KEY = 'dsm.bookingBranch';
 let leftBookingBranch = false;
+const BOOKING_PAGES = [
+  /^\/appointments\/[^/]+(\/consultation)?$/,
+  /^\/prescriptions\/(new|[^/]+\/edit)$/,
+];
 
 function booking(): { branchId: string; path: string } | null {
   try {
@@ -113,7 +117,7 @@ export const branchStore = {
     (booking()?.branchId ?? null) !== branchId && saveBooking(branchId),
   leaveBookingOutside: (path: string) => {
     const current = booking();
-    if (!current || current.path === path) return;
+    if (!current || current.path === path || BOOKING_PAGES.some((page) => page.test(path))) return;
     saveBooking(null);
     leftBookingBranch = true;
   },

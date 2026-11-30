@@ -12471,7 +12471,7 @@ export interface paths {
                     };
                     content: {
                         "application/json": {
-                            data: components["schemas"]["AppointmentOverview"][];
+                            data: components["schemas"]["OtherBranchAppointment"][];
                             meta: components["schemas"]["PageMeta"];
                         };
                     };
@@ -36371,6 +36371,16 @@ export interface components {
             createdAt: string;
             /** Format: date-time */
             updatedAt: string;
+            /** @description The branch the appointment belongs to (printed on the slip) */
+            branch: {
+                /** Format: uuid */
+                id: string;
+                name: string;
+                code: string;
+                city: string | null;
+                address: string | null;
+                phone: string | null;
+            } | null;
             payments: components["schemas"]["AppointmentPayment"][];
             refunds: components["schemas"]["AppointmentRefund"][];
             /** @example 1250.50 */
@@ -36478,8 +36488,6 @@ export interface components {
             /** Format: date-time */
             createdAt: string;
             createdByName: string | null;
-            /** @description Other-branches view: the caller booked this appointment */
-            bookedByMe?: boolean;
             patient: {
                 /** Format: uuid */
                 id: string;
@@ -36492,6 +36500,16 @@ export interface components {
                 id: string;
                 name: string;
             } | null;
+            branch: {
+                /** Format: uuid */
+                id: string;
+                code: string;
+                name: string;
+            } | null;
+        };
+        OtherBranchAppointment: components["schemas"]["Appointment"] & {
+            /** @description The caller booked this appointment */
+            bookedByMe: boolean;
             branch: {
                 /** Format: uuid */
                 id: string;

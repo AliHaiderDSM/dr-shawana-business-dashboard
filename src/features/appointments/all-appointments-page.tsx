@@ -20,11 +20,13 @@ import {
 import { appointmentNumber, MODE_LABELS, STATUS_LABELS, timeLabel, VISIT_LABELS } from './constants';
 import { VisitCell } from './visit-cell';
 
-export const branchAppointmentColumns = (
+export const branchAppointmentColumns = <
+  T extends Omit<AllBranchesAppointment, 'createdByName'> & { createdByName?: string | null },
+>(
   list: ListState,
   total: number | undefined,
-): ColumnDef<AllBranchesAppointment, unknown>[] => [
-  serialColumn<AllBranchesAppointment>({
+): ColumnDef<T, unknown>[] => [
+  serialColumn<T>({
     page: list.page,
     pageSize: list.pageSize,
     total,
@@ -156,7 +158,7 @@ export function AllAppointmentsPage() {
         />
       </div>
       <DataTable
-        columns={branchAppointmentColumns(list, query.data?.meta?.total)}
+        columns={branchAppointmentColumns<AllBranchesAppointment>(list, query.data?.meta?.total)}
         data={query.data?.data}
         meta={query.data?.meta}
         list={list}

@@ -124,7 +124,8 @@ function apiPath(url: URL) {
 }
 
 const BOOKING_PATHS = [
-  /^\/branch\/appointments(\/(?!other-branches$|booking-branches$)[^/]+(\/(status|payments|attachments|medical-records)(\/.*)?)?)?$/,
+  /^\/branch\/appointments(\/(?!(other-branches|booking-branches|booking-doctors)$).*)?$/,
+  /^\/branch\/(consultations|prescriptions|prescription-catalog|patients)(\/.*)?$/,
   /^\/branch\/doctors\/(options|[^/]+\/slots)$/,
   /^\/branch\/account-sheets\/options$/,
 ];

@@ -17,6 +17,7 @@ import type {
   AppointmentListPage,
   AllBranchesAppointmentPage,
   AllBranchesAppointmentSummary,
+  OtherBranchAppointmentPage,
   BookingBranch,
   BookingDoctor,
   AppointmentMedicalRecordUrl,
@@ -72,9 +73,9 @@ export const appointmentsQueryApi = baseApi.injectEndpoints({
         ),
       providesTags: ['branches'],
     }),
-    getOtherBranchesAppointments: build.query<AllBranchesAppointmentPage, Record<string, unknown>>({
+    getOtherBranchesAppointments: build.query<OtherBranchAppointmentPage, Record<string, unknown>>({
       queryFn: (query) =>
-        fromApi<AllBranchesAppointmentPage>(() =>
+        fromApi<OtherBranchAppointmentPage>(() =>
           unwrap(api.GET('/branch/appointments/other-branches', { params: { query } })),
         ),
       providesTags: ['appointments'],

@@ -1,5 +1,6 @@
 import { useParams } from 'react-router';
 import { Letterhead, PrintField, PrintPage, PrintTable } from '@/components/shared/print-document';
+import { useDocumentTitle } from '@/hooks/use-document-title';
 import { doctorsApi } from '@redux/features/doctors';
 import { formatDate, formatMoney } from '@/lib/format';
 import { appointmentsApi } from '@redux/features/appointments';
@@ -9,6 +10,8 @@ export function AppointmentPrint() {
   const { id = '' } = useParams();
   const appointment = appointmentsApi.useDetail(id);
   const doctors = doctorsApi.useOptions();
+  const patientName = appointment.data?.patient?.name.trim();
+  useDocumentTitle(patientName ? `${patientName} - DSM Clinic` : null);
 
   return (
     <PrintPage
@@ -25,6 +28,14 @@ export function AppointmentPrint() {
         return (
           <div className="space-y-6">
             <Letterhead
+              organization={
+                a.branch
+                  ? {
+                      name: 'DSM Clinic',
+                      lines: [`${a.branch.name}, ${a.branch.city}`, a.branch.address],
+                    }
+                  : undefined
+              }
               title="Appointment Slip"
               subtitle={`Printed ${formatDate(new Date(), 'dd-MM-yyyy')}`}
             />

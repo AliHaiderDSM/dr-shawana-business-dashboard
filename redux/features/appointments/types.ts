@@ -13,6 +13,8 @@ export type AppointmentStatus = Appointment['status'];
 
 export type AppointmentListPage = ClinicGetResponse<'/branch/appointments'>;
 export type AllBranchesAppointmentPage = ClinicGetResponse<'/admin/appointments'>;
+export type OtherBranchAppointmentPage = ClinicGetResponse<'/branch/appointments/other-branches'>;
+export type OtherBranchAppointment = OtherBranchAppointmentPage['data'][number];
 export type AllBranchesAppointment = AllBranchesAppointmentPage['data'][number];
 export type BookingBranch = ClinicGetResponse<'/branch/appointments/booking-branches'>['data'][number];
 export type BookingDoctor = ClinicGetResponse<'/branch/appointments/booking-doctors'>['data'][number];
