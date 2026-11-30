@@ -162,6 +162,7 @@ export interface GdnOrder {
   gdnNo: string | null;
   saleType: 'online' | 'office';
   date: string;
+  enteredAt: string;
   dispatchedOn: string | null;
   status: GdnOrderStatus;
   fromBefore: boolean;

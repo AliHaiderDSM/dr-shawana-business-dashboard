@@ -808,7 +808,12 @@ export function GdnReportPage() {
                           >
                             {srOf.get(o.id)}
                           </td>
-                          <td className="px-3 py-2.5 font-medium whitespace-nowrap">{formatDate(o.date)}</td>
+                          <td className="px-3 py-2.5 whitespace-nowrap">
+                            <div className="font-medium">{formatDate(o.enteredAt)}</div>
+                            <div className="text-xs text-muted-foreground">
+                              {formatDate(o.enteredAt, 'h:mm a')}
+                            </div>
+                          </td>
                           <td className="px-3 py-2.5">
                             <BookedChip date={o.date} reportDate={single ? from : ''} />
                             <div className="mt-1">
