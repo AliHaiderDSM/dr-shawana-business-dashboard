@@ -770,6 +770,7 @@ export function GdnReportPage() {
                   <thead>
                     <tr className="border-b bg-muted/40 text-xs text-muted-foreground">
                       <th className="py-2 pr-2 pl-5 text-left font-medium">Sr.</th>
+                      <th className="px-3 py-2 text-left font-medium">Date</th>
                       <th className="px-3 py-2 text-left font-medium">Booked</th>
                       <th className="px-3 py-2 text-left font-medium">Order</th>
                       <th className="px-3 py-2 text-left font-medium">Customer</th>
@@ -807,6 +808,7 @@ export function GdnReportPage() {
                           >
                             {srOf.get(o.id)}
                           </td>
+                          <td className="px-3 py-2.5 font-medium whitespace-nowrap">{formatDate(o.date)}</td>
                           <td className="px-3 py-2.5">
                             <BookedChip date={o.date} reportDate={single ? from : ''} />
                             <div className="mt-1">
@@ -889,7 +891,7 @@ export function GdnReportPage() {
                   </tbody>
                   <tfoot className="print:table-row-group">
                     <tr className="border-t bg-muted/30 font-semibold">
-                      <td className="py-2 pr-3 pl-5" colSpan={6}>
+                      <td className="py-2 pr-3 pl-5" colSpan={7}>
                         {counted.length} order{counted.length === 1 ? '' : 's'} ·{' '}
                         {formatCount(pieces(counted))} piece
                         {pieces(counted) === 1 ? '' : 's'}
