@@ -7,7 +7,7 @@ import { Link } from 'react-router';
 import { PageHeader } from '@/components/shared/page-header';
 import { Button } from '@/components/ui/button';
 import { useAuth } from '@/lib/auth/auth-context';
-import { titleCase } from '@/lib/format';
+import { roleLabel } from '@/features/staff/constants';
 import { useHasDispatch, useInDispatch, useInWarehouse } from '@/lib/auth/branches';
 import { visibleMenu } from '@/lib/permissions/menu';
 import { DashboardOverview } from './dashboard-overview';
@@ -17,11 +17,8 @@ function greeting() {
   const hour = new Date().getHours();
   return hour < 12 ? 'Good morning' : hour < 17 ? 'Good afternoon' : 'Good evening';
 }
- 
 
 function SuperAdminHome() {
-
-
   return (
     <>
       <PageHeader
@@ -41,7 +38,6 @@ function SuperAdminHome() {
       <PendingWriteOffsBanner className="mb-4" />
       <ExpiryAlertsPanel className="mb-6" />
       <DashboardOverview />
- 
     </>
   );
 }
@@ -60,7 +56,7 @@ function BranchHome() {
     <>
       <PageHeader
         title={`${greeting()}, ${me?.profile.firstName ?? ''}`}
-        description={`${titleCase(me?.role ?? '')}${me?.branch ? ` · ${me.branch.name}` : ''}`}
+        description={`${roleLabel(me?.role)}${me?.branch ? ` · ${me.branch.name}` : ''}`}
       />
       <ExpiryAlertsPanel className="mb-6" />
       {me?.role === 'warehouse_keeper' || me?.role === 'lab_officer' ? (

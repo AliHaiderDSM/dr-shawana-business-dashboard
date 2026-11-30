@@ -12,7 +12,8 @@ import { Form } from '@/components/ui/form';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { applyServerErrors } from '@/lib/api/errors';
 import { useAuth } from '@/lib/auth/auth-context';
-import { formatDateTime, titleCase } from '@/lib/format';
+import { roleLabel } from '@/features/staff/constants';
+import { formatDateTime } from '@/lib/format';
 import { useChangeMyPasswordMutation, useUpdateMyProfileMutation } from '@redux/features/profile';
 
 const GENDER_OPTIONS = [
@@ -195,7 +196,7 @@ export function ProfilePage() {
             items={[
               { label: 'Username', value: me?.profile.username },
               { label: 'Email', value: me?.profile.email },
-              { label: 'Role', value: titleCase(me?.role ?? '') },
+              { label: 'Role', value: roleLabel(me?.role) },
               { label: 'Branch', value: me?.branch?.name ?? 'All branches' },
               { label: 'Last login', value: formatDateTime(me?.profile.lastLoginAt) },
             ]}

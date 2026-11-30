@@ -40,7 +40,8 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { useAuth } from '@/lib/auth/auth-context';
-import { initials, titleCase } from '@/lib/format';
+import { roleLabel } from '@/features/staff/constants';
+import { initials } from '@/lib/format';
 import { findMenuItem } from '@/lib/permissions/menu';
 import { LabelSearch } from './label-search';
 
@@ -141,7 +142,7 @@ function UserMenu() {
         <DropdownMenuLabel className="font-normal">
           <div className="truncate text-sm font-medium">{name}</div>
           <div className="truncate text-xs text-muted-foreground">{me.profile.email}</div>
-          <div className="mt-1 text-xs text-muted-foreground">{titleCase(me.role)}</div>
+          <div className="mt-1 text-xs text-muted-foreground">{roleLabel(me.role)}</div>
         </DropdownMenuLabel>
         <DropdownMenuSeparator />
         <DropdownMenuItem onSelect={() => navigate('/profile')}>

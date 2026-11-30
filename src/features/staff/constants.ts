@@ -45,3 +45,6 @@ export function creatableRoles(actor: Role, branchKind?: string | null): BranchR
     (r) => r !== 'store_keeper' && r !== 'dispatcher' && r !== 'warehouse_keeper' && r !== 'lab_officer',
   );
 }
+
+export const roleLabel = (role: string | null | undefined) =>
+  role ? (ROLE_LABELS[role as Role] ?? role.replace(/_/g, ' ')) : '';
