@@ -66,7 +66,7 @@ export interface paths {
                     pageSize?: number;
                     search?: string;
                     sort?: "createdAt" | "-createdAt" | "firstName" | "-firstName" | "lastName" | "-lastName" | "username" | "-username" | "role" | "-role";
-                    role?: "super_admin" | "branch_admin" | "accountant" | "doctor" | "front_desk" | "team_manager" | "pharmacy" | "store_keeper" | "delivery_print" | "dispatcher" | "warehouse_keeper" | "lab_officer";
+                    role?: "super_admin" | "branch_admin" | "accountant" | "doctor" | "front_desk" | "team_manager" | "sales" | "pharmacy" | "store_keeper" | "delivery_print" | "dispatcher" | "warehouse_keeper" | "lab_officer";
                     status?: "active" | "inactive";
                     branchId?: string;
                 };
@@ -34486,7 +34486,7 @@ export interface components {
             gender?: "male" | "female" | null;
             designation?: string | null;
             /** @enum {string} */
-            role: "branch_admin" | "accountant" | "doctor" | "front_desk" | "team_manager" | "pharmacy" | "store_keeper" | "delivery_print" | "dispatcher" | "warehouse_keeper" | "lab_officer";
+            role: "branch_admin" | "accountant" | "doctor" | "front_desk" | "team_manager" | "sales" | "pharmacy" | "store_keeper" | "delivery_print" | "dispatcher" | "warehouse_keeper" | "lab_officer";
             password: string;
         };
         CreateBranchAdmin: {
@@ -34518,7 +34518,7 @@ export interface components {
             gender?: "male" | "female" | null;
             designation?: string | null;
             /** @enum {string} */
-            role?: "branch_admin" | "accountant" | "doctor" | "front_desk" | "team_manager" | "pharmacy" | "store_keeper" | "delivery_print" | "dispatcher" | "warehouse_keeper" | "lab_officer";
+            role?: "branch_admin" | "accountant" | "doctor" | "front_desk" | "team_manager" | "sales" | "pharmacy" | "store_keeper" | "delivery_print" | "dispatcher" | "warehouse_keeper" | "lab_officer";
             canBookAllBranches?: boolean;
         };
         ResetPassword: {
@@ -34530,7 +34530,7 @@ export interface components {
             /** Format: uuid */
             branchId: string | null;
             /** @enum {string} */
-            role: "super_admin" | "branch_admin" | "accountant" | "doctor" | "front_desk" | "team_manager" | "pharmacy" | "store_keeper" | "delivery_print" | "dispatcher" | "warehouse_keeper" | "lab_officer";
+            role: "super_admin" | "branch_admin" | "accountant" | "doctor" | "front_desk" | "team_manager" | "sales" | "pharmacy" | "store_keeper" | "delivery_print" | "dispatcher" | "warehouse_keeper" | "lab_officer";
             firstName: string;
             lastName: string;
             email: string;
@@ -34588,7 +34588,7 @@ export interface components {
         Me: {
             profile: components["schemas"]["Staff"];
             /** @enum {string} */
-            role: "super_admin" | "branch_admin" | "accountant" | "doctor" | "front_desk" | "team_manager" | "pharmacy" | "store_keeper" | "delivery_print" | "dispatcher" | "warehouse_keeper" | "lab_officer";
+            role: "super_admin" | "branch_admin" | "accountant" | "doctor" | "front_desk" | "team_manager" | "sales" | "pharmacy" | "store_keeper" | "delivery_print" | "dispatcher" | "warehouse_keeper" | "lab_officer";
             branch: {
                 /** Format: uuid */
                 id: string;

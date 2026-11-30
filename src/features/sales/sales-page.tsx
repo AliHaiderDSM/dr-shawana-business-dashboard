@@ -33,7 +33,7 @@ import { DELIVERY_LABELS, PAYMENT_STATUS_LABELS, SALE_TYPE_LABELS } from './cons
 import { DeliveryBadge, useOrderActions } from './delivery-actions';
 import { SalePaymentSheet } from './sale-detail-page';
 
-const OWN_ONLY = new Set(['front_desk', 'team_manager']);
+const OWN_ONLY = new Set(['front_desk', 'team_manager', 'sales']);
 
 const returnLabel = (s: SaleListItem) =>
   Number(s.returnedQty) >= Number(s.totalQty) ? 'Returned' : `${formatQuantity(s.returnedQty)} returned`;
