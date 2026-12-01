@@ -25,11 +25,12 @@ import { TruncatedText } from '@/components/shared/truncated-text';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet';
 import { Skeleton } from '@/components/ui/skeleton';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 import { useAuth } from '@/lib/auth/auth-context';
 import { useBranchOptions } from '@/lib/auth/branches';
-import { formatAmount, formatCount, formatDate, formatMoney, isoDate } from '@/lib/format';
+import { formatAmount, formatCount, formatDate, formatDateTime, formatMoney, isoDate } from '@/lib/format';
 import { downloadXlsx } from '@/lib/xlsx';
 import { cn } from '@/lib/utils';
 import logo from '@/assets/logo-hd.png';
@@ -149,6 +150,114 @@ function Status({ order }: { order: GdnOrder }) {
   );
 }
 
+function OrderSheet({ order, onClose }: { order: GdnOrder | null; onClose: () => void }) {
+  const pay = order
+    ? (PAYMENT[order.paymentStatus] ?? { label: order.paymentStatus, tone: 'neutral' as Tone })
+    : null;
+  const pieces = order ? order.items.reduce((sum, i) => sum + Number(i.qty), 0) : 0;
+  return (
+    <Sheet open={order !== null} onOpenChange={(open) => !open && onClose()}>
+      <SheetContent className="flex w-full flex-col gap-0 sm:max-w-lg">
+        {order ? (
+          <>
+            <SheetHeader className="border-b">
+              <SheetTitle>{order.invoiceNo}</SheetTitle>
+              <SheetDescription>
+                {order.saleType === 'office' ? 'Office sale' : 'Online order'}
+                {order.bookedAt ? ` · ${order.bookedAt.name ?? order.bookedAt.code}` : ''}
+              </SheetDescription>
+            </SheetHeader>
+            <div className="min-h-0 flex-1 space-y-5 overflow-y-auto p-4 text-sm">
+              <dl className="grid grid-cols-[8rem_minmax(0,1fr)] gap-x-3 gap-y-2">
+                <dt className="text-muted-foreground">Status</dt>
+                <dd>
+                  <Status order={order} />
+                  {order.returned ? (
+                    <div className="mt-1 text-xs text-muted-foreground">Returned: not counted in totals</div>
+                  ) : null}
+                </dd>
+                <dt className="text-muted-foreground">GDN</dt>
+                <dd className="font-mono text-xs">{order.gdnNo ?? '—'}</dd>
+                <dt className="text-muted-foreground">Entered</dt>
+                <dd>{formatDateTime(order.enteredAt)}</dd>
+                <dt className="text-muted-foreground">Sale date</dt>
+                <dd>{formatDate(order.date)}</dd>
+                <dt className="text-muted-foreground">Dispatched</dt>
+                <dd>
+                  {order.dispatchedOn ? formatDate(order.dispatchedOn) : 'Not yet'}
+                  <div className="text-xs text-muted-foreground">
+                    {order.waitingDays === 0
+                      ? 'Same day as the sale'
+                      : `${order.waitingDays} day${order.waitingDays === 1 ? '' : 's'} after the sale`}
+                  </div>
+                </dd>
+                <dt className="text-muted-foreground">Customer</dt>
+                <dd>
+                  {order.customer.name ?? '—'}
+                  {order.customer.phone ? (
+                    <div className="text-xs text-muted-foreground">{order.customer.phone}</div>
+                  ) : null}
+                </dd>
+                <dt className="text-muted-foreground">City</dt>
+                <dd>{order.city ?? '—'}</dd>
+              </dl>
+              <section className="space-y-2">
+                <h4 className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">
+                  Items ({order.items.length})
+                </h4>
+                <table className="w-full overflow-hidden rounded-lg border text-sm">
+                  <thead className="bg-muted/40 text-xs text-muted-foreground">
+                    <tr>
+                      <th className="px-3 py-2 text-left font-medium">Product</th>
+                      <th className="px-3 py-2 text-right font-medium">Qty</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y">
+                    {order.items.map((item, index) => (
+                      <tr key={`${item.name}-${index}`}>
+                        <td className="px-3 py-2">{item.name}</td>
+                        <td className="px-3 py-2 text-right tabular-nums">{item.qty}</td>
+                      </tr>
+                    ))}
+                    <tr className="bg-muted/40 font-semibold">
+                      <td className="px-3 py-2">Total pieces</td>
+                      <td className="px-3 py-2 text-right tabular-nums">{pieces}</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </section>
+              <section className="space-y-2">
+                <h4 className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">
+                  Payment
+                </h4>
+                <dl className="grid grid-cols-[8rem_minmax(0,1fr)] gap-x-3 gap-y-2 rounded-lg border p-3">
+                  <dt className="text-muted-foreground">Amount</dt>
+                  <dd className="text-right tabular-nums">{formatMoney(order.total)}</dd>
+                  <dt className="text-muted-foreground">Received</dt>
+                  <dd className="text-right tabular-nums">{formatMoney(order.received)}</dd>
+                  <dt className="text-muted-foreground">Remaining</dt>
+                  <dd
+                    className={cn(
+                      'text-right tabular-nums',
+                      Number(order.remaining) > 0 && 'font-medium text-destructive',
+                    )}
+                  >
+                    {formatMoney(order.remaining)}
+                  </dd>
+                  <dt className="text-muted-foreground">Status</dt>
+                  <dd className="text-right">
+                    {pay ? <StatusBadge tone={pay.tone}>{pay.label}</StatusBadge> : null}
+                  </dd>
+                </dl>
+              </section>
+            </div>
+          </>
+        ) : null}
+      </SheetContent>
+    </Sheet>
+  );
+}
+
 export function GdnReportPage() {
   const [params, setParams] = useSearchParams();
   const today = isoDate();
@@ -196,6 +305,7 @@ export function GdnReportPage() {
   const [view, setView] = useState<View>('all');
   const [day, setDay] = useState<string | null>(null);
   const [page, setPage] = useState(1);
+  const [opened, setOpened] = useState<GdnOrder | null>(null);
   const product = params.get('product');
   const returnsView = params.get('returns');
 
@@ -790,8 +900,9 @@ export function GdnReportPage() {
                       return (
                         <tr
                           key={o.id}
+                          onClick={() => setOpened(o)}
                           className={cn(
-                            'border-b align-top last:border-b-0 print:table-row print:break-inside-avoid',
+                            'cursor-pointer border-b align-top transition-colors last:border-b-0 hover:bg-muted/40 print:table-row print:break-inside-avoid',
                             o.status === 'cancelled' && 'text-muted-foreground',
                             o.returned &&
                               'bg-muted/60 text-muted-foreground [&>td:not(:last-child)]:opacity-60',
@@ -942,6 +1053,7 @@ export function GdnReportPage() {
           </div>
         </>
       )}
+      <OrderSheet order={opened} onClose={() => setOpened(null)} />
     </div>
   );
 }
