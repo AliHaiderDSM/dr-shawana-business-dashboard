@@ -1,3 +1,4 @@
+import { EntryByCell } from './entry-by-cell';
 import { zodResolver } from '@hookform/resolvers/zod';
 import type { ColumnDef } from '@tanstack/react-table';
 import { Eye, FlaskRound, Plus, Trash2 } from 'lucide-react';
@@ -398,8 +399,8 @@ function BatchesPage({ stage }: BatchesPageProps) {
     {
       id: 'entryBy',
       header: 'Entry By',
-      accessorKey: 'createdAt',
-      cell: ({ row }) => <span className="text-muted-foreground">{formatDate(row.original.createdAt)}</span>,
+      accessorFn: (r) => `${r.createdAt} ${r.createdByName ?? ''}`,
+      cell: ({ row }) => <EntryByCell at={row.original.createdAt} name={row.original.createdByName} />,
     },
     ...(isLab ? [] : productionColumns),
     {

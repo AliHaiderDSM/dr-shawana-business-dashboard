@@ -35817,6 +35817,8 @@ export interface components {
             /** Format: uuid */
             branchId: string;
             name: string;
+            /** @description Entry By: the staff member, or the posSoft user for imported rows */
+            createdByName?: string | null;
             /** Format: date-time */
             createdAt: string;
             /** Format: date-time */
@@ -35900,6 +35902,8 @@ export interface components {
             storeQuantity: string;
             /** @example 10.000 */
             labQuantity: string;
+            /** @description Entry By: the staff member, or the posSoft user for imported rows */
+            createdByName?: string | null;
             /** Format: date-time */
             createdAt: string;
             /** Format: date-time */
@@ -35974,6 +35978,8 @@ export interface components {
                 /** @example 10.000 */
                 qty: string | null;
             }[];
+            /** @description Entry By: the staff member, or the posSoft user for imported rows */
+            createdByName?: string | null;
             /** Format: date-time */
             createdAt: string;
             /** Format: date-time */
@@ -36047,6 +36053,7 @@ export interface components {
             }[];
             /** Format: uuid */
             createdBy: string | null;
+            createdByName?: string | null;
             /** Format: date-time */
             createdAt: string;
         };
@@ -36083,6 +36090,7 @@ export interface components {
             }[];
             /** Format: uuid */
             createdBy: string | null;
+            createdByName?: string | null;
             /** Format: date-time */
             createdAt: string;
         };

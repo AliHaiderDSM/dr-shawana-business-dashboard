@@ -1,3 +1,4 @@
+import { EntryByCell } from './entry-by-cell';
 import type { ColumnDef } from '@tanstack/react-table';
 import { Eye, FlaskConical, Pencil, Plus, Trash2 } from 'lucide-react';
 import { useState } from 'react';
@@ -14,7 +15,7 @@ import { Button } from '@/components/ui/button';
 import { useListState } from '@/hooks/use-list-state';
 import { toastError } from '@/lib/api/errors';
 import { useAuth } from '@/lib/auth/auth-context';
-import { formatDate, formatQuantity } from '@/lib/format';
+import { formatQuantity } from '@/lib/format';
 import { materialCategoriesApi, materialsApi, type Material } from '@redux/features/manufacturing';
 import { MaterialFormSheet } from './material-form-sheet';
 
@@ -79,8 +80,8 @@ export function MaterialsPage() {
     {
       id: 'entryBy',
       header: 'Entry By',
-      accessorKey: 'createdAt',
-      cell: ({ row }) => <span className="text-muted-foreground">{formatDate(row.original.createdAt)}</span>,
+      accessorFn: (r) => `${r.createdAt} ${r.createdByName ?? ''}`,
+      cell: ({ row }) => <EntryByCell at={row.original.createdAt} name={row.original.createdByName} />,
     },
     {
       id: 'actions',

@@ -1,3 +1,4 @@
+import { EntryByCell } from './entry-by-cell';
 import { zodResolver } from '@hookform/resolvers/zod';
 import type { ColumnDef } from '@tanstack/react-table';
 import { FolderTree, Pencil, Plus, Trash2 } from 'lucide-react';
@@ -17,7 +18,6 @@ import { Form } from '@/components/ui/form';
 import { useListState } from '@/hooks/use-list-state';
 import { applyServerErrors, toastError } from '@/lib/api/errors';
 import { useAuth } from '@/lib/auth/auth-context';
-import { formatDate } from '@/lib/format';
 import { requiredText } from '@/lib/validation';
 import { materialCategoriesApi, type MaterialCategory } from '@redux/features/manufacturing';
 
@@ -89,21 +89,21 @@ export function MaterialCategoriesPage() {
     }),
     {
       id: 'name',
-      header: 'Name',
+      header: 'Category Name',
       accessorKey: 'name',
       meta: { sortKey: 'name', hideable: false },
       cell: ({ row }) => <span className="font-medium">{row.original.name}</span>,
     },
     {
-      id: 'createdAt',
-      header: 'Created',
-      accessorKey: 'createdAt',
+      id: 'entryBy',
+      header: 'Entry By',
+      accessorFn: (r) => `${r.createdAt} ${r.createdByName ?? ''}`,
       meta: { sortKey: 'createdAt' },
-      cell: ({ row }) => formatDate(row.original.createdAt),
+      cell: ({ row }) => <EntryByCell at={row.original.createdAt} name={row.original.createdByName} />,
     },
     {
       id: 'actions',
-      header: '',
+      header: 'Action',
       meta: { align: 'right', hideable: false },
       cell: ({ row }) => (
         <RowActions

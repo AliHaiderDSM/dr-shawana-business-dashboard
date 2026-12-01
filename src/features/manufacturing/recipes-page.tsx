@@ -1,3 +1,4 @@
+import { EntryByCell } from './entry-by-cell';
 import { zodResolver } from '@hookform/resolvers/zod';
 import type { ColumnDef } from '@tanstack/react-table';
 import { BookOpen, Pencil, Plus, Trash2 } from 'lucide-react';
@@ -20,9 +21,10 @@ import { productsApi } from '@redux/features/catalog';
 import { useListState } from '@/hooks/use-list-state';
 import { applyServerErrors, toastError } from '@/lib/api/errors';
 import { useAuth } from '@/lib/auth/auth-context';
-import { formatDate, formatQuantity, isoDate } from '@/lib/format';
+import { isoDate } from '@/lib/format';
 import { optionalText } from '@/lib/validation';
 import { materialsApi, recipesApi, type Recipe } from '@redux/features/manufacturing';
+import { serialColumn } from '@/components/shared/serial-column';
 
 const schema = z.object({
   productId: z.string().min(1, 'Choose a product'),
@@ -165,38 +167,46 @@ export function RecipesPage() {
   };
 
   const columns: ColumnDef<Recipe, unknown>[] = [
+    serialColumn<Recipe>({
+      page: list.page,
+      pageSize: list.pageSize,
+      total: query.data?.meta?.total,
+      newestFirst: true,
+    }),
+    {
+      id: 'date',
+      header: 'Date',
+      accessorKey: 'date',
+      meta: { sortKey: 'date' },
+      cell: ({ row }) => <span className="whitespace-nowrap">{row.original.date}</span>,
+    },
     {
       id: 'product',
-      header: 'Product',
+      header: 'Product Name',
       accessorFn: (r) => r.product?.name ?? '',
       meta: { hideable: false },
       cell: ({ row }) => <span className="font-medium">{row.original.product?.name ?? '—'}</span>,
     },
     {
       id: 'materials',
-      header: 'Materials',
-      accessorFn: (r) => r.items.map((i) => `${i.materialName ?? ''} ${i.qty ?? ''}`).join('; '),
+      header: 'Material Name',
+      accessorFn: (r) => r.items.map((i) => i.materialName ?? '').join(', '),
       cell: ({ row }) => (
-        <div className="flex max-w-xl flex-wrap gap-1.5">
-          {row.original.items.map((item) => (
-            <span key={item.materialId} className="rounded-md bg-muted px-2 py-0.5 text-xs">
-              {item.materialName ?? 'Removed material'}
-              {item.qty ? <span className="text-muted-foreground"> · {formatQuantity(item.qty)}</span> : null}
-            </span>
-          ))}
-        </div>
+        <span className="block max-w-xl">
+          {row.original.items.map((i) => i.materialName ?? 'Removed material').join(', ')}
+        </span>
       ),
     },
     {
-      id: 'date',
-      header: 'Date',
-      accessorKey: 'date',
-      meta: { sortKey: 'date' },
-      cell: ({ row }) => formatDate(row.original.date),
+      id: 'entryBy',
+      header: 'Entry By',
+      accessorFn: (r) => `${r.createdAt} ${r.createdByName ?? ''}`,
+      meta: { sortKey: 'createdAt' },
+      cell: ({ row }) => <EntryByCell at={row.original.createdAt} name={row.original.createdByName} />,
     },
     {
       id: 'actions',
-      header: '',
+      header: 'Action',
       meta: { align: 'right', hideable: false },
       cell: ({ row }) => (
         <RowActions
