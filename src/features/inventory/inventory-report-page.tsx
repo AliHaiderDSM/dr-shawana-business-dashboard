@@ -47,6 +47,15 @@ const SUPER_ADMIN_COLUMNS: { key: QuantityKey; label: string }[] = [
   { key: 'total', label: 'Total' },
 ];
 
+const OWN_STOCK = 'own-stock';
+
+const OWN_STOCK_COLUMNS: { key: QuantityKey; label: string }[] = [
+  { key: 'stockIn', label: 'Stock in' },
+  { key: 'stockOut', label: 'Sent to branches' },
+  { key: 'adjusted', label: 'Written off' },
+  { key: 'closing', label: 'Super Admin stock' },
+];
+
 const BRANCH_COLUMNS: { key: QuantityKey; label: string }[] = [
   { key: 'stockOut', label: 'Stock out' },
   { key: 'branchSold', label: 'Sale qty' },
@@ -297,7 +306,7 @@ export function InventoryReportPage() {
     productId: list.filters.productId,
     supplierId: list.filters.supplierId,
     dispatcherId: list.filters.dispatcherId,
-    toBranchId: list.filters.toBranchId,
+    toBranchId: list.filters.toBranchId === OWN_STOCK ? undefined : list.filters.toBranchId,
   });
   const categories = categoriesApi.useOptions();
   const products = productsApi.useOptions();
@@ -307,10 +316,17 @@ export function InventoryReportPage() {
   const sentTo = useGetStockOutReportQuery({ page: 1, pageSize: 1 }, { skip: !inWarehouse });
   const branches = sentTo.data?.meta?.summary?.destinations ?? [];
   const targetBranch = branches.find((b) => b.id === list.filters.toBranchId);
+  const ownStock = inWarehouse && list.filters.toBranchId === OWN_STOCK;
   const perBranch = Boolean(report.data?.perBranch);
   const show = SHOW.find((o) => o.value === list.filters.show);
   const bookedOnly = show?.value === 'booked';
-  const baseColumns = targetBranch ? BRANCH_COLUMNS : perBranch ? SUPER_ADMIN_COLUMNS : QUANTITY_COLUMNS;
+  const baseColumns = ownStock
+    ? OWN_STOCK_COLUMNS
+    : targetBranch
+      ? BRANCH_COLUMNS
+      : perBranch
+        ? SUPER_ADMIN_COLUMNS
+        : QUANTITY_COLUMNS;
   const columns = columnsFor(bookedOnly ? [BOOKED_COLUMN, ...baseColumns] : baseColumns, { from, to });
   const month = list.filters.from?.slice(0, 7) ?? '';
   const history = (productId: string) => void navigate(`/stock/${productId}${rangeQuery({ from, to })}`);
@@ -346,11 +362,13 @@ export function InventoryReportPage() {
       <PageHeader
         title="Inventory report"
         description={
-          targetBranch
-            ? `Stock sent to ${targetBranch.name}, sold there and left there, ${period}. Stock that goes out shows with a minus.`
-            : perBranch
-              ? `What came in, what went to the branches, what they sold and got back, and what they hold now, ${period}. Stock that goes out shows with a minus. Click a row to see each branch.`
-              : `Stock in, stock out, sales and total stock, ${period}. Stock that goes out shows with a minus. Click a product for its full history.`
+          ownStock
+            ? `The Super Admin stock itself: what came in, what went to the branches, what was written off and what is left here, ${period}. Stock that goes out shows with a minus.`
+            : targetBranch
+              ? `Stock sent to ${targetBranch.name}, sold there and left there, ${period}. Stock that goes out shows with a minus.`
+              : perBranch
+                ? `What came in, what went to the branches, what they sold and got back, and what they hold now, ${period}. Stock that goes out shows with a minus. Click a row to see each branch.`
+                : `Stock in, stock out, sales and total stock, ${period}. Stock that goes out shows with a minus. Click a product for its full history.`
         }
         actions={<PrintButton />}
       />
@@ -370,7 +388,7 @@ export function InventoryReportPage() {
           getRowId={(r) => r.productId}
           onRowClick={(r) => {
             if (r.isTotal) return;
-            if (perBranch && !targetBranch) setSplit(r);
+            if (perBranch && !targetBranch && !ownStock) setSplit(r);
             else history(r.productId);
           }}
           rowClassName={(r) => (r.isTotal ? 'bg-muted/50 font-semibold hover:bg-muted/50' : undefined)}
@@ -410,8 +428,11 @@ export function InventoryReportPage() {
                   list={list}
                   name="toBranchId"
                   allLabel="All branches"
-                  className="w-44"
-                  options={branches.map((b) => ({ value: b.id, label: b.name }))}
+                  className="w-56"
+                  options={[
+                    { value: OWN_STOCK, label: 'Super Admin Stock (Main Warehouse)' },
+                    ...branches.map((b) => ({ value: b.id, label: b.name })),
+                  ]}
                 />
               ) : null}
               <FilterSelect
