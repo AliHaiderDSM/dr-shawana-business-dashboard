@@ -140,6 +140,15 @@ export const stockRequestsApi = baseApi.injectEndpoints({
         invalidatesTags: (_r, error) => (error ? [] : STOCK_REQUEST_TAGS),
       },
     ),
+    deleteStockRequest: build.mutation<void, string>({
+      queryFn: (id) =>
+        toApi<void>(() =>
+          unwrap(api.DELETE('/admin/stock-requests/{id}', { params: { path: { id } } })).then(
+            () => undefined,
+          ),
+        ),
+      invalidatesTags: (_r, error) => (error ? [] : STOCK_REQUEST_TAGS),
+    }),
     decideStockRequest: build.mutation<
       | StockRequestsPostData<'/admin/stock-requests/{id}/approve'>
       | StockRequestsPostData<'/admin/stock-requests/{id}/reject'>,
@@ -249,6 +258,7 @@ export const {
   useAskStockMutation,
   useWithdrawStockRequestMutation,
   useDecideStockRequestMutation,
+  useDeleteStockRequestMutation,
   useUpdateStockRequestMutation,
   useGetIncomingStockQuery,
   useGetIncomingTransferByNoQuery,

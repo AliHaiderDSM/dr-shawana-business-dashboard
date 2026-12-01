@@ -3,6 +3,7 @@ import { Check, Eye, Loader2, Pencil, Plus, Send, Trash2, Undo2, X } from 'lucid
 import { useState } from 'react';
 import { Link } from 'react-router';
 import { toast } from 'sonner';
+import { ConfirmDialog } from '@/components/shared/confirm-dialog';
 import { Combobox } from '@/components/shared/combobox';
 import { DataTable } from '@/components/shared/data-table';
 import { useListState } from '@/hooks/use-list-state';
@@ -33,6 +34,7 @@ import { formatDateTime, formatQuantity } from '@/lib/format';
 import {
   useAskStockMutation,
   useDecideStockRequestMutation,
+  useDeleteStockRequestMutation,
   useUpdateStockRequestMutation,
   useStockRequestCatalog,
   useStockRequestCounts,
@@ -588,6 +590,8 @@ function RequestSheet({
 
 export function StockRequestsPage() {
   const { isSuperAdmin, can, me } = useAuth();
+  const [removing, setRemoving] = useState<StockRequest | null>(null);
+  const [removeRequest] = useDeleteStockRequestMutation();
   const overview = isSuperAdmin || me?.role === 'warehouse_keeper';
   const kind = useBranchKind();
   const paging = useListState();
@@ -673,10 +677,51 @@ export function StockRequestsPage() {
         </div>
       ),
     },
+    ...(isSuperAdmin
+      ? [
+          {
+            id: 'actions',
+            header: '',
+            meta: { align: 'right' as const, hideable: false },
+            cell: ({ row }: { row: { original: StockRequest } }) =>
+              row.original.status === 'sent' || row.original.status === 'received' ? null : (
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  className="size-8 text-destructive hover:text-destructive"
+                  aria-label={`Delete ${row.original.requestNo}`}
+                  title="Delete this request"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setRemoving(row.original);
+                  }}
+                >
+                  <Trash2 />
+                </Button>
+              ),
+          },
+        ]
+      : []),
   ];
 
   return (
     <>
+      <ConfirmDialog
+        open={removing !== null}
+        onOpenChange={(open) => !open && setRemoving(null)}
+        title={`Delete ${removing?.requestNo ?? 'request'}?`}
+        description="Nothing was sent for this request, so no stock, transfer or GDN changes. The branch no longer sees it."
+        confirmLabel="Delete"
+        destructive
+        onConfirm={() =>
+          removing
+            ? removeRequest(removing.id)
+                .unwrap()
+                .then(() => toast.success(`${removing.requestNo} deleted`))
+                .catch(toastError)
+            : undefined
+        }
+      />
       <PageHeader
         title="Stock requests"
         description={
