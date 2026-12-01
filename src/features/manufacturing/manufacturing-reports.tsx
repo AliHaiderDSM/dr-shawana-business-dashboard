@@ -24,12 +24,15 @@ type FinishedGoodRow = NonNullable<ReturnType<typeof useFinishedGoods>['data']>[
 
 const materialRowClass = (row: MaterialReportRow) =>
   row.alert === 'bare_minimum'
-    ? 'bg-destructive-soft hover:bg-destructive-soft'
+    ? 'bg-destructive font-medium text-destructive-foreground hover:bg-destructive/90 **:text-destructive-foreground'
     : row.alert === 'minimum'
-      ? 'bg-warning-soft hover:bg-warning-soft'
+      ? 'bg-warning font-medium text-warning-foreground hover:bg-warning/90 **:text-warning-foreground'
       : undefined;
 
-const materialColumns = (list: ListState, total: number | undefined): ColumnDef<MaterialReportRow, unknown>[] => [
+const materialColumns = (
+  list: ListState,
+  total: number | undefined,
+): ColumnDef<MaterialReportRow, unknown>[] => [
   serialColumn<MaterialReportRow>({ page: list.page, pageSize: list.pageSize, total, newestFirst: false }),
   {
     id: 'name',
@@ -89,7 +92,7 @@ export function MaterialReportPage() {
     <>
       <PageHeader
         title="Material report"
-        description="Material in, out and remaining quantity per material. Yellow is at minimum, red is below the bare minimum."
+        description="Material in, out and remaining quantity per material, like posSoft. Orange: remaining is below the minimum. Red: remaining is below the bare minimum."
         actions={<PrintButton />}
       />
       <DataTable
@@ -119,19 +122,16 @@ export function MaterialReportPage() {
             <FilterSelect
               list={list}
               name="location"
-              allLabel="Store and lab"
-              options={[
-                { value: 'store', label: 'Store' },
-                { value: 'lab', label: 'Pharmacy lab' },
-              ]}
+              allLabel="Store"
+              options={[{ value: 'lab', label: 'Pharmacy lab' }]}
             />
             <FilterSelect
               list={list}
               name="level"
               allLabel="All levels"
               options={[
-                { value: 'minimum', label: 'At minimum' },
-                { value: 'bare_minimum', label: 'At bare minimum' },
+                { value: 'minimum', label: 'Minimum (orange)' },
+                { value: 'bare_minimum', label: 'Bare minimum (red)' },
               ]}
             />
           </>
