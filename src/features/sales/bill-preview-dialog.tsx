@@ -51,7 +51,11 @@ export function BillPreviewDialog({
     if (!sheet.current) return;
     setSaving(true);
     try {
-      await downloadPdf(sheet.current, `Bill-${invoiceNo}.pdf`);
+      const customerName = bill.data?.customer?.name.trim();
+      await downloadPdf(
+        sheet.current,
+        customerName ? `${customerName} - DSM Clinic.pdf` : `Bill-${invoiceNo}.pdf`,
+      );
     } catch {
       toast.error('Could not make the PDF. Use Print and choose Save as PDF.');
     } finally {

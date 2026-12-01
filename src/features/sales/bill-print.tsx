@@ -1,4 +1,5 @@
 import { useParams } from 'react-router';
+import { useDocumentTitle } from '@/hooks/use-document-title';
 import { Letterhead, PrintPage, PrintTable } from '@/components/shared/print-document';
 import { formatDate, formatMoney, formatQuantity } from '@/lib/format';
 import { useBill, type BillData } from '@redux/features/sales';
@@ -7,6 +8,8 @@ import { SALE_TYPE_LABELS } from './constants';
 export function BillPrint() {
   const { id = '' } = useParams();
   const bill = useBill(id);
+  const customerName = bill.data?.customer?.name.trim();
+  useDocumentTitle(customerName ? `${customerName} - DSM Clinic` : null);
 
   return (
     <PrintPage isLoading={bill.isLoading} error={bill.error} onRetry={() => void bill.refetch()}>
