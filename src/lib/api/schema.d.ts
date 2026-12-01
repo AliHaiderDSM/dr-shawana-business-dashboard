@@ -25376,6 +25376,10 @@ export interface paths {
                     accountSheetId?: string;
                     from?: string;
                     to?: string;
+                    /** @description Only sales entered on or after this day */
+                    enteredFrom?: string;
+                    /** @description Only sales entered on or before this day */
+                    enteredTo?: string;
                     branchId?: string;
                 };
                 header?: never;

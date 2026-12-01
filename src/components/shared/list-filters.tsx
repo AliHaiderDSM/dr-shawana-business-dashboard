@@ -35,13 +35,23 @@ export function FilterSelect({ list, name, allLabel, options, className }: Filte
   );
 }
 
-export function DateRangeFilter({ list, placeholder }: { list: ListState; placeholder?: string }) {
+export function DateRangeFilter({
+  list,
+  placeholder,
+  fromKey = 'from',
+  toKey = 'to',
+}: {
+  list: ListState;
+  placeholder?: string;
+  fromKey?: string;
+  toKey?: string;
+}) {
   return (
     <DateRangePicker
-      from={list.filters.from}
-      to={list.filters.to}
+      from={list.filters[fromKey]}
+      to={list.filters[toKey]}
       placeholder={placeholder}
-      onChange={({ from, to }) => list.setFilters({ from, to: to ?? from })}
+      onChange={({ from, to }) => list.setFilters({ [fromKey]: from, [toKey]: to ?? from })}
     />
   );
 }

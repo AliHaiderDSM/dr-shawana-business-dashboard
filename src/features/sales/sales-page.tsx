@@ -474,7 +474,8 @@ export function SalesPage() {
         }
         toolbar={
           <>
-            <DateRangeFilter list={list} />
+            <DateRangeFilter list={list} placeholder="Sale date" />
+            <DateRangeFilter list={list} fromKey="enteredFrom" toKey="enteredTo" placeholder="Entered on" />
             {inWarehouse ? (
               <FilterSelect
                 list={list}
