@@ -12,6 +12,8 @@ import type {
   DeliveriesQuery,
   DeliverySlipsQuery,
   GdnReport,
+  GdnQuery,
+  GdnStock,
   GdnReportType,
   DeliverySlipsResult,
   DispatchSaleOrderArgs,
@@ -194,10 +196,16 @@ export const salesEndpointsApi = baseApi.injectEndpoints({
         ),
       providesTags: ['sales'],
     }),
-    getGdnReport: build.query<
-      GdnReport,
-      { from: string; to: string; type: GdnReportType; branchId?: string }
-    >({
+    getGdnStock: build.query<GdnStock, GdnQuery>({
+      queryFn: (query) =>
+        fromApi<GdnStock>(() =>
+          unwrap(api.GET('/branch/sales/gdn-report/stock', { params: { query } })).then(
+            (r) => r.data as unknown as GdnStock,
+          ),
+        ),
+      providesTags: ['sales', 'stock'],
+    }),
+    getGdnReport: build.query<GdnReport, GdnQuery>({
       queryFn: (query) =>
         fromApi<GdnReport>(() =>
           unwrap(api.GET('/branch/sales/gdn-report', { params: { query } })).then(
@@ -238,6 +246,7 @@ export const {
   useGetSaleBillQuery,
   useGetDeliverySlipsQuery,
   useGetGdnReportQuery,
+  useGetGdnStockQuery,
 } = salesEndpointsApi;
 
 export function useSales(query: Record<string, unknown>) {
@@ -266,10 +275,22 @@ export function useGdnReport(
   type: GdnReportType,
   branchId?: string,
   enabled = true,
+  entered: { from?: string; to?: string } = {},
 ) {
-  return useGetGdnReportQuery(branchId ? { from, to, type, branchId } : { from, to, type }, {
-    skip: !from || !to || !enabled,
-  });
+  return useGetGdnReportQuery(
+    {
+      from,
+      to,
+      type,
+      ...(branchId ? { branchId } : {}),
+      ...(entered.from ? { enteredFrom: entered.from, enteredTo: entered.to ?? entered.from } : {}),
+    },
+    { skip: !from || !to || !enabled },
+  );
+}
+
+export function useGdnStock(query: GdnQuery, enabled = true) {
+  return useGetGdnStockQuery(query, { skip: !query.from || !query.to || !enabled });
 }
 
 export function useDeliverySlips(query: DeliverySlipsQuery, enabled = true) {

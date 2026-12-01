@@ -13,6 +13,9 @@ import {
   Store,
   Truck,
   XCircle,
+  LayoutList,
+  Table2,
+  X,
   type LucideIcon,
 } from 'lucide-react';
 import { useState, type CSSProperties, type ReactNode } from 'react';
@@ -34,7 +37,14 @@ import { formatAmount, formatCount, formatDate, formatDateTime, formatMoney, iso
 import { downloadXlsx } from '@/lib/xlsx';
 import { cn } from '@/lib/utils';
 import logo from '@/assets/logo-hd.png';
-import { useGdnReport, type GdnOrder, type GdnOrderStatus, type GdnReportType } from '@redux/features/sales';
+import {
+  useGdnReport,
+  useGdnStock,
+  type GdnOrder,
+  type GdnOrderStatus,
+  type GdnReportType,
+  type GdnStock,
+} from '@redux/features/sales';
 
 type View = 'all' | GdnOrderStatus;
 
@@ -258,6 +268,92 @@ function OrderSheet({ order, onClose }: { order: GdnOrder | null; onClose: () =>
   );
 }
 
+const STOCK_COLUMNS: { key: keyof GdnStock['totals']; label: string; outgoing?: boolean }[] = [
+  { key: 'opening', label: 'Opening stock' },
+  { key: 'stockIn', label: 'Stock in' },
+  { key: 'gdnOut', label: 'Out by GDN', outgoing: true },
+  { key: 'returned', label: 'Returned' },
+  { key: 'otherOut', label: 'Sent / written off', outgoing: true },
+  { key: 'closing', label: 'Closing stock' },
+];
+
+function StockView({
+  stock,
+  isLoading,
+  periodName,
+}: {
+  stock?: GdnStock;
+  isLoading: boolean;
+  periodName: string;
+}) {
+  if (isLoading) return <Skeleton className="h-80 w-full" />;
+  if (!stock || stock.products.length === 0)
+    return (
+      <div className="rounded-xl border bg-card">
+        <EmptyState title="No stock moved" description={`Nothing came in or went out ${periodName}.`} />
+      </div>
+    );
+  const cell = (value: string, outgoing?: boolean) => (
+    <span className={cn(outgoing && Number(value) > 0 && 'text-destructive')}>
+      {outgoing && Number(value) > 0 ? `−${formatCount(Number(value))}` : formatCount(Number(value))}
+    </span>
+  );
+  return (
+    <section className="overflow-hidden rounded-xl border bg-card shadow-xs print:rounded-none print:border-0 print:shadow-none">
+      <div className="border-b p-4 text-xs text-muted-foreground print:hidden">
+        Opening stock + stock in − out by GDN + returned − sent / written off = closing stock. The closing
+        stock of one day is the opening stock of the next.
+      </div>
+      <div className="overflow-x-auto print:overflow-visible">
+        <table className="w-full text-sm">
+          <thead className="bg-muted/40 text-xs text-muted-foreground">
+            <tr>
+              <th className="w-14 px-4 py-2 text-left font-medium">Sr.</th>
+              <th className="px-4 py-2 text-left font-medium">Product</th>
+              {STOCK_COLUMNS.map((c) => (
+                <th key={c.key} className="px-4 py-2 text-right font-medium whitespace-nowrap">
+                  {c.label}
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody className="divide-y">
+            {stock.products.map((row, index) => (
+              <tr key={row.name}>
+                <td className="px-4 py-2 text-muted-foreground tabular-nums">{index + 1}</td>
+                <td className="px-4 py-2 font-medium">{row.name}</td>
+                {STOCK_COLUMNS.map((c) => (
+                  <td
+                    key={c.key}
+                    className={cn(
+                      'px-4 py-2 text-right tabular-nums',
+                      c.key === 'closing' && 'font-semibold',
+                    )}
+                  >
+                    {cell(row[c.key], c.outgoing)}
+                  </td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+          <tfoot>
+            <tr className="border-t bg-muted/50 font-semibold">
+              <td className="px-4 py-2" colSpan={2}>
+                Total
+              </td>
+              {STOCK_COLUMNS.map((c) => (
+                <td key={c.key} className="px-4 py-2 text-right tabular-nums">
+                  {cell(stock.totals[c.key], c.outgoing)}
+                </td>
+              ))}
+            </tr>
+          </tfoot>
+        </table>
+      </div>
+    </section>
+  );
+}
+
 export function GdnReportPage() {
   const [params, setParams] = useSearchParams();
   const today = isoDate();
@@ -300,7 +396,17 @@ export function GdnReportPage() {
       ? typeParam
       : 'all'
     : 'online';
-  const report = useGdnReport(from, to, type, picked, (!isSuperAdmin || Boolean(picked)) && from <= to);
+  const enteredOn = params.get('entered') ?? undefined;
+  const layout = params.get('layout') === 'stock' ? 'stock' : 'gdn';
+  const ready = (!isSuperAdmin || Boolean(picked)) && from <= to;
+  const report = useGdnReport(from, to, type, picked, ready && layout === 'gdn', {
+    from: enteredOn,
+    to: enteredOn,
+  });
+  const stock = useGdnStock(
+    { from, to, type, ...(picked ? { branchId: picked } : {}) },
+    ready && layout === 'stock',
+  );
   const data = report.data;
   const [view, setView] = useState<View>('all');
   const [day, setDay] = useState<string | null>(null);
@@ -666,22 +772,63 @@ export function GdnReportPage() {
             Today
           </Button>
         ) : null}
-        <Button
+        {layout === 'gdn' ? (
+          <div className="flex items-center gap-1">
+            <Input
+              type="date"
+              className="w-40"
+              value={enteredOn ?? ''}
+              max={today}
+              onChange={(e) => setMany({ entered: e.target.value || null })}
+              aria-label="Entered on"
+              title="Only orders entered on this day"
+            />
+            {enteredOn ? (
+              <Button
+                variant="ghost"
+                size="icon"
+                aria-label="Clear entered day"
+                onClick={() => setMany({ entered: null })}
+              >
+                <X />
+              </Button>
+            ) : (
+              <span className="text-xs text-muted-foreground">Entered on</span>
+            )}
+          </div>
+        ) : null}
+        <ToggleGroup
+          type="single"
           variant="outline"
           className="ml-auto"
+          value={layout}
+          onValueChange={(v) => v && setParam('layout', v === 'stock' ? 'stock' : null)}
+          aria-label="Report view"
+        >
+          <ToggleGroupItem value="gdn" className="h-9 px-3" aria-label="GDN view" title="GDN view">
+            <LayoutList />
+          </ToggleGroupItem>
+          <ToggleGroupItem value="stock" className="h-9 px-3" aria-label="Stock view" title="Stock view">
+            <Table2 />
+          </ToggleGroupItem>
+        </ToggleGroup>
+        <Button
+          variant="outline"
           onClick={exportExcel}
-          disabled={!data || rows.length === 0}
+          disabled={layout !== 'gdn' || !data || rows.length === 0}
         >
           <Download />
           Excel
         </Button>
-        <Button onClick={() => window.print()} disabled={!data}>
+        <Button onClick={() => window.print()} disabled={layout === 'gdn' ? !data : !stock.data}>
           <Printer />
           Print
         </Button>
       </div>
 
-      {report.isLoading ? (
+      {layout === 'stock' ? (
+        <StockView stock={stock.data} isLoading={stock.isLoading} periodName={periodName} />
+      ) : report.isLoading ? (
         <div className="space-y-4">
           <Skeleton className="h-28 w-full" />
           <Skeleton className="h-80 w-full" />

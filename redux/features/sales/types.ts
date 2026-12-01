@@ -178,6 +178,32 @@ export interface GdnOrder {
   items: { name: string; qty: string }[];
 }
 
+export interface GdnQuery {
+  from: string;
+  to: string;
+  type: GdnReportType;
+  branchId?: string;
+  enteredFrom?: string;
+  enteredTo?: string;
+}
+
+export interface GdnStockLine {
+  opening: string;
+  stockIn: string;
+  gdnOut: string;
+  returned: string;
+  otherOut: string;
+  closing: string;
+}
+
+export interface GdnStock {
+  from: string;
+  to: string;
+  type: GdnReportType;
+  products: (GdnStockLine & { name: string })[];
+  totals: GdnStockLine;
+}
+
 export interface GdnReport {
   date: string;
   from: string;

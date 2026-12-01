@@ -26601,6 +26601,10 @@ export interface paths {
                     /** @description online orders (default), office sales handed over at the counter, or all */
                     type?: "online" | "office" | "all";
                     branchId?: string;
+                    /** @description Only orders entered on or after this day */
+                    enteredFrom?: string;
+                    /** @description Only orders entered on or before this day */
+                    enteredTo?: string;
                 };
                 header?: never;
                 path?: never;
@@ -26609,6 +26613,105 @@ export interface paths {
             requestBody?: never;
             responses: {
                 /** @description Report */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: {
+                                [key: string]: unknown;
+                            };
+                        };
+                    };
+                };
+                /** @description Validation error */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Not authenticated */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Not allowed */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Not found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Conflict */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/branch/sales/gdn-report/stock": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Stock view of the GDN report: per product (grouped by name over the branches the report covers) the stock at the start of the period, stock in, what left by GDN (sales), returns, other stock out (transfers, replacements, write-offs) and the stock at the end. opening + stockIn - gdnOut + returned - otherOut = closing. */
+        get: {
+            parameters: {
+                query?: {
+                    /** @description The day of the report; today when left out */
+                    date?: string;
+                    /** @description Start of a period (with to); overrides date */
+                    from?: string;
+                    /** @description End of a period (with from) */
+                    to?: string;
+                    /** @description online orders (default), office sales handed over at the counter, or all */
+                    type?: "online" | "office" | "all";
+                    branchId?: string;
+                    /** @description Only orders entered on or after this day */
+                    enteredFrom?: string;
+                    /** @description Only orders entered on or before this day */
+                    enteredTo?: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Stock */
                 200: {
                     headers: {
                         [name: string]: unknown;
