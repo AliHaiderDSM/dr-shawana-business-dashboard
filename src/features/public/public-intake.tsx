@@ -28,7 +28,7 @@ export const RESOURCES: Record<string, { label: string; file: string }> = {
   pcos: { label: 'PCOS', file: '/resources/pcos.pdf' },
 };
 
-type PublicKey = 'basic_info' | 'medical_history' | 'additional_symptoms';
+type PublicKey = 'basic_info' | 'medical_history' | 'additional_symptoms' | 'follow_up';
 
 const VISIT_KEYS = ['majorComplaint', 'currentMedications'];
 const LINK_ONLY_HIDDEN = ['std'];
@@ -101,6 +101,11 @@ const PUBLIC_SECTIONS: { id: string; key: PublicKey; title: string; section: Sec
     title: 'Other symptoms you are experiencing',
     section: PUBLIC_SYMPTOMS,
   },
+];
+
+const FOLLOW_UP_SECTIONS: { id: string; key: PublicKey; title: string; section: SectionDef }[] = [
+  { id: 'basic', key: 'basic_info', title: 'Basic information', section: SECTIONS.basic_info },
+  { id: 'followup', key: 'follow_up', title: 'Follow up form', section: SECTIONS.follow_up },
 ];
 
 function Card({
@@ -288,17 +293,19 @@ export function IntakeForms({
   if (!form) return null;
   return (
     <div className="space-y-6">
-      {PUBLIC_SECTIONS.map(({ id, key, title, section }) => (
-        <IntakeSection
-          key={id}
-          token={token}
-          section={section}
-          title={title}
-          data={form.sections[key] ?? null}
-          defaults={key === 'basic_info' ? (form.defaults as FormValues) : undefined}
-          onSaved={onChanged}
-        />
-      ))}
+      {(form.visitType === 'followup' ? FOLLOW_UP_SECTIONS : PUBLIC_SECTIONS).map(
+        ({ id, key, title, section }) => (
+          <IntakeSection
+            key={id}
+            token={token}
+            section={section}
+            title={title}
+            data={form.sections[key] ?? null}
+            defaults={key === 'basic_info' ? (form.defaults as FormValues) : undefined}
+            onSaved={onChanged}
+          />
+        ),
+      )}
       <Card title="Upload medical records" description="Reports, lab results and scans for your doctor">
         <div className="space-y-6">
           <UploadBlock token={token} type="medical_record" label="Medical records" onUploaded={onChanged} />

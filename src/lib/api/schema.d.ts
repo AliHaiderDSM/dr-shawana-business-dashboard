@@ -14521,7 +14521,7 @@ export interface paths {
                 header?: never;
                 path: {
                     token: string;
-                    key: "basic_info" | "medical_history" | "additional_symptoms";
+                    key: "basic_info" | "medical_history" | "additional_symptoms" | "follow_up";
                 };
                 cookie?: never;
             };
@@ -36832,6 +36832,10 @@ export interface components {
             phone?: string;
             /** @description The intake form of the linked appointment; null for history-only links */
             form?: {
+                /** @enum {string} */
+                visitType: "new" | "followup";
+                /** @description New visit: the intake sections. Follow up visit: basic information and the follow up form. */
+                sectionKeys: ("basic_info" | "medical_history" | "additional_symptoms" | "follow_up")[];
                 appointmentNo: number;
                 repeatNo: number | null;
                 /** Format: date */

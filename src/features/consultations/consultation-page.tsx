@@ -65,6 +65,7 @@ function navItems(consultation: Consultation, canPrescribe: boolean): NavItem[] 
   const saved = (key: SectionKey) => Boolean(consultation.sections[key]);
   const items: (NavItem | false)[] = [
     { key: 'basic_info', label: 'Basic information', done: saved('basic_info') },
+    has('follow_up') && { key: 'follow_up', label: 'Follow up form', done: saved('follow_up') },
     { key: 'medical_history', label: 'Medical history', done: saved('medical_history') },
     // { key: 'mrs_scale', label: 'MRS scale', done: saved('mrs_scale') },
     { key: 'additional_symptoms', label: 'Additional symptoms', done: saved('additional_symptoms') },
