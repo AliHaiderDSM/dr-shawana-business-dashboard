@@ -9448,9 +9448,10 @@ export interface paths {
                     page?: number;
                     pageSize?: number;
                     search?: string;
-                    sort?: "createdAt" | "-createdAt" | "name" | "-name" | "city" | "-city";
+                    sort?: "createdAt" | "-createdAt" | "name" | "-name" | "city" | "-city" | "patientNo" | "-patientNo";
                     city?: string;
                     bhrtStatus?: "none" | "on" | "off" | "recommended";
+                    patientNo?: number;
                     branchId?: string;
                 };
                 header?: never;
@@ -35497,6 +35498,7 @@ export interface components {
         Patient: {
             /** Format: uuid */
             id: string;
+            patientNo: number;
             name: string;
             phone: string;
             phoneNormalized: string;

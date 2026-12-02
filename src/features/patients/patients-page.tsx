@@ -1,5 +1,5 @@
 import type { ColumnDef } from '@tanstack/react-table';
-import { CalendarPlus, Eye, Pencil, Smartphone, Trash2, UserPlus } from 'lucide-react';
+import { CalendarPlus, Eye, Hash, Pencil, Smartphone, Trash2, UserPlus } from 'lucide-react';
 import { useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router';
 import { toast } from 'sonner';
@@ -9,6 +9,7 @@ import { PageHeader } from '@/components/shared/page-header';
 import { RowActions } from '@/components/shared/row-actions';
 import { StatusBadge } from '@/components/shared/status-badge';
 import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
 import { serialColumn } from '@/components/shared/serial-column';
 import { useListState } from '@/hooks/use-list-state';
 import { toastError } from '@/lib/api/errors';
@@ -48,6 +49,13 @@ export function PatientsPage() {
       total: query.data?.meta.total,
       newestFirst: list.sort === '-createdAt',
     }),
+    {
+      id: 'patientNo',
+      header: 'Customer ID',
+      accessorKey: 'patientNo',
+      meta: { sortKey: 'patientNo' },
+      cell: ({ row }) => <span className="font-medium tabular-nums">{row.original.patientNo}</span>,
+    },
     {
       id: 'name',
       header: 'Patient',
@@ -175,6 +183,19 @@ export function PatientsPage() {
         error={query.error}
         onRetry={() => void query.refetch()}
         searchPlaceholder="Phone or name"
+        toolbar={
+          <div className="relative">
+            <Hash className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
+            <Input
+              value={list.filters.patientNo ?? ''}
+              onChange={(e) => list.setFilter('patientNo', e.target.value.replace(/\D/g, '') || undefined)}
+              placeholder="Customer ID"
+              inputMode="numeric"
+              className="h-9 w-40 pl-9 tabular-nums"
+              aria-label="Search by customer ID"
+            />
+          </div>
+        }
         exportFileName="patients"
         onRowClick={(p) => void navigate(`/patients/${p.id}`)}
         emptyTitle="No patients yet"
