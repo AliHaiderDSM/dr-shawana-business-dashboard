@@ -77,12 +77,6 @@ export const screenRoutes: ScreenRoute[] = [
     scope: 'branch',
   },
   {
-    path: 'bundles',
-    element: page(() => import('@/features/catalog/bundles-page'), 'BundlesPage'),
-    anyOf: ['bundles.create'],
-    scope: 'branch',
-  },
-  {
     path: 'supply-chain',
     element: page(() => import('@/features/catalog/supply-chain-page'), 'SupplyChainPage'),
     anyOf: ['suppliers.create'],

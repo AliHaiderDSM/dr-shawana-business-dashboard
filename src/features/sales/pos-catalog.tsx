@@ -1,11 +1,10 @@
-import { Gift, Package, Search, Truck } from 'lucide-react';
+import { Search, Truck } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { BarcodeScanInput } from '@/components/shared/barcode-scan-input';
 import { Thumb } from '@/components/shared/thumb';
 import { Input } from '@/components/ui/input';
 import { Skeleton } from '@/components/ui/skeleton';
-import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { bundlesApi, categoriesApi, findProductByBarcode, productsApi } from '@redux/features/catalog';
+import { categoriesApi, findProductByBarcode, productsApi } from '@redux/features/catalog';
 import { useStockBalances } from '@redux/features/inventory';
 import { fetchOnlineCatalog, useOnlineCatalog } from '@redux/features/sales';
 import { useHasDispatch } from '@/lib/auth/branches';
@@ -16,12 +15,11 @@ import { isSerial } from '@/features/inventory/constants';
 import { toast } from 'sonner';
 
 export interface CatalogPick {
-  kind: 'product' | 'bundle';
+  kind: 'product';
   refId: string;
   name: string;
   price: string;
   available?: string;
-  parts?: { productId: string; qty: string }[];
 }
 
 function useDebounced<T>(value: T, delay = 300) {
@@ -91,7 +89,6 @@ export function PosCatalog({
   inCart: (kind: CatalogPick['kind'], refId: string) => string | undefined;
   online?: boolean;
 }) {
-  const [pickedTab, setTab] = useState<'products' | 'bundles'>('products');
   const hasDispatch = useHasDispatch();
   const [search, setSearch] = useState('');
   const [category, setCategory] = useState<{ online: boolean; id: string | null }>({ online, id: null });
@@ -104,7 +101,6 @@ export function PosCatalog({
   );
   const fromDispatch =
     online && (dispatchCatalog.data ? dispatchCatalog.data.dispatch !== null : hasDispatch);
-  const tab = fromDispatch ? 'products' : pickedTab;
   const branchCategories = categoriesApi.useOptions();
   const categoryOptions = fromDispatch
     ? (dispatchCatalog.data?.categories ?? [])
@@ -118,10 +114,6 @@ export function PosCatalog({
       ...(categoryId ? { categoryId } : {}),
     },
     !online || (dispatchCatalog.data !== undefined && !fromDispatch),
-  );
-  const bundles = bundlesApi.useList(
-    { pageSize: 100, sort: 'name', ...(term ? { search: term } : {}) },
-    tab === 'bundles',
   );
   const stock = useStockBalances({ pageSize: 100, ...(term ? { search: term } : {}) });
   const balances = new Map((stock.data?.data ?? []).map((row) => [row.productId, row]));
@@ -179,9 +171,7 @@ export function PosCatalog({
       ? true
       : fromDispatch
         ? dispatchCatalog.isLoading
-        : tab === 'products'
-          ? products.isLoading
-          : bundles.isLoading;
+        : products.isLoading;
   const dispatchItems = dispatchCatalog.data?.items ?? [];
   const queryDispatch = async (code: string) => {
     const result = await fetchOnlineCatalog({ search: code });
@@ -197,33 +187,20 @@ export function PosCatalog({
             <Truck className="size-4" />
             {dispatchCatalog.data?.dispatch?.name ?? 'Dispatch Department'} stock
           </span>
-        ) : (
-          <Tabs value={tab} onValueChange={(v) => setTab(v as 'products' | 'bundles')}>
-            <TabsList>
-              <TabsTrigger value="products">
-                <Package />
-                Products
-              </TabsTrigger>
-              <TabsTrigger value="bundles">
-                <Gift />
-                Bundles
-              </TabsTrigger>
-            </TabsList>
-          </Tabs>
-        )}
+        ) : null}
         <div className="relative min-w-48 flex-1">
           <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
           <Input
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            placeholder={tab === 'products' ? 'Search products' : 'Search bundles'}
+            placeholder="Search products"
             className="h-9 pl-9"
             aria-label="Search catalog"
           />
         </div>
       </div>
       <BarcodeScanInput onScan={scan} placeholder="Scan a product barcode" />
-      {tab === 'products' ? (
+      {!fromDispatch ? (
         <div className="flex gap-2 overflow-x-auto pb-1">
           {[{ id: null, name: 'All' }, ...categoryOptions].map((c) => (
             <button
@@ -266,58 +243,33 @@ export function PosCatalog({
                   }
                 />
               ))
-            : tab === 'products'
-              ? (products.data?.data ?? []).map((p) => {
-                  const balance = balances.get(p.id);
-                  return (
-                    <Card
-                      key={p.id}
-                      name={p.name}
-                      price={p.salePrice}
-                      imageUrl={p.imageUrl}
-                      meta={balance ? `${formatQuantity(sellable(p.id))} ${balance.unit}` : undefined}
-                      low={balance ? Number(sellable(p.id)) <= 0 || balance.isLowStock : false}
-                      inCart={inCart('product', p.id)}
-                      onPick={() =>
-                        p.trackSerials && !online
-                          ? toast.error(`${p.name} is labelled. Scan the DSM label on the pack.`)
-                          : onPick({
-                              kind: 'product',
-                              refId: p.id,
-                              name: p.name,
-                              price: p.salePrice,
-                              available: sellable(p.id),
-                            })
-                      }
-                    />
-                  );
-                })
-              : (bundles.data?.data ?? []).map((b) => (
+            : (products.data?.data ?? []).map((p) => {
+                const balance = balances.get(p.id);
+                return (
                   <Card
-                    key={b.id}
-                    name={b.name}
-                    price={b.totalPrice}
-                    imageUrl={b.imageUrl}
-                    meta={`${b.items.length} items`}
-                    inCart={inCart('bundle', b.id)}
+                    key={p.id}
+                    name={p.name}
+                    price={p.salePrice}
+                    imageUrl={p.imageUrl}
+                    meta={balance ? `${formatQuantity(sellable(p.id))} ${balance.unit}` : undefined}
+                    low={balance ? Number(sellable(p.id)) <= 0 || balance.isLowStock : false}
+                    inCart={inCart('product', p.id)}
                     onPick={() =>
-                      onPick({
-                        kind: 'bundle',
-                        refId: b.id,
-                        name: b.name,
-                        price: b.totalPrice,
-                        parts: b.items.map((i) => ({ productId: i.productId, qty: i.qty })),
-                      })
+                      p.trackSerials && !online
+                        ? toast.error(`${p.name} is labelled. Scan the DSM label on the pack.`)
+                        : onPick({
+                            kind: 'product',
+                            refId: p.id,
+                            name: p.name,
+                            price: p.salePrice,
+                            available: sellable(p.id),
+                          })
                     }
                   />
-                ))}
+                );
+              })}
       </div>
-      {!loading &&
-      (fromDispatch
-        ? dispatchItems.length
-        : tab === 'products'
-          ? products.data?.data.length
-          : bundles.data?.data.length) === 0 ? (
+      {!loading && (fromDispatch ? dispatchItems.length : products.data?.data.length) === 0 ? (
         <p className="py-10 text-center text-sm text-muted-foreground">Nothing matches.</p>
       ) : null}
     </div>

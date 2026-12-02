@@ -41,7 +41,6 @@ const SUPER_ADMIN_STOCK_MODULES = new Set([
   'inventoryReport',
   'products',
   'categories',
-  'bundles',
   'suppliers',
   'materials',
   'materialCategories',

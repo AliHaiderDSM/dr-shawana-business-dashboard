@@ -86,7 +86,6 @@ export function BillSheet({ bill: b }: { bill: BillData }) {
           i.sr,
           <span key="p" className="block text-left">
             {i.product}
-            {i.bundle ? <span className="text-muted-foreground"> ({i.bundle})</span> : null}
           </span>,
           formatQuantity(i.qty),
           formatMoney(i.unitPrice),

@@ -36,7 +36,6 @@ import {
   toPaymentBody,
 } from '@/features/appointments/payment-fields';
 import { useReceivingAccounts } from '@redux/features/appointments';
-import { bundlesApi, type Bundle } from '@redux/features/catalog';
 import { patientsApi, usePatientSearch } from '@redux/features/patients';
 import {
   patientDefaults,
@@ -63,13 +62,12 @@ import { findItemBySerial } from '@redux/features/inventory';
 import { earlierBatchProblem } from '@/features/inventory/constants';
 
 const lineSchema = z.object({
-  kind: z.enum(['product', 'bundle']),
+  kind: z.literal('product'),
   refId: z.string(),
   name: z.string(),
   price: z.string(),
   available: z.string().optional(),
   tracked: z.boolean().optional(),
-  parts: z.array(z.object({ productId: z.string(), qty: z.string() })).optional(),
   discountRequestId: z.string().optional(),
   approvedDiscount: z.string().optional(),
   discount: z
@@ -138,25 +136,9 @@ export function lineAmounts(line: { qty?: string; price?: string; discount?: str
   return { gross, off, net: gross - off };
 }
 
-function fromSale(sale: Sale | undefined, bundles: Bundle[]): Values {
+function fromSale(sale: Sale | undefined): Values {
   const lines: Values['items'] = [];
   for (const item of sale?.items ?? []) {
-    if (item.bundleId) {
-      if (lines.some((l) => l.kind === 'bundle' && l.refId === item.bundleId)) continue;
-      const bundle = bundles.find((b) => b.id === item.bundleId);
-      const part = bundle?.items.find((b) => b.productId === item.productId);
-      lines.push({
-        kind: 'bundle',
-        refId: item.bundleId,
-        name: item.bundle?.name ?? bundle?.name ?? 'Bundle',
-        price: bundle?.totalPrice ?? '0',
-        qty: String(part ? Number(item.qty) / Number(part.qty) : 1),
-        parts: bundle?.items.map((i) => ({ productId: i.productId, qty: i.qty })),
-        discount: discountText(item.discountPercent),
-        approvedDiscount: discountText(item.discountPercent),
-      });
-      continue;
-    }
     lines.push({
       kind: 'product',
       refId: item.productId,
@@ -283,7 +265,7 @@ function DiscountApproval({
   );
 }
 
-function PosForm({ sale, bundles }: { sale?: Sale; bundles: Bundle[] }) {
+function PosForm({ sale }: { sale?: Sale }) {
   const navigate = useNavigate();
   const { can, isSuperAdmin } = useAuth();
   const [askDiscount, askDiscountState] = useAskDiscountMutation();
@@ -302,7 +284,7 @@ function PosForm({ sale, bundles }: { sale?: Sale; bundles: Bundle[] }) {
   const [savePatient, savePatientState] = patientsApi.useSave();
   const form = useForm<Values, unknown, z.output<typeof schema>>({
     resolver: zodResolver(schema),
-    defaultValues: fromSale(sale, bundles),
+    defaultValues: fromSale(sale),
   });
   const lines = useFieldArray({ control: form.control, name: 'items' });
   const payments = useFieldArray({ control: form.control, name: 'payments' });
@@ -332,7 +314,7 @@ function PosForm({ sale, bundles }: { sale?: Sale; bundles: Bundle[] }) {
       request &&
       Number(request.discountPercent) === percent &&
       (Number(line.qty) || 0) <= Number(request.qty) &&
-      (line.kind === 'product' ? request.productId === line.refId : request.bundleId === line.refId);
+      request.productId === line.refId;
     return { needed: true as const, request: fits ? request : undefined };
   };
   const saleAmount = (values.items ?? []).reduce((sum, l) => sum + lineAmounts(l).net, 0);
@@ -387,21 +369,9 @@ function PosForm({ sale, bundles }: { sale?: Sale; bundles: Bundle[] }) {
     lines.append({ ...item, qty: '1' });
   };
 
-  const bundleNeed = (productId: string) =>
-    form
-      .getValues('items')
-      .filter((l) => l.kind === 'bundle')
-      .reduce(
-        (sum, l) =>
-          sum +
-          (Number(l.qty) || 0) *
-            (l.parts ?? []).filter((p) => p.productId === productId).reduce((n, p) => n + Number(p.qty), 0),
-        0,
-      );
-
   const syncPieces = (productId: string, name: string, price: string) => {
     const count = form.getValues('pieces').filter((p) => p.productId === productId).length;
-    const qty = Math.max(0, count - bundleNeed(productId));
+    const qty = Math.max(0, count);
     const current = form.getValues('items');
     const index = current.findIndex((l) => l.kind === 'product' && l.refId === productId);
     if (index >= 0 && qty === 0) lines.remove(index);
@@ -509,7 +479,7 @@ function PosForm({ sale, bundles }: { sale?: Sale; bundles: Bundle[] }) {
     const items = v.items.map((l) => {
       const approval = approvalOf(l);
       return {
-        ...(l.kind === 'product' ? { productId: l.refId } : { bundleId: l.refId }),
+        productId: l.refId,
         qty: l.qty,
         ...(l.discount ? { discountPercent: l.discount } : {}),
         ...(approval.needed && approval.request ? { discountRequestId: approval.request.id } : {}),
@@ -792,7 +762,7 @@ function PosForm({ sale, bundles }: { sale?: Sale; bundles: Bundle[] }) {
                   const line = values.items[index];
                   const overStock =
                     line?.available !== undefined && (Number(line.qty) || 0) > Number(line.available);
-                  const short = (field.kind === 'product' && shortProducts.has(field.refId)) || overStock;
+                  const short = shortProducts.has(field.refId) || overStock;
                   return (
                     <li
                       key={field.id}
@@ -801,7 +771,6 @@ function PosForm({ sale, bundles }: { sale?: Sale; bundles: Bundle[] }) {
                       <div className="min-w-0 flex-1">
                         <div className="truncate text-sm font-medium">{field.name}</div>
                         <div className="text-xs text-muted-foreground tabular-nums">
-                          {field.kind === 'bundle' ? 'Bundle · ' : ''}
                           {formatMoney(line?.price)} each
                           {line?.available !== undefined ? (
                             <span className={cn(overStock && 'font-medium text-destructive')}>
@@ -816,9 +785,7 @@ function PosForm({ sale, bundles }: { sale?: Sale; bundles: Bundle[] }) {
                           onAsk={() => {
                             if (!line) return;
                             askDiscount({
-                              ...(line.kind === 'product'
-                                ? { productId: line.refId }
-                                : { bundleId: line.refId }),
+                              productId: line.refId,
                               qty: line.qty,
                               discountPercent: line.discount ?? '0',
                               ...customerOf(),
@@ -831,7 +798,7 @@ function PosForm({ sale, bundles }: { sale?: Sale; bundles: Bundle[] }) {
                               .catch(toastError);
                           }}
                         />
-                        {field.kind === 'product' && line?.tracked ? (
+                        {line?.tracked ? (
                           <div className="mt-1.5 flex flex-wrap gap-1">
                             {(values.pieces ?? [])
                               .filter((p) => p.productId === field.refId)
@@ -1073,9 +1040,8 @@ function PosForm({ sale, bundles }: { sale?: Sale; bundles: Bundle[] }) {
 export function PosPage() {
   const { id } = useParams();
   const sale = salesApi.useDetail(id);
-  const bundles = bundlesApi.useList({ pageSize: 100 }, Boolean(id));
 
-  if (id && (sale.isLoading || bundles.isLoading)) return <DetailSkeleton />;
+  if (id && sale.isLoading) return <DetailSkeleton />;
   if (id && (sale.error || !sale.data))
     return <ErrorState error={sale.error} onRetry={() => void sale.refetch()} />;
 
@@ -1097,7 +1063,7 @@ export function PosPage() {
             : 'Tap products or scan barcodes, choose the customer, take payment and print the bill.'
         }
       />
-      <PosForm key={sale.data?.id ?? 'new'} sale={sale.data} bundles={bundles.data?.data ?? []} />
+      <PosForm key={sale.data?.id ?? 'new'} sale={sale.data} />
     </>
   );
 }

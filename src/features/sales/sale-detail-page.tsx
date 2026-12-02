@@ -80,9 +80,6 @@ function itemColumns(sale: Sale, returns: SaleReturn[]): ColumnDef<Item, unknown
       cell: ({ row }) => (
         <div>
           <div className="font-medium">{row.original.product?.name}</div>
-          {row.original.bundle ? (
-            <div className="text-xs text-muted-foreground">in {row.original.bundle.name}</div>
-          ) : null}
         </div>
       ),
     },
