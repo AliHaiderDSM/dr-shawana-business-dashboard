@@ -73,6 +73,7 @@ interface DataTableProps<T> {
   clientPagination?: boolean;
   pinnedRow?: (row: T) => boolean;
   searchable?: boolean;
+  inlineToolbar?: boolean;
 }
 
 const PAGE_SIZES = [10, 20, 50, 100];
@@ -110,6 +111,7 @@ export function DataTable<T>({
   clientPagination,
   pinnedRow,
   searchable = true,
+  inlineToolbar,
 }: DataTableProps<T>) {
   const [columnVisibility, setColumnVisibility] = useState<VisibilityState>({});
 
@@ -196,7 +198,7 @@ export function DataTable<T>({
                 />
               </div>
             ) : null}
-            {list ? null : toolbar}
+            {list ? (inlineToolbar ? toolbar : null) : toolbar}
             {hasFilters ? (
               <Button
                 variant="ghost"
@@ -251,7 +253,9 @@ export function DataTable<T>({
             </div>
           </div>
           {quickFilters ? <div className="-mx-1 overflow-x-auto px-1 pb-0.5">{quickFilters}</div> : null}
-          {list && toolbar ? <div className="flex flex-wrap items-center gap-2">{toolbar}</div> : null}
+          {list && toolbar && !inlineToolbar ? (
+            <div className="flex flex-wrap items-center gap-2">{toolbar}</div>
+          ) : null}
         </div>
       ) : null}
 

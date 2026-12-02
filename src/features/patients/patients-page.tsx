@@ -54,7 +54,7 @@ export function PatientsPage() {
       header: 'Customer ID',
       accessorKey: 'patientNo',
       meta: { sortKey: 'patientNo' },
-      cell: ({ row }) => <span className="font-medium tabular-nums">{row.original.patientNo}</span>,
+      cell: ({ row }) => <span className="font-medium tabular-nums">#{row.original.patientNo}</span>,
     },
     {
       id: 'name',
@@ -183,6 +183,7 @@ export function PatientsPage() {
         error={query.error}
         onRetry={() => void query.refetch()}
         searchPlaceholder="Phone or name"
+        inlineToolbar
         toolbar={
           <div className="relative">
             <Hash className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
