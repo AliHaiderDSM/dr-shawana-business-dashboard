@@ -32,6 +32,7 @@ export type PatientSummary = Schemas['PatientSummary'];
 export type BhrtStatus = Patient['bhrtStatus'];
 export interface PatientOption {
   id: string;
+  patientNo: number;
   name: string;
   phone: string;
   city: string;

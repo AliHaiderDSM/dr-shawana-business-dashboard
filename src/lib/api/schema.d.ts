@@ -9630,6 +9630,7 @@ export interface paths {
                             data: {
                                 /** Format: uuid */
                                 id: string;
+                                patientNo: number;
                                 name: string;
                                 phone: string;
                                 city: string;
@@ -9725,6 +9726,7 @@ export interface paths {
                                 patient: {
                                     /** Format: uuid */
                                     id: string;
+                                    patientNo: number;
                                     name: string;
                                     phone: string;
                                     city: string;
@@ -22332,6 +22334,7 @@ export interface paths {
                                 patient: {
                                     /** Format: uuid */
                                     id: string;
+                                    patientNo: number;
                                     name: string;
                                     phone: string;
                                     age: number | null;
@@ -22818,6 +22821,7 @@ export interface paths {
                                     [key: string]: unknown;
                                 };
                                 patient: {
+                                    patientNo: number;
                                     name: string;
                                     phone: string;
                                     /** Format: date */
@@ -24832,6 +24836,7 @@ export interface paths {
                                 patient: {
                                     /** Format: uuid */
                                     id: string;
+                                    patientNo: number;
                                     name: string;
                                     phone: string;
                                 } | null;
@@ -24909,6 +24914,7 @@ export interface paths {
                                         code: string;
                                     } | null;
                                     customer: {
+                                        patientNo: number;
                                         name: string;
                                         phone: string;
                                         city: string;
@@ -35892,6 +35898,7 @@ export interface components {
             patient: {
                 /** Format: uuid */
                 id: string;
+                patientNo: number;
                 name: string;
                 phone: string;
                 city: string;
@@ -35989,6 +35996,7 @@ export interface components {
             patient: {
                 /** Format: uuid */
                 id: string;
+                patientNo: number;
                 name: string;
                 phone: string;
                 city: string;
@@ -36097,6 +36105,7 @@ export interface components {
             patient: {
                 /** Format: uuid */
                 id: string;
+                patientNo: number;
                 name: string;
             };
             doctor: {
@@ -36159,6 +36168,7 @@ export interface components {
             patient: {
                 /** Format: uuid */
                 id: string;
+                patientNo: number;
                 name: string;
                 phone: string;
                 city: string | null;
@@ -36203,6 +36213,7 @@ export interface components {
                 address: string | null;
             } | null;
             patient: {
+                patientNo: number;
                 name: string;
                 city: string;
             };
@@ -36601,6 +36612,7 @@ export interface components {
             patient: {
                 /** Format: uuid */
                 id: string;
+                patientNo: number;
                 name: string;
                 phone: string;
             };
@@ -36667,6 +36679,7 @@ export interface components {
             patient: {
                 /** Format: uuid */
                 id: string;
+                patientNo: number;
                 name: string;
                 phone: string;
             };
@@ -36968,6 +36981,7 @@ export interface components {
             patient: {
                 /** Format: uuid */
                 id: string;
+                patientNo: number;
                 name: string;
                 phone: string;
                 age: number | null;
@@ -37778,6 +37792,7 @@ export interface components {
             patient: {
                 /** Format: uuid */
                 id: string;
+                patientNo: number;
                 name: string;
                 phone: string;
                 age: number | null;
@@ -37998,6 +38013,7 @@ export interface components {
             patient: {
                 /** Format: uuid */
                 id: string;
+                patientNo: number;
                 name: string;
                 phone: string;
             } | null;
@@ -38055,6 +38071,7 @@ export interface components {
                 signatureUrl: string | null;
             };
             patient: {
+                patientNo: number;
                 name: string;
                 phone: string;
                 age: number | null;
@@ -38073,6 +38090,7 @@ export interface components {
                 patient: {
                     /** Format: uuid */
                     id: string;
+                    patientNo: number;
                     name: string;
                     phone: string;
                 } | null;
@@ -38392,6 +38410,7 @@ export interface components {
                 patient: {
                     /** Format: uuid */
                     id: string;
+                    patientNo: number;
                     name: string;
                     phone: string;
                 } | null;
@@ -38706,6 +38725,7 @@ export interface components {
             patient: {
                 /** Format: uuid */
                 id: string;
+                patientNo: number;
                 name: string;
                 phone: string;
             } | null;
@@ -38811,6 +38831,7 @@ export interface components {
                     code: string;
                 } | null;
                 customer: {
+                    patientNo: number;
                     name: string;
                     phone: string;
                     city: string;
@@ -38879,6 +38900,7 @@ export interface components {
             customer: {
                 /** Format: uuid */
                 id: string;
+                patientNo: number;
                 name: string;
                 phone: string;
                 address: string | null;
@@ -39335,6 +39357,7 @@ export interface components {
                 patient: {
                     /** Format: uuid */
                     id: string;
+                    patientNo: number;
                     name: string;
                     phone: string;
                 } | null;

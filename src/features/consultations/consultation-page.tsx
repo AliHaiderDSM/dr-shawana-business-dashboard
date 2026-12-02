@@ -18,6 +18,7 @@ import { ConfirmDialog } from '@/components/shared/confirm-dialog';
 import { EmptyState } from '@/components/shared/empty-state';
 import { ErrorState } from '@/components/shared/error-state';
 import { Panel } from '@/components/shared/panel';
+import { PatientId } from '@/components/shared/patient-id';
 import { DetailSkeleton } from '@/components/shared/skeletons';
 import { StatusBadge } from '@/components/shared/status-badge';
 import { Button } from '@/components/ui/button';
@@ -124,6 +125,7 @@ function PatientHeader({
                 {patient?.name}
               </Link>
             </h1>
+            <PatientId no={patient?.patientNo} className="text-sm" />
             <BhrtBadge status={patient?.bhrtStatus ?? 'none'} />
             <StatusBadge status={consultation.status} />
           </div>

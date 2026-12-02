@@ -11,6 +11,7 @@ import { FilePicker } from '@/components/shared/file-upload';
 import { DateRangeFilter, FilterSelect } from '@/components/shared/list-filters';
 import { PageHeader } from '@/components/shared/page-header';
 import { Panel } from '@/components/shared/panel';
+import { PatientId } from '@/components/shared/patient-id';
 import { RowActions } from '@/components/shared/row-actions';
 import { StatusBadge, type Tone } from '@/components/shared/status-badge';
 import { Button } from '@/components/ui/button';
@@ -811,7 +812,10 @@ function ReplacementsTable() {
       accessorFn: (r) => r.sale?.patient?.name ?? '',
       cell: ({ row }) => (
         <div>
-          <TruncatedText text={row.original.sale?.patient?.name} className="font-medium" />
+          <div className="flex items-center gap-1.5">
+            <TruncatedText text={row.original.sale?.patient?.name} className="font-medium" />
+            <PatientId no={row.original.sale?.patient?.patientNo} className="text-xs" />
+          </div>
           <div className="text-xs text-muted-foreground">{row.original.sale?.patient?.phone}</div>
         </div>
       ),

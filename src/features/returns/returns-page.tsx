@@ -5,6 +5,7 @@ import { useNavigate, useSearchParams } from 'react-router';
 import { DataTable } from '@/components/shared/data-table';
 import { DateRangeFilter, enumOptions, FilterSelect } from '@/components/shared/list-filters';
 import { PageHeader } from '@/components/shared/page-header';
+import { PatientId } from '@/components/shared/patient-id';
 import { RowActions } from '@/components/shared/row-actions';
 import { StatusBadge } from '@/components/shared/status-badge';
 import { Button } from '@/components/ui/button';
@@ -70,7 +71,13 @@ function ReturnsTab({ onCreate }: { onCreate: () => void }) {
       cell: ({ row }) => (
         <div>
           <div className="font-medium">{row.original.sale?.invoiceNo}</div>
-          <TruncatedText text={row.original.sale?.patient?.name} className="text-xs text-muted-foreground" />
+          <div className="flex items-center gap-1.5">
+            <TruncatedText
+              text={row.original.sale?.patient?.name}
+              className="text-xs text-muted-foreground"
+            />
+            <PatientId no={row.original.sale?.patient?.patientNo} className="text-xs" />
+          </div>
         </div>
       ),
     },

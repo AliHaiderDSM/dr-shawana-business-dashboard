@@ -1,4 +1,5 @@
 import logo from '@/assets/mainLogo.png';
+import { patientIdLabel } from '@/components/shared/patient-id';
 import { RichTextView, richTextIsEmpty } from '@/components/shared/rich-text';
 import { useParams } from 'react-router';
 import { Letterhead, PrintField, PrintPage, SignatureLine } from '@/components/shared/print-document';
@@ -57,6 +58,7 @@ export function PrescriptionPrint() {
             />
             <div className="grid grid-cols-2 gap-x-6 gap-y-3">
               <PrintField label="Patient" value={data.patient.name} />
+              <PrintField label="Customer ID" value={patientIdLabel(data.patient.patientNo)} />
               <PrintField label="Date" value={formatDate(rx.date, 'dd-MM-yyyy')} />
               <PrintField label="Age" value={data.patient.age ? `${data.patient.age} years` : null} />
               <PrintField

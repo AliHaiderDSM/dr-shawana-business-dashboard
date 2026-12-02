@@ -13,6 +13,7 @@ import { useNavigate, useSearchParams } from 'react-router';
 import { DataTable } from '@/components/shared/data-table';
 import { DateRangeFilter, enumOptions, FilterSelect } from '@/components/shared/list-filters';
 import { PageHeader } from '@/components/shared/page-header';
+import { PatientId } from '@/components/shared/patient-id';
 import { RowActions } from '@/components/shared/row-actions';
 import { serialColumn } from '@/components/shared/serial-column';
 import { StatCard } from '@/components/shared/stat-card';
@@ -180,7 +181,10 @@ export function AppointmentsPage() {
       meta: { hideable: false },
       cell: ({ row }) => (
         <div className="min-w-0">
-          <PatientName name={row.original.patient?.name} />
+          <div className="flex items-center gap-1.5">
+            <PatientName name={row.original.patient?.name} />
+            <PatientId no={row.original.patient?.patientNo} className="text-xs" />
+          </div>
           <div className="text-xs text-muted-foreground">{row.original.patient?.phone ?? ''}</div>
         </div>
       ),

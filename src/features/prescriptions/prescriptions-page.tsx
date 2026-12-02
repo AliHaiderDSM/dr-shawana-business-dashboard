@@ -6,6 +6,7 @@ import { toast } from 'sonner';
 import { ConfirmDialog } from '@/components/shared/confirm-dialog';
 import { DataTable } from '@/components/shared/data-table';
 import { DateRangeFilter, FilterSelect } from '@/components/shared/list-filters';
+import { PatientId } from '@/components/shared/patient-id';
 import { PageHeader } from '@/components/shared/page-header';
 import { RowActions } from '@/components/shared/row-actions';
 import { StatusBadge } from '@/components/shared/status-badge';
@@ -51,7 +52,10 @@ export function PrescriptionsPage() {
       meta: { hideable: false },
       cell: ({ row }) => (
         <div>
-          <TruncatedText text={row.original.patient?.name} className="font-medium" />
+          <div className="flex items-center gap-1.5">
+            <TruncatedText text={row.original.patient?.name} className="font-medium" />
+            <PatientId no={row.original.patient?.patientNo} className="text-xs" />
+          </div>
           <div className="text-xs text-muted-foreground tabular-nums">{row.original.patient?.phone}</div>
         </div>
       ),

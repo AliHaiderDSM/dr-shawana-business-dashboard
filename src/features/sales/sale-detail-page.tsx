@@ -23,6 +23,7 @@ import { openSignedUrl } from '@/components/shared/attachment-list';
 import { ConfirmDialog } from '@/components/shared/confirm-dialog';
 import { DataTable } from '@/components/shared/data-table';
 import { ErrorState } from '@/components/shared/error-state';
+import { PatientId } from '@/components/shared/patient-id';
 import { FormSheet } from '@/components/shared/form-sheet';
 import { PageHeader } from '@/components/shared/page-header';
 import { DetailList, Panel } from '@/components/shared/panel';
@@ -610,9 +611,12 @@ export function SaleDetailPage() {
                 {
                   label: 'Name',
                   value: s.patient ? (
-                    <Link to={`/patients/${s.patient.id}`} className="text-primary hover:underline">
-                      {s.patient.name}
-                    </Link>
+                    <span className="inline-flex items-center gap-1.5">
+                      <Link to={`/patients/${s.patient.id}`} className="text-primary hover:underline">
+                        {s.patient.name}
+                      </Link>
+                      <PatientId no={s.patient.patientNo} />
+                    </span>
                   ) : null,
                 },
                 { label: 'Phone', value: s.patient?.phone },

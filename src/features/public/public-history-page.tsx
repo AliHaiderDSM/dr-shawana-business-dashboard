@@ -51,6 +51,9 @@ export function PublicHistoryPage() {
                 <div className="flex items-center justify-between gap-3 rounded-lg bg-primary px-4 py-3 text-sm text-primary-foreground">
                   <span>
                     Name: <span className="font-semibold">{data.patient.name}</span>
+                    {data.patient.patientNo ? (
+                      <span className="font-semibold tabular-nums"> · #{data.patient.patientNo}</span>
+                    ) : null}
                   </span>
                   {data.form ? (
                     <span className="font-semibold">APP#{appointmentNumber(data.form)}</span>

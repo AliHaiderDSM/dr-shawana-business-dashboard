@@ -5,6 +5,7 @@ import { Link } from 'react-router';
 import { toast } from 'sonner';
 import { DataTable } from '@/components/shared/data-table';
 import { PageHeader } from '@/components/shared/page-header';
+import { PatientId } from '@/components/shared/patient-id';
 import { StatusBadge, type Tone } from '@/components/shared/status-badge';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
@@ -120,6 +121,7 @@ function RequestSheet({ id, onClose }: { id: string | null; onClose: () => void 
               <Link to={`/patients/${r.patient.id}`} className="font-medium text-primary hover:underline">
                 {r.patient.name}
               </Link>
+              <PatientId no={r.patient.patientNo} />
               <span className="text-muted-foreground">{r.patient.phone}</span>
               <span className="text-muted-foreground">· {r.branch.name}</span>
             </div>
@@ -184,7 +186,10 @@ export function PatientRequestsPage() {
       accessorFn: (r) => `${r.patient.name} ${r.patient.phone}`,
       cell: ({ row }) => (
         <div className="min-w-0">
-          <TruncatedText text={row.original.patient.name} className="font-medium" />
+          <div className="flex items-center gap-1.5">
+            <TruncatedText text={row.original.patient.name} className="font-medium" />
+            <PatientId no={row.original.patient.patientNo} className="text-xs" />
+          </div>
           <div className="text-xs text-muted-foreground">{row.original.patient.phone}</div>
         </div>
       ),

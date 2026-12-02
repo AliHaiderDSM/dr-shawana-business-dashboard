@@ -1,4 +1,5 @@
 import { useParams } from 'react-router';
+import { patientIdLabel } from '@/components/shared/patient-id';
 import { Letterhead, PrintField, PrintPage, SignatureLine } from '@/components/shared/print-document';
 import { formatDate } from '@/lib/format';
 import { useReferralLetter } from '@redux/features/consultations';
@@ -57,6 +58,7 @@ export function ReferralPrint() {
               </h3>
               <div className="grid grid-cols-2 gap-x-6 gap-y-3">
                 <PrintField label="Name" value={data.patient.name} />
+                <PrintField label="Customer ID" value={patientIdLabel(data.patient.patientNo)} />
                 <PrintField label="Contact number" value={data.patient.phone} />
                 <PrintField
                   label="Date of birth"

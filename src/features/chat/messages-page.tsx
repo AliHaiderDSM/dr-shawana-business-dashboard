@@ -17,6 +17,7 @@ import { toast } from 'sonner';
 import { openSignedUrl } from '@/components/shared/attachment-list';
 import { EmptyState } from '@/components/shared/empty-state';
 import { PageHeader } from '@/components/shared/page-header';
+import { PatientId } from '@/components/shared/patient-id';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -85,8 +86,11 @@ function ConversationList({
             >
               <div className="min-w-0 flex-1">
                 <div className="flex items-center justify-between gap-2">
-                  <span className={cn('truncate text-sm', c.unread ? 'font-semibold' : 'font-medium')}>
-                    {c.patient.name}
+                  <span className="flex min-w-0 items-center gap-1.5">
+                    <span className={cn('truncate text-sm', c.unread ? 'font-semibold' : 'font-medium')}>
+                      {c.patient.name}
+                    </span>
+                    <PatientId no={c.patient.patientNo} className="text-xs" />
                   </span>
                   <span className="shrink-0 text-xs text-muted-foreground">
                     {formatDate(c.lastMessageAt)}
@@ -331,7 +335,12 @@ function Thread({ conversation }: { conversation: ChatConversation }) {
         className="group flex items-center justify-between gap-3 border-b px-4 py-3 transition-colors hover:bg-muted/50"
       >
         <div className="min-w-0">
-          <div className="truncate font-semibold group-hover:text-primary">{conversation.patient.name}</div>
+          <div className="flex items-center gap-1.5">
+            <span className="truncate font-semibold group-hover:text-primary">
+              {conversation.patient.name}
+            </span>
+            <PatientId no={conversation.patient.patientNo} className="text-xs" />
+          </div>
           <div className="text-xs text-muted-foreground">
             {conversation.patient.phone} · Tap for medical records
           </div>

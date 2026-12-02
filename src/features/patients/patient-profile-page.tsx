@@ -7,6 +7,7 @@ import { DataTable } from '@/components/shared/data-table';
 import { EmptyState } from '@/components/shared/empty-state';
 import { ErrorState } from '@/components/shared/error-state';
 import { PageHeader } from '@/components/shared/page-header';
+import { PatientId } from '@/components/shared/patient-id';
 import { DetailList, Panel } from '@/components/shared/panel';
 import { DetailSkeleton } from '@/components/shared/skeletons';
 import { StatCard } from '@/components/shared/stat-card';
@@ -198,6 +199,7 @@ export function PatientProfilePage() {
         title={
           <span className="flex items-center gap-3">
             {p.name}
+            <PatientId no={p.patientNo} className="text-base" />
             <BhrtBadge status={p.bhrtStatus} />
           </span>
         }

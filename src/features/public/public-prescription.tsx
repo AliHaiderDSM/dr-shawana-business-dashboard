@@ -3,6 +3,7 @@ import { useEffect } from 'react';
 import { useParams } from 'react-router';
 import logo from '@/assets/logo-hd.png';
 import { EmptyState } from '@/components/shared/empty-state';
+import { PatientId } from '@/components/shared/patient-id';
 import { PrintLayout } from '@/components/shared/print-layout';
 import { Skeleton } from '@/components/ui/skeleton';
 import { CATEGORY_LABELS } from '@/features/prescriptions/constants';
@@ -76,7 +77,8 @@ export function PublicPrescriptionPage() {
         <div className="grid grid-cols-2 gap-x-6 gap-y-2">
           <div>
             <span className="text-muted-foreground">Patient: </span>
-            <span className="font-medium">{data.patient.name}</span>
+            <span className="font-medium">{data.patient.name}</span>{' '}
+            <PatientId no={data.patient.patientNo} />
           </div>
           <div>
             <span className="text-muted-foreground">Date: </span>

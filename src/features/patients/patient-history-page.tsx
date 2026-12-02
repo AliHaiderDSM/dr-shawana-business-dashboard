@@ -5,6 +5,7 @@ import { Combobox } from '@/components/shared/combobox';
 import { DataTable } from '@/components/shared/data-table';
 import { DateRangeFilter, FilterSelect } from '@/components/shared/list-filters';
 import { PageHeader } from '@/components/shared/page-header';
+import { PatientId } from '@/components/shared/patient-id';
 import { Panel } from '@/components/shared/panel';
 import { MrsChart } from '@/features/clinical/mrs-chart';
 import { SECTIONS } from '@/features/consultations/clinical-fields';
@@ -95,7 +96,10 @@ const historyColumns = (page: number, pageSize: number): ColumnDef<Row, unknown>
     meta: { hideable: false },
     cell: ({ row }) => (
       <div>
-        <TruncatedText text={row.original.patient?.name} className="font-medium" />
+        <div className="flex items-center gap-1.5">
+          <TruncatedText text={row.original.patient?.name} className="font-medium" />
+          <PatientId no={row.original.patient?.patientNo} className="text-xs" />
+        </div>
         <div className="text-xs text-muted-foreground tabular-nums">{row.original.patient?.phone}</div>
       </div>
     ),

@@ -12,6 +12,7 @@ import {
 } from 'date-fns';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { useNavigate } from 'react-router';
+import { PatientId } from '@/components/shared/patient-id';
 import { Button } from '@/components/ui/button';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -169,6 +170,7 @@ function TimeGrid({
                     >
                       <div className="flex min-w-0 items-center gap-1.5">
                         <span className="truncate font-medium">{entry.patient?.name}</span>
+                        <PatientId no={entry.patient?.patientNo} className="shrink-0 text-[10px]" />
                         <span
                           className={cn(
                             'shrink-0 rounded-full border px-1.5 py-px text-[10px] leading-none font-medium',
@@ -267,7 +269,7 @@ function MonthGrid({
                     )}
                   >
                     <span className="font-medium tabular-nums">{timeLabel(entry.timeFrom)}</span>{' '}
-                    {entry.patient?.name}
+                    {entry.patient?.name} <PatientId no={entry.patient?.patientNo} />
                   </button>
                 ))}
                 {dayEntries.length > MONTH_PREVIEW ? (

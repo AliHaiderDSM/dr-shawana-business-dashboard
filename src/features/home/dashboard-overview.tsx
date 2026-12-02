@@ -30,6 +30,7 @@ import {
 } from 'recharts';
 import { DateRangePicker } from '@/components/shared/date-range-picker';
 import { ErrorState } from '@/components/shared/error-state';
+import { PatientId } from '@/components/shared/patient-id';
 import { StatusBadge } from '@/components/shared/status-badge';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
@@ -810,7 +811,10 @@ function TodayAppointments() {
                   <span className="block text-xs text-muted-foreground">{timeLabel(a.timeTo)}</span>
                 </span>
                 <span className="min-w-0 flex-1">
-                  <span className="block truncate text-sm font-medium">{a.patient?.name}</span>
+                  <span className="flex items-center gap-1.5">
+                    <span className="truncate text-sm font-medium">{a.patient?.name}</span>
+                    <PatientId no={a.patient?.patientNo} className="text-xs" />
+                  </span>
                   <span className="block truncate text-xs text-muted-foreground">
                     APP#{appointmentNumber(a)} · {a.mode === 'online' ? 'Online' : 'Physical'} ·{' '}
                     {a.repeatNo ? 'Repeat visit' : a.visitType === 'followup' ? 'Follow up' : 'New'}

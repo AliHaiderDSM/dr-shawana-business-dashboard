@@ -1,3 +1,4 @@
+import { patientIdLabel } from '@/components/shared/patient-id';
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet';
 import { BhrtPanel } from '@/features/clinical/bhrt-panel';
 import { MedicalRecordsPanel } from '@/features/clinical/medical-records-panel';
@@ -27,7 +28,12 @@ export function ClinicalSheet({ target, onClose }: { target: ClinicalTarget | nu
             <SheetHeader className="border-b px-6 py-5">
               <SheetTitle>{TITLES[target.view]}</SheetTitle>
               <SheetDescription>
-                {[a.patient?.name, a.patient?.phone, `Appointment #${appointmentNumber(a)}`]
+                {[
+                  a.patient?.name,
+                  patientIdLabel(a.patient?.patientNo),
+                  a.patient?.phone,
+                  `Appointment #${appointmentNumber(a)}`,
+                ]
                   .filter(Boolean)
                   .join(' · ')}
               </SheetDescription>

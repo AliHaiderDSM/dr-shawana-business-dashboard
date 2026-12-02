@@ -8,6 +8,7 @@ import { z } from 'zod';
 import { Combobox } from '@/components/shared/combobox';
 import { ErrorState } from '@/components/shared/error-state';
 import { FieldRow, SelectField, TextField, TextareaField } from '@/components/shared/form-fields';
+import { PatientId } from '@/components/shared/patient-id';
 import { PageHeader } from '@/components/shared/page-header';
 import { RichTextEditor } from '@/components/shared/rich-text';
 import { Panel } from '@/components/shared/panel';
@@ -264,6 +265,7 @@ function Builder({
 
   const lockedParties = Boolean(prescription || consultationId);
   const patientName = prescription?.patient?.name ?? consultation.data?.patient?.name;
+  const patientNo = prescription?.patient?.patientNo ?? consultation.data?.patient?.patientNo;
   const lockedDoctor = lockedParties || isDoctor;
   const chosenDoctorId = form.getValues('doctorId');
   const doctorName =
@@ -281,8 +283,9 @@ function Builder({
               {lockedParties ? (
                 <FormItem>
                   <FormLabel>Patient</FormLabel>
-                  <div className="flex h-9 items-center rounded-md border bg-muted/40 px-3 text-sm">
+                  <div className="flex h-9 items-center gap-1.5 rounded-md border bg-muted/40 px-3 text-sm">
                     {patientName ?? '…'}
+                    <PatientId no={patientNo} />
                   </div>
                 </FormItem>
               ) : (

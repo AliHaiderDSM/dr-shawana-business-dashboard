@@ -21,6 +21,7 @@ import { toast } from 'sonner';
 import { ConfirmDialog } from '@/components/shared/confirm-dialog';
 import { ErrorState } from '@/components/shared/error-state';
 import { PageHeader } from '@/components/shared/page-header';
+import { PatientId } from '@/components/shared/patient-id';
 import { PrintButton } from '@/components/shared/print-button';
 import { StatCard } from '@/components/shared/stat-card';
 import { DetailList, Panel } from '@/components/shared/panel';
@@ -551,9 +552,12 @@ export function ReturnDetailPage() {
                 {
                   label: 'Customer',
                   value: r.sale?.patient ? (
-                    <Link to={`/patients/${r.sale.patient.id}`} className="text-primary hover:underline">
-                      {r.sale.patient.name}
-                    </Link>
+                    <span className="inline-flex items-center gap-1.5">
+                      <Link to={`/patients/${r.sale.patient.id}`} className="text-primary hover:underline">
+                        {r.sale.patient.name}
+                      </Link>
+                      <PatientId no={r.sale.patient.patientNo} />
+                    </span>
                   ) : null,
                 },
                 { label: 'Phone', value: r.sale?.patient?.phone },

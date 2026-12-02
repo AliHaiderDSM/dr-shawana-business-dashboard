@@ -278,7 +278,7 @@ function PosForm({ sale }: { sale?: Sale }) {
   const [patientSearch, setPatientSearch] = useState('');
   const patients = usePatientSearch(patientSearch);
   const [patientLabel, setPatientLabel] = useState<string | null>(
-    sale?.patient ? `${sale.patient.name} · ${sale.patient.phone}` : null,
+    sale?.patient ? `${sale.patient.name} #${sale.patient.patientNo} · ${sale.patient.phone}` : null,
   );
   const [shortages, setShortages] = useState<Shortage[]>([]);
   const [savePatient, savePatientState] = patientsApi.useSave();
@@ -592,7 +592,7 @@ function PosForm({ sale }: { sale?: Sale }) {
                         listClassName="max-h-52"
                         options={(patients.data ?? []).map((p) => ({
                           value: p.id,
-                          label: p.name,
+                          label: `${p.name} #${p.patientNo}`,
                           hint: `${p.phone} · ${p.city}`,
                         }))}
                         footer={

@@ -21,6 +21,7 @@ import { ConfirmDialog } from '@/components/shared/confirm-dialog';
 import { DataTable } from '@/components/shared/data-table';
 import { ErrorState } from '@/components/shared/error-state';
 import { PageHeader } from '@/components/shared/page-header';
+import { PatientId } from '@/components/shared/patient-id';
 import { DetailList, Panel } from '@/components/shared/panel';
 import { RowActions } from '@/components/shared/row-actions';
 import { DetailSkeleton } from '@/components/shared/skeletons';
@@ -245,9 +246,12 @@ export function AppointmentDetailPage() {
                 {
                   label: 'Patient',
                   value: (
-                    <Link to={`/patients/${a.patientId}`} className="text-primary hover:underline">
-                      {a.patient?.name}
-                    </Link>
+                    <span className="inline-flex items-center gap-1.5">
+                      <Link to={`/patients/${a.patientId}`} className="text-primary hover:underline">
+                        {a.patient?.name}
+                      </Link>
+                      <PatientId no={a.patient?.patientNo} />
+                    </span>
                   ),
                 },
                 { label: 'Phone', value: a.patient?.phone },
