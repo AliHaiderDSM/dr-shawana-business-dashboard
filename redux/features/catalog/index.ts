@@ -68,6 +68,16 @@ const requestProductStock = (productId: string) =>
 const requestProductByBarcode = (code: string) =>
   unwrap(api.GET('/branch/products/barcode/{code}', { params: { path: { code } } })).then((r) => r.data);
 
+export type ShareBundleResult = Schemas['ShareBundleResult'];
+
+const requestShareBundle = (id: string, branchIds?: string[]) =>
+  unwrap(
+    api.POST('/branch/bundles/{id}/share', {
+      params: { path: { id } },
+      body: branchIds ? { branchIds } : {},
+    }),
+  ).then((r) => r.data);
+
 export type ProductPurchases = Awaited<ReturnType<typeof requestPurchases>>;
 export type SavePurchaseResult = Awaited<ReturnType<typeof requestSavePurchase>>;
 export type ProductStockLedger = Awaited<ReturnType<typeof requestProductStock>>;
@@ -102,6 +112,10 @@ export const catalogApi = baseApi.injectEndpoints({
       queryFn: (code) => fromApi(() => requestProductByBarcode(code)),
       providesTags: ['products'],
     }),
+    shareBundle: build.mutation<ShareBundleResult, { id: string; branchIds?: string[] }>({
+      queryFn: ({ id, branchIds }) => toApi(() => requestShareBundle(id, branchIds)),
+      invalidatesTags: (_r, error) => (error ? [] : ['bundles']),
+    }),
   }),
   overrideExisting: false,
 });
@@ -115,6 +129,7 @@ export const {
   useLazyGetProductStockLedgerQuery,
   useGetProductByBarcodeQuery,
   useLazyGetProductByBarcodeQuery,
+  useShareBundleMutation,
 } = catalogApi;
 
 export function usePurchases(productId: string) {

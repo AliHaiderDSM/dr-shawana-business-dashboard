@@ -181,6 +181,7 @@ export function AppointmentsPage() {
       cell: ({ row }) => (
         <div className="min-w-0">
           <PatientName name={row.original.patient?.name} />
+          <div className="text-xs text-muted-foreground">{row.original.patient?.phone ?? ''}</div>
         </div>
       ),
     },

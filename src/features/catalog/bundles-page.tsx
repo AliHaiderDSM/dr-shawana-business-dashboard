@@ -1,6 +1,6 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import type { ColumnDef } from '@tanstack/react-table';
-import { Gift, Pencil, Plus, Trash2, X } from 'lucide-react';
+import { Gift, Pencil, Plus, Share2, Trash2, X } from 'lucide-react';
 import { useState } from 'react';
 import { useFieldArray, useForm, useWatch } from 'react-hook-form';
 import { toast } from 'sonner';
@@ -22,7 +22,7 @@ import { applyServerErrors, toastError } from '@/lib/api/errors';
 import { useAuth } from '@/lib/auth/auth-context';
 import { formatCount, formatMoney } from '@/lib/format';
 import { moneyString, positiveQuantity, requiredText } from '@/lib/validation';
-import { bundlesApi, productsApi, type Bundle } from '@redux/features/catalog';
+import { bundlesApi, productsApi, useShareBundleMutation, type Bundle } from '@redux/features/catalog';
 
 const schema = z.object({
   name: requiredText(150, 'Name'),
@@ -220,13 +220,31 @@ function BundleSheet({
 }
 
 export function BundlesPage() {
-  const { can } = useAuth();
+  const { can, isSuperAdmin } = useAuth();
   const list = useListState({ defaultSort: 'name' });
   const query = bundlesApi.useList(list.query);
   const [remove] = bundlesApi.useRemove();
+  const [share] = useShareBundleMutation();
   const [editing, setEditing] = useState<Bundle | null>(null);
   const [open, setOpen] = useState(false);
   const [removing, setRemoving] = useState<Bundle | null>(null);
+  const [sharing, setSharing] = useState<Bundle | null>(null);
+
+  const shareBundle = (bundle: Bundle) =>
+    share({ id: bundle.id })
+      .unwrap()
+      .then((result) => {
+        const added = result.shared.length;
+        if (added > 0) toast.success(`"${result.bundle}" ${added} branch(es) me add ho gaya`);
+        if (result.skipped.length > 0) {
+          const detail = result.skipped
+            .map((s) => `${s.branchName} (missing: ${s.missing.join(', ')})`)
+            .join('; ');
+          toast.warning(`${result.skipped.length} branch skip hui — ${detail}`, { duration: 8000 });
+        }
+        if (added === 0 && result.skipped.length === 0) toast.message('Koi dusri branch nahi mili');
+      })
+      .catch(toastError);
 
   const openSheet = (bundle: Bundle | null) => {
     setEditing(bundle);
@@ -286,6 +304,12 @@ export function BundlesPage() {
               onSelect: () => openSheet(row.original),
             },
             {
+              label: 'Share to branches',
+              icon: Share2,
+              hidden: !isSuperAdmin,
+              onSelect: () => setSharing(row.original),
+            },
+            {
               label: 'Delete',
               icon: Trash2,
               destructive: true,
@@ -336,6 +360,14 @@ export function BundlesPage() {
         }
       />
       <BundleSheet open={open} onOpenChange={setOpen} bundle={editing} />
+      <ConfirmDialog
+        open={sharing !== null}
+        onOpenChange={(o) => !o && setSharing(null)}
+        title={`Share "${sharing?.name ?? 'bundle'}" to branches?`}
+        description="This copies the bundle to every other active branch that has all of its products. Branches that already have a bundle with this name are updated. Branches missing a product are skipped."
+        confirmLabel="Share"
+        onConfirm={() => (sharing ? shareBundle(sharing) : undefined)}
+      />
       <ConfirmDialog
         open={removing !== null}
         onOpenChange={(o) => !o && setRemoving(null)}
