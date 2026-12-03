@@ -43,7 +43,7 @@ export function PrescriptionsPage() {
   const [removing, setRemoving] = useState<Prescription | null>(null);
 
   const openPrescription = (p: PrescriptionRow, path: string) => {
-    if (p.branch) setBranchId(p.branch.id);
+    if (isSuperAdmin && p.branch) setBranchId(p.branch.id);
     navigate(path);
   };
 

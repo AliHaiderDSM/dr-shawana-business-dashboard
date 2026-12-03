@@ -4,6 +4,7 @@ import { RichTextView, richTextIsEmpty } from '@/components/shared/rich-text';
 import { useParams } from 'react-router';
 import { Letterhead, PrintField, PrintPage, SignatureLine } from '@/components/shared/print-document';
 import { prescriptionFileName, useDocumentTitle } from '@/hooks/use-document-title';
+import { useAuth } from '@/lib/auth/auth-context';
 import { formatDate } from '@/lib/format';
 import {
   usePrescriptionPrint,
@@ -30,7 +31,9 @@ function ItemLine({ item, withInstructions }: { item: Item; withInstructions: bo
 
 export function PrescriptionPrint() {
   const { id = '' } = useParams();
-  const query = usePrescriptionPrint(id);
+  const { isSuperAdmin, me } = useAuth();
+  const allBranchesView = isSuperAdmin || !!me?.profile.canBookAllBranches;
+  const query = usePrescriptionPrint(id, allBranchesView);
   useDocumentTitle(prescriptionFileName(query.data?.patient.name));
 
   return (

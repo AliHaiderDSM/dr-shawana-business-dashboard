@@ -43,12 +43,22 @@ export const prescriptionsQueryApi = baseApi.injectEndpoints({
         ),
       providesTags: ['prescriptions'],
     }),
+    getAllBranchesPrescriptionPrint: build.query<PrescriptionPrintResponse, string>({
+      queryFn: (id) =>
+        fromApi<PrescriptionPrintResponse>(() =>
+          unwrap(api.GET('/admin/prescriptions/{id}/print', { params: { path: { id } } })).then(
+            (r) => r.data,
+          ),
+        ),
+      providesTags: ['prescriptions'],
+    }),
   }),
   overrideExisting: false,
 });
 
 export const {
   useGetAllBranchesPrescriptionsQuery,
+  useGetAllBranchesPrescriptionPrintQuery,
   useGetPrescriptionCatalogQuery,
   useGetPrescriptionPrintQuery,
 } = prescriptionsQueryApi;
@@ -61,6 +71,8 @@ export function usePrescriptionCatalog(enabled = true) {
   return useGetPrescriptionCatalogQuery(undefined, { skip: !enabled, refetchOnMountOrArgChange: 600 });
 }
 
-export function usePrescriptionPrint(id: string) {
-  return useGetPrescriptionPrintQuery(id, { skip: !id });
+export function usePrescriptionPrint(id: string, allBranches = false) {
+  const branchScoped = useGetPrescriptionPrintQuery(id, { skip: !id || allBranches });
+  const everyBranch = useGetAllBranchesPrescriptionPrintQuery(id, { skip: !id || !allBranches });
+  return allBranches ? everyBranch : branchScoped;
 }
