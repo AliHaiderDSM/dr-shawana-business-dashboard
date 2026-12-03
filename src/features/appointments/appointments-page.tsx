@@ -335,7 +335,6 @@ export function AppointmentsPage() {
           onRetry={() => void query.refetch()}
           searchPlaceholder="Patient, phone or number"
           exportFileName="appointments"
-          onRowClick={(a) => void navigate(`/appointments/${a.id}`)}
           emptyTitle={showRepeats ? 'No repeat visits' : 'No appointments'}
           emptyDescription={
             showRepeats
