@@ -31,13 +31,14 @@ type PrescriptionRow = Prescription & Partial<Pick<AllBranchesPrescription, 'bra
 export function PrescriptionsPage() {
   const navigate = useNavigate();
   const { me, can, isSuperAdmin, setBranchId } = useAuth();
+  const allBranchesView = isSuperAdmin || !!me?.profile.canBookAllBranches;
   const list = useListState({ defaultSort: '-date' });
-  const branchScoped = prescriptionsApi.useList(list.query, !isSuperAdmin);
-  const allBranches = useAllBranchesPrescriptions(list.query, isSuperAdmin);
-  const query = isSuperAdmin ? allBranches : branchScoped;
-  const doctors = doctorsApi.useOptions({}, !isSuperAdmin);
-  const allDoctors = useAllBranchesDoctorOptions(isSuperAdmin);
-  const branches = useBranchOptions(isSuperAdmin);
+  const branchScoped = prescriptionsApi.useList(list.query, !allBranchesView);
+  const allBranches = useAllBranchesPrescriptions(list.query, allBranchesView);
+  const query = allBranchesView ? allBranches : branchScoped;
+  const doctors = doctorsApi.useOptions({}, !allBranchesView);
+  const allDoctors = useAllBranchesDoctorOptions(allBranchesView);
+  const branches = useBranchOptions(allBranchesView);
   const [remove] = prescriptionsApi.useRemove();
   const [removing, setRemoving] = useState<Prescription | null>(null);
 
@@ -84,7 +85,7 @@ export function PrescriptionsPage() {
       accessorFn: (p) => p.doctor?.name ?? '',
       cell: ({ row }) => row.original.doctor?.name ?? '—',
     },
-    ...(isSuperAdmin
+    ...(allBranchesView
       ? [
           {
             id: 'branch',
@@ -165,7 +166,7 @@ export function PrescriptionsPage() {
       <PageHeader
         title="Prescriptions"
         description={
-          isSuperAdmin
+          allBranchesView
             ? 'Prescriptions across every branch. Filter by branch, doctor, date and more.'
             : 'Every prescription in this branch. Write new ones from a consultation or here.'
         }
@@ -207,7 +208,7 @@ export function PrescriptionsPage() {
                 aria-label="Search by patient ID"
               />
             </div>
-            {isSuperAdmin ? (
+            {allBranchesView ? (
               <FilterSelect
                 list={list}
                 name="branchId"
@@ -227,7 +228,7 @@ export function PrescriptionsPage() {
                 allLabel="All doctors"
                 className="w-44"
                 options={
-                  isSuperAdmin
+                  allBranchesView
                     ? (allDoctors.data ?? []).map((d) => ({
                         value: d.id,
                         label: d.branchCode ? `${d.name} (${d.branchCode})` : d.name,

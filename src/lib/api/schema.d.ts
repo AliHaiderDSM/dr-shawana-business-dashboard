@@ -23766,7 +23766,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Super Admin: prescriptions across every branch, with a branch filter */
+        /** All-branches access: prescriptions across every branch, with a branch filter */
         get: {
             parameters: {
                 query?: {
