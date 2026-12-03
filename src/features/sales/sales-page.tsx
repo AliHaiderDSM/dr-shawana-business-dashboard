@@ -125,9 +125,12 @@ export function SalesPage() {
       header: 'Customer',
       accessorFn: (s) => s.patient?.name ?? '',
       cell: ({ row }) => (
-        <div className="flex items-center gap-1.5">
-          <TruncatedText text={row.original.patient?.name} className="font-medium" maxWidth="10rem" />
-          <PatientId no={row.original.patient?.patientNo} className="text-xs" />
+        <div className="min-w-0">
+          <div className="flex items-center gap-1.5">
+            <TruncatedText text={row.original.patient?.name} className="font-medium" maxWidth="10rem" />
+            <PatientId no={row.original.patient?.patientNo} className="text-xs" />
+          </div>
+          <div className="text-xs text-muted-foreground">{row.original.patient?.phone ?? ''}</div>
         </div>
       ),
     },
