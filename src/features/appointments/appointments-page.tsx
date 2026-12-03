@@ -2,6 +2,7 @@ import type { ColumnDef } from '@tanstack/react-table';
 import {
   CalendarCheck,
   CalendarPlus,
+  Hash,
   LayoutList,
   CalendarDays,
   Repeat,
@@ -19,6 +20,7 @@ import { serialColumn } from '@/components/shared/serial-column';
 import { StatCard } from '@/components/shared/stat-card';
 import { StatusBadge } from '@/components/shared/status-badge';
 import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { doctorsApi, useMyDoctorProfile } from '@redux/features/doctors';
@@ -343,6 +345,19 @@ export function AppointmentsPage() {
           }
           toolbar={
             <>
+              <div className="relative">
+                <Hash className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
+                <Input
+                  value={list.filters.patientNo ?? ''}
+                  onChange={(e) =>
+                    list.setFilter('patientNo', e.target.value.replace(/\D/g, '') || undefined)
+                  }
+                  placeholder="Patient ID"
+                  inputMode="numeric"
+                  className="h-9 w-32 pl-9 tabular-nums"
+                  aria-label="Search by patient ID"
+                />
+              </div>
               <DateRangeFilter list={list} />
               {isDoctor ? null : (
                 <FilterSelect

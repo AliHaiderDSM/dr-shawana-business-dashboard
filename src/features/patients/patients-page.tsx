@@ -51,7 +51,7 @@ export function PatientsPage() {
     }),
     {
       id: 'patientNo',
-      header: 'Customer ID',
+      header: 'Patient ID',
       accessorKey: 'patientNo',
       meta: { sortKey: 'patientNo' },
       cell: ({ row }) => <span className="font-medium tabular-nums">#{row.original.patientNo}</span>,
@@ -190,10 +190,10 @@ export function PatientsPage() {
             <Input
               value={list.filters.patientNo ?? ''}
               onChange={(e) => list.setFilter('patientNo', e.target.value.replace(/\D/g, '') || undefined)}
-              placeholder="Customer ID"
+              placeholder="Patient ID"
               inputMode="numeric"
               className="h-9 w-40 pl-9 tabular-nums"
-              aria-label="Search by customer ID"
+              aria-label="Search by patient ID"
             />
           </div>
         }

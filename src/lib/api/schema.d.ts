@@ -11512,6 +11512,7 @@ export interface paths {
                     bhrtStatus?: "none" | "on" | "off" | "recommended";
                     /** @description All-branches view: filter by one branch */
                     branchId?: string;
+                    patientNo?: number;
                     from?: string;
                     to?: string;
                     visitType?: "new" | "followup";
@@ -11961,6 +11962,7 @@ export interface paths {
                     bhrtStatus?: "none" | "on" | "off" | "recommended";
                     /** @description All-branches view: filter by one branch */
                     branchId?: string;
+                    patientNo?: number;
                     from?: string;
                     to?: string;
                     visitType?: "new" | "followup";
@@ -12069,6 +12071,7 @@ export interface paths {
                     bhrtStatus?: "none" | "on" | "off" | "recommended";
                     /** @description All-branches view: filter by one branch */
                     branchId?: string;
+                    patientNo?: number;
                     from?: string;
                     to?: string;
                     visitType?: "new" | "followup";
@@ -12175,6 +12178,7 @@ export interface paths {
                     bhrtStatus?: "none" | "on" | "off" | "recommended";
                     /** @description All-branches view: filter by one branch */
                     branchId?: string;
+                    patientNo?: number;
                     from?: string;
                     to?: string;
                     visitType?: "new" | "followup";
@@ -23601,6 +23605,7 @@ export interface paths {
                     search?: string;
                     sort?: "date" | "-date" | "createdAt" | "-createdAt" | "prescriptionNo" | "-prescriptionNo";
                     patientId?: string;
+                    patientNo?: number;
                     doctorId?: string;
                     consultationId?: string;
                     templateVersion?: "current" | "previous";

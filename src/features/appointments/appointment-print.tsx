@@ -47,7 +47,7 @@ export function AppointmentPrint() {
             <h2 className="text-center text-xl font-semibold">Appointment No #{appointmentNumber(a)}</h2>
             <div className="grid grid-cols-2 gap-x-6 gap-y-3">
               <PrintField label="Name" value={a.patient?.name} />
-              <PrintField label="Customer ID" value={patientIdLabel(a.patient?.patientNo)} />
+              <PrintField label="Patient ID" value={patientIdLabel(a.patient?.patientNo)} />
               <PrintField label="Phone" value={a.patient?.phone} />
             </div>
             <div className="grid grid-cols-3 gap-x-6 gap-y-3">

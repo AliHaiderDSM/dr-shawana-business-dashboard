@@ -58,7 +58,7 @@ export function ReferralPrint() {
               </h3>
               <div className="grid grid-cols-2 gap-x-6 gap-y-3">
                 <PrintField label="Name" value={data.patient.name} />
-                <PrintField label="Customer ID" value={patientIdLabel(data.patient.patientNo)} />
+                <PrintField label="Patient ID" value={patientIdLabel(data.patient.patientNo)} />
                 <PrintField label="Contact number" value={data.patient.phone} />
                 <PrintField
                   label="Date of birth"
