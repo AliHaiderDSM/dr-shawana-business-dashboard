@@ -152,6 +152,7 @@ export function PrescriptionsPage() {
         error={query.error}
         onRetry={() => void query.refetch()}
         searchPlaceholder="Patient, phone or diagnosis"
+        inlineToolbar
         exportFileName="prescriptions"
         onRowClick={(p) => void navigate(`/print/prescription/${p.id}`)}
         emptyTitle="No prescriptions yet"

@@ -336,6 +336,7 @@ export function AppointmentsPage() {
           error={query.error}
           onRetry={() => void query.refetch()}
           searchPlaceholder="Patient, phone or number"
+          inlineToolbar
           exportFileName="appointments"
           emptyTitle={showRepeats ? 'No repeat visits' : 'No appointments'}
           emptyDescription={
