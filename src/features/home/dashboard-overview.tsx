@@ -766,6 +766,12 @@ function BranchRevenue({ rows, label }: { rows: NonNullable<DashboardData['byBra
   );
 }
 
+const TODAY_BADGE_BASE = 'rounded-full border px-2 py-0.5 text-[11px] leading-none font-medium';
+const TODAY_BADGE_INFO = 'border-info/30 bg-info-soft text-info-soft-foreground';
+const TODAY_BADGE_MUTED = 'border-border bg-muted text-muted-foreground';
+const TODAY_BADGE_WARNING = 'border-warning/30 bg-warning-soft text-warning-soft-foreground';
+const TODAY_BADGE_SUCCESS = 'border-success/30 bg-success-soft text-success-soft-foreground';
+
 function TodayAppointments() {
   const today = isoDate();
   const list = useAppointmentList({ from: today, to: today, sort: 'date', pageSize: 50 });
@@ -800,13 +806,16 @@ function TodayAppointments() {
         </div>
       ) : (
         <ul className="max-h-80 divide-y overflow-y-auto">
-          {rows.map((a) => (
+          {rows.map((a, i) => (
             <li key={a.id}>
               <Link
                 to={`/appointments/${a.id}`}
-                className="flex items-center gap-4 rounded-md px-2 py-2.5 hover:bg-muted/50"
+                className="flex items-center gap-3 rounded-md px-2 py-2.5 hover:bg-muted/50"
               >
-                <span className="w-20 shrink-0 tabular-nums">
+                <span className="w-5 shrink-0 text-center text-xs font-medium text-muted-foreground tabular-nums">
+                  {i + 1}
+                </span>
+                <span className="w-16 shrink-0 tabular-nums">
                   <span className="block text-sm font-semibold">{timeLabel(a.timeFrom)}</span>
                   <span className="block text-xs text-muted-foreground">{timeLabel(a.timeTo)}</span>
                 </span>
@@ -815,10 +824,34 @@ function TodayAppointments() {
                     <span className="truncate text-sm font-medium">{a.patient?.name}</span>
                     <PatientId no={a.patient?.patientNo} className="text-xs" />
                   </span>
-                  <span className="block truncate text-xs text-muted-foreground">
-                    APP#{appointmentNumber(a)} · {a.mode === 'online' ? 'Online' : 'Physical'} ·{' '}
-                    {a.repeatNo ? 'Repeat visit' : a.visitType === 'followup' ? 'Follow up' : 'New'}
+                  <span className="mt-1 flex flex-wrap items-center gap-1.5">
+                    <span className="text-xs text-muted-foreground tabular-nums">
+                      APP#{appointmentNumber(a)}
+                    </span>
+                    <span
+                      className={cn(
+                        TODAY_BADGE_BASE,
+                        a.mode === 'online' ? TODAY_BADGE_INFO : TODAY_BADGE_MUTED,
+                      )}
+                    >
+                      {a.mode === 'online' ? 'Online' : 'Physical'}
+                    </span>
+                    <span
+                      className={cn(
+                        TODAY_BADGE_BASE,
+                        a.repeatNo
+                          ? TODAY_BADGE_INFO
+                          : a.visitType === 'followup'
+                            ? TODAY_BADGE_WARNING
+                            : TODAY_BADGE_SUCCESS,
+                      )}
+                    >
+                      {a.repeatNo ? 'Repeat visit' : a.visitType === 'followup' ? 'Follow up' : 'New'}
+                    </span>
                   </span>
+                </span>
+                <span className="shrink-0 text-right text-sm font-medium tabular-nums">
+                  {formatMoney(a.receivedAmount)}
                 </span>
                 <StatusBadge status={a.status} />
               </Link>
