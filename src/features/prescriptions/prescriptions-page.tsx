@@ -17,6 +17,9 @@ import { doctorsApi, useAllBranchesDoctorOptions } from '@redux/features/doctors
 import { useListState } from '@/hooks/use-list-state';
 import { toastError } from '@/lib/api/errors';
 import { useAuth } from '@/lib/auth/auth-context';
+import { branchStore } from '@/lib/auth/session';
+import { clearApiCacheKeepingMe } from '@redux/features/auth';
+import { useAppDispatch } from '@redux/hooks';
 import { formatDate } from '@/lib/format';
 import {
   prescriptionsApi,
@@ -30,6 +33,7 @@ type PrescriptionRow = Prescription & Partial<Pick<AllBranchesPrescription, 'bra
 
 export function PrescriptionsPage() {
   const navigate = useNavigate();
+  const dispatch = useAppDispatch();
   const { me, can, isSuperAdmin, setBranchId } = useAuth();
   const allBranchesView = isSuperAdmin || !!me?.profile.canBookAllBranches;
   const list = useListState({ defaultSort: '-date' });
@@ -42,8 +46,14 @@ export function PrescriptionsPage() {
   const [remove] = prescriptionsApi.useRemove();
   const [removing, setRemoving] = useState<Prescription | null>(null);
 
-  const openPrescription = (p: PrescriptionRow, path: string) => {
-    if (isSuperAdmin && p.branch) setBranchId(p.branch.id);
+  const openPrescription = (p: PrescriptionRow, path: string, forEdit = false) => {
+    if (p.branch) {
+      if (isSuperAdmin) {
+        setBranchId(p.branch.id);
+      } else if (forEdit && allBranchesView) {
+        if (branchStore.setBookingBranch(p.branch.id)) dispatch(clearApiCacheKeepingMe());
+      }
+    }
     navigate(path);
   };
 
@@ -145,7 +155,7 @@ export function PrescriptionsPage() {
               label: 'Edit',
               icon: Pencil,
               hidden: !can('prescriptions.update') || row.original.templateVersion === 'previous',
-              onSelect: () => openPrescription(row.original, `/prescriptions/${row.original.id}/edit`),
+              onSelect: () => openPrescription(row.original, `/prescriptions/${row.original.id}/edit`, true),
             },
             {
               label: 'Delete',
