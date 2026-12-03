@@ -2,6 +2,8 @@ import type { Schemas } from '@/lib/api/types';
 import type { ClinicGetResponse } from '@redux/features/patients/types';
 
 export type Prescription = Schemas['Prescription'];
+export type AllBranchesPrescriptionPage = ClinicGetResponse<'/admin/prescriptions'>;
+export type AllBranchesPrescription = AllBranchesPrescriptionPage['data'][number];
 export type PrescriptionInput = Schemas['CreatePrescription'];
 export type PrescriptionUpdate = Schemas['UpdatePrescription'];
 export type PrescriptionItem = Prescription['items'][number];

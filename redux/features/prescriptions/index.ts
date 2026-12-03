@@ -2,6 +2,7 @@ import { baseApi, fromApi } from '@redux/api/baseApi';
 import { createCrud } from '@redux/api/crud';
 import { api, unwrap } from '@/lib/api/client';
 import type {
+  AllBranchesPrescriptionPage,
   Prescription,
   PrescriptionCatalog,
   PrescriptionInput,
@@ -19,6 +20,13 @@ export const prescriptionsApi = createCrud<Prescription, PrescriptionInput, Pres
 
 export const prescriptionsQueryApi = baseApi.injectEndpoints({
   endpoints: (build) => ({
+    getAllBranchesPrescriptions: build.query<AllBranchesPrescriptionPage, Record<string, unknown>>({
+      queryFn: (query) =>
+        fromApi<AllBranchesPrescriptionPage>(() =>
+          unwrap(api.GET('/admin/prescriptions', { params: { query } })),
+        ),
+      providesTags: ['prescriptions'],
+    }),
     getPrescriptionCatalog: build.query<PrescriptionCatalog, void>({
       queryFn: () =>
         fromApi<PrescriptionCatalog>(() =>
@@ -39,7 +47,15 @@ export const prescriptionsQueryApi = baseApi.injectEndpoints({
   overrideExisting: false,
 });
 
-export const { useGetPrescriptionCatalogQuery, useGetPrescriptionPrintQuery } = prescriptionsQueryApi;
+export const {
+  useGetAllBranchesPrescriptionsQuery,
+  useGetPrescriptionCatalogQuery,
+  useGetPrescriptionPrintQuery,
+} = prescriptionsQueryApi;
+
+export function useAllBranchesPrescriptions(query: Record<string, unknown>, enabled = true) {
+  return useGetAllBranchesPrescriptionsQuery(query, { skip: !enabled });
+}
 
 export function usePrescriptionCatalog(enabled = true) {
   return useGetPrescriptionCatalogQuery(undefined, { skip: !enabled, refetchOnMountOrArgChange: 600 });

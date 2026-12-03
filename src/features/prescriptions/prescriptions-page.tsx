@@ -12,24 +12,41 @@ import { RowActions } from '@/components/shared/row-actions';
 import { StatusBadge } from '@/components/shared/status-badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { doctorsApi } from '@redux/features/doctors';
+import { useBranchOptions } from '@redux/features/branches';
+import { doctorsApi, useAllBranchesDoctorOptions } from '@redux/features/doctors';
 import { useListState } from '@/hooks/use-list-state';
 import { toastError } from '@/lib/api/errors';
 import { useAuth } from '@/lib/auth/auth-context';
 import { formatDate } from '@/lib/format';
-import { prescriptionsApi, type Prescription } from '@redux/features/prescriptions';
+import {
+  prescriptionsApi,
+  useAllBranchesPrescriptions,
+  type AllBranchesPrescription,
+  type Prescription,
+} from '@redux/features/prescriptions';
 import { TruncatedText } from '@/components/shared/truncated-text';
+
+type PrescriptionRow = Prescription & Partial<Pick<AllBranchesPrescription, 'branch'>>;
 
 export function PrescriptionsPage() {
   const navigate = useNavigate();
-  const { me, can } = useAuth();
+  const { me, can, isSuperAdmin, setBranchId } = useAuth();
   const list = useListState({ defaultSort: '-date' });
-  const query = prescriptionsApi.useList(list.query);
-  const doctors = doctorsApi.useOptions();
+  const branchScoped = prescriptionsApi.useList(list.query, !isSuperAdmin);
+  const allBranches = useAllBranchesPrescriptions(list.query, isSuperAdmin);
+  const query = isSuperAdmin ? allBranches : branchScoped;
+  const doctors = doctorsApi.useOptions({}, !isSuperAdmin);
+  const allDoctors = useAllBranchesDoctorOptions(isSuperAdmin);
+  const branches = useBranchOptions(isSuperAdmin);
   const [remove] = prescriptionsApi.useRemove();
   const [removing, setRemoving] = useState<Prescription | null>(null);
 
-  const columns: ColumnDef<Prescription, unknown>[] = [
+  const openPrescription = (p: PrescriptionRow, path: string) => {
+    if (p.branch) setBranchId(p.branch.id);
+    navigate(path);
+  };
+
+  const columns: ColumnDef<PrescriptionRow, unknown>[] = [
     {
       id: 'prescriptionNo',
       header: 'No',
@@ -67,6 +84,21 @@ export function PrescriptionsPage() {
       accessorFn: (p) => p.doctor?.name ?? '',
       cell: ({ row }) => row.original.doctor?.name ?? '—',
     },
+    ...(isSuperAdmin
+      ? [
+          {
+            id: 'branch',
+            header: 'Branch',
+            accessorFn: (p: PrescriptionRow) => p.branch?.name ?? '',
+            cell: ({ row }: { row: { original: PrescriptionRow } }) => (
+              <div className="whitespace-nowrap">
+                <div className="text-xs text-muted-foreground">{row.original.branch?.code ?? '—'}</div>
+                <div>{row.original.branch?.name ?? '—'}</div>
+              </div>
+            ),
+          } satisfies ColumnDef<PrescriptionRow, unknown>,
+        ]
+      : []),
     {
       id: 'diagnosis',
       header: 'Diagnosis',
@@ -106,13 +138,13 @@ export function PrescriptionsPage() {
             {
               label: 'Print',
               icon: Printer,
-              onSelect: () => void navigate(`/print/prescription/${row.original.id}`),
+              onSelect: () => openPrescription(row.original, `/print/prescription/${row.original.id}`),
             },
             {
               label: 'Edit',
               icon: Pencil,
               hidden: !can('prescriptions.update') || row.original.templateVersion === 'previous',
-              onSelect: () => void navigate(`/prescriptions/${row.original.id}/edit`),
+              onSelect: () => openPrescription(row.original, `/prescriptions/${row.original.id}/edit`),
             },
             {
               label: 'Delete',
@@ -132,7 +164,11 @@ export function PrescriptionsPage() {
     <>
       <PageHeader
         title="Prescriptions"
-        description="Every prescription in this branch. Write new ones from a consultation or here."
+        description={
+          isSuperAdmin
+            ? 'Prescriptions across every branch. Filter by branch, doctor, date and more.'
+            : 'Every prescription in this branch. Write new ones from a consultation or here.'
+        }
         actions={
           can('prescriptions.create') ? (
             <Button onClick={() => void navigate('/prescriptions/new')}>
@@ -154,7 +190,7 @@ export function PrescriptionsPage() {
         searchPlaceholder="Patient, phone or diagnosis"
         inlineToolbar
         exportFileName="prescriptions"
-        onRowClick={(p) => void navigate(`/print/prescription/${p.id}`)}
+        onRowClick={(p) => openPrescription(p, `/print/prescription/${p.id}`)}
         emptyTitle="No prescriptions yet"
         toolbar={
           <>
@@ -171,6 +207,18 @@ export function PrescriptionsPage() {
                 aria-label="Search by patient ID"
               />
             </div>
+            {isSuperAdmin ? (
+              <FilterSelect
+                list={list}
+                name="branchId"
+                allLabel="All branches"
+                className="w-44"
+                options={(branches.data ?? []).map((b) => ({
+                  value: b.id,
+                  label: `${b.code} · ${b.name}`,
+                }))}
+              />
+            ) : null}
             <DateRangeFilter list={list} />
             {me?.role === 'doctor' ? null : (
               <FilterSelect
@@ -178,7 +226,14 @@ export function PrescriptionsPage() {
                 name="doctorId"
                 allLabel="All doctors"
                 className="w-44"
-                options={(doctors.data ?? []).map((d) => ({ value: d.id, label: d.name }))}
+                options={
+                  isSuperAdmin
+                    ? (allDoctors.data ?? []).map((d) => ({
+                        value: d.id,
+                        label: d.branchCode ? `${d.name} (${d.branchCode})` : d.name,
+                      }))
+                    : (doctors.data ?? []).map((d) => ({ value: d.id, label: d.name }))
+                }
               />
             )}
             <FilterSelect

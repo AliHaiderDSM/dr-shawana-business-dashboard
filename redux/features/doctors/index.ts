@@ -92,8 +92,8 @@ export function useMyDoctorProfile(enabled: boolean) {
   return useGetMyDoctorProfileQuery(undefined, { skip: !enabled });
 }
 
-export function useAllBranchesDoctorOptions() {
-  return useGetAllBranchesDoctorOptionsQuery();
+export function useAllBranchesDoctorOptions(enabled = true) {
+  return useGetAllBranchesDoctorOptionsQuery(undefined, { skip: !enabled });
 }
 
 export function useDoctorSlots(doctorId: string | null | undefined, date: string) {
