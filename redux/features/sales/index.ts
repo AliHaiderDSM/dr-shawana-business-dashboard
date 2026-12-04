@@ -223,6 +223,11 @@ export const salesEndpointsApi = baseApi.injectEndpoints({
         ),
       providesTags: ['sales'],
     }),
+    getSaleCities: build.query<string[], void>({
+      queryFn: () =>
+        fromApi<string[]>(() => unwrap(api.GET('/branch/sales/cities')).then((r) => r.data)),
+      providesTags: ['sales'],
+    }),
   }),
   overrideExisting: false,
 });
@@ -247,10 +252,15 @@ export const {
   useGetDeliverySlipsQuery,
   useGetGdnReportQuery,
   useGetGdnStockQuery,
+  useGetSaleCitiesQuery,
 } = salesEndpointsApi;
 
 export function useSales(query: Record<string, unknown>) {
   return useGetSalesQuery(query);
+}
+
+export function useSaleCities() {
+  return useGetSaleCitiesQuery();
 }
 
 export function useDeliveryCalendar(month: string) {

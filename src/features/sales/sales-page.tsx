@@ -29,7 +29,13 @@ import {
   formatMoney,
   formatQuantity,
 } from '@/lib/format';
-import { salesApi, useApproveSalePaymentsMutation, useSales, type SaleListItem } from '@redux/features/sales';
+import {
+  salesApi,
+  useApproveSalePaymentsMutation,
+  useSaleCities,
+  useSales,
+  type SaleListItem,
+} from '@redux/features/sales';
 import { DELIVERY_LABELS, PAYMENT_STATUS_LABELS, SALE_TYPE_LABELS } from './constants';
 import { DeliveryBadge, useOrderActions } from './delivery-actions';
 import { SalePaymentSheet } from './sale-detail-page';
@@ -58,6 +64,7 @@ export function SalesPage() {
   };
   const list = useListState({ defaultSort: '-invoiceSeq' });
   const query = useSales(list.query);
+  const cities = useSaleCities();
   const staff = useStaffList({ pageSize: 100 }, can('staff.view'));
   const [remove] = salesApi.useRemove();
   const orders = useOrderActions();
@@ -157,12 +164,9 @@ export function SalesPage() {
       header: 'Type',
       accessorFn: (s) => SALE_TYPE_LABELS[s.saleType],
       cell: ({ row }) => (
-        <div className="space-y-0.5">
-          <StatusBadge tone={row.original.saleType === 'online' ? 'info' : 'neutral'} dot={false}>
-            {SALE_TYPE_LABELS[row.original.saleType]}
-          </StatusBadge>
-          <div className="text-xs text-muted-foreground">{row.original.city}</div>
-        </div>
+        <StatusBadge tone={row.original.saleType === 'online' ? 'info' : 'neutral'} dot={false}>
+          {SALE_TYPE_LABELS[row.original.saleType]}
+        </StatusBadge>
       ),
     },
     {
@@ -492,6 +496,15 @@ export function SalesPage() {
                 options={(branches.data ?? [])
                   .filter((b) => b.kind === 'branch')
                   .map((b) => ({ value: b.id, label: b.name }))}
+              />
+            ) : null}
+            {cities.data?.length ? (
+              <FilterSelect
+                list={list}
+                name="city"
+                allLabel="All cities"
+                className="w-40"
+                options={cities.data.map((c) => ({ value: c, label: c }))}
               />
             ) : null}
             <FilterSelect
