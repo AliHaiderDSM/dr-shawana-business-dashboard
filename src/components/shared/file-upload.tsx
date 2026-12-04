@@ -205,11 +205,14 @@ export function FilePicker({
   function add(list: FileList | File[] | null) {
     if (!list) return;
     const next = [...files];
+    let overflow = false;
     for (const file of Array.from(list)) {
       const problem = validate(file, accept, maxBytes);
       if (problem) toast.error(problem);
       else if (next.length < maxFiles) next.push(file);
+      else overflow = true;
     }
+    if (overflow) toast.error(`You can add at most ${maxFiles} files at a time.`);
     onChange(next);
   }
 

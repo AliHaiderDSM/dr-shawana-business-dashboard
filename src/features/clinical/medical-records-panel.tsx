@@ -113,7 +113,7 @@ function RecordSheet({
         <TextField control={form.control} name="date" label="Date" type="date" required />
         <FormItem>
           <FormLabel>Files</FormLabel>
-          <FilePicker files={files} onChange={setFiles} maxFiles={10} />
+          <FilePicker files={files} onChange={setFiles} maxFiles={5} />
         </FormItem>
         <TextareaField control={form.control} name="note" label="Additional notes" rows={3} />
       </FormSheet>
@@ -177,7 +177,7 @@ function RecordCard({
       {canEdit ? (
         adding ? (
           <div className="space-y-2">
-            <FilePicker files={files} onChange={setFiles} maxFiles={10} />
+            <FilePicker files={files} onChange={setFiles} maxFiles={5} />
             <div className="flex gap-2">
               <Button
                 size="sm"
