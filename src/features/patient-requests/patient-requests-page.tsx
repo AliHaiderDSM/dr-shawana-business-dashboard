@@ -231,7 +231,11 @@ export function PatientRequestsPage() {
           <StatusBadge tone={REQUEST_TONES[row.original.status]}>
             {REQUEST_STATUS_LABELS[row.original.status]}
           </StatusBadge>
-          {row.original.reply ? <div className="text-xs text-muted-foreground">Replied</div> : null}
+          {row.original.reply ? (
+            <div className="text-xs text-muted-foreground">
+              {row.original.repliedBy ? `Replied by ${row.original.repliedBy}` : 'Replied'}
+            </div>
+          ) : null}
         </div>
       ),
     },
