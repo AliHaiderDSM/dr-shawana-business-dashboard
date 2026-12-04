@@ -41,6 +41,7 @@ import {
   MessageSquareText,
   MessagesSquare,
   Eye,
+  Megaphone,
 } from 'lucide-react';
 import type { Role } from '@/lib/api/types';
 
@@ -160,6 +161,15 @@ export const MENU: MenuGroup[] = [
         path: '/admin/company',
         icon: Landmark,
         anyOf: ['company.view'],
+        scope: 'platform',
+        superAdminOnly: true,
+      },
+      {
+        key: 'announcements',
+        label: 'Announcements',
+        path: '/admin/announcements',
+        icon: Megaphone,
+        anyOf: ['announcements.view'],
         scope: 'platform',
         superAdminOnly: true,
       },
