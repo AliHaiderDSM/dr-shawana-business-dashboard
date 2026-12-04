@@ -11,6 +11,16 @@ export type PatientRequestCategory = PatientRequest['category'];
 export type AppAccess = Schemas['PatientAppAccess'];
 
 export type PatientRequestFilter = PatientRequestStatus | 'open' | 'all';
+
+export interface PatientRequestQuery {
+  status: PatientRequestFilter;
+  branchId?: string;
+  repliedBy?: string;
+  from?: string;
+  to?: string;
+}
+
+export type PatientRequestReplier = ClinicGetResponse<'/branch/patient-requests/repliers'>['data'][number];
 export type PatientRequestList = ClinicGetResponse<'/branch/patient-requests'>['data'];
 export type PatientRequestDetail = ClinicGetResponse<'/branch/patient-requests/{id}'>['data'];
 export type UpdatedPatientRequest = ClinicPatchResponse<'/branch/patient-requests/{id}'>['data'];

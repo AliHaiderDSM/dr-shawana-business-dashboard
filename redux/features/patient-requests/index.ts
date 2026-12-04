@@ -5,8 +5,9 @@ import type {
   IssuedAppCode,
   PatientAppAccess,
   PatientRequestDetail,
-  PatientRequestFilter,
   PatientRequestList,
+  PatientRequestQuery,
+  PatientRequestReplier,
   UpdatedPatientRequest,
   UpdatePatientRequestArg,
 } from './types';
@@ -17,14 +18,29 @@ const accessTag = (patientId: string) => ({ type: 'patient-app-access' as const,
 
 export const patientRequestsApi = baseApi.injectEndpoints({
   endpoints: (build) => ({
-    getPatientRequests: build.query<PatientRequestList, PatientRequestFilter>({
-      queryFn: (status) =>
+    getPatientRequests: build.query<PatientRequestList, PatientRequestQuery>({
+      queryFn: ({ status, branchId, repliedBy, from, to }) =>
         fromApi<PatientRequestList>(() =>
           unwrap(
             api.GET('/branch/patient-requests', {
-              params: { query: status === 'all' ? {} : { status } },
+              params: {
+                query: {
+                  ...(status === 'all' ? {} : { status }),
+                  ...(branchId ? { branchId } : {}),
+                  ...(repliedBy ? { repliedBy } : {}),
+                  ...(from ? { from } : {}),
+                  ...(to ? { to } : {}),
+                },
+              },
             }),
           ).then((r) => r.data),
+        ),
+      providesTags: ['patient-requests'],
+    }),
+    getPatientRequestRepliers: build.query<PatientRequestReplier[], void>({
+      queryFn: () =>
+        fromApi<PatientRequestReplier[]>(() =>
+          unwrap(api.GET('/branch/patient-requests/repliers')).then((r) => r.data),
         ),
       providesTags: ['patient-requests'],
     }),
@@ -77,6 +93,7 @@ export const patientRequestsApi = baseApi.injectEndpoints({
 
 export const {
   useGetPatientRequestsQuery,
+  useGetPatientRequestRepliersQuery,
   useGetPatientRequestQuery,
   useUpdatePatientRequestMutation,
   useGetPatientAppAccessQuery,
@@ -84,8 +101,12 @@ export const {
   useDisablePatientAppAccessMutation,
 } = patientRequestsApi;
 
-export function usePatientRequests(status: PatientRequestFilter) {
-  return useGetPatientRequestsQuery(status);
+export function usePatientRequests(query: PatientRequestQuery) {
+  return useGetPatientRequestsQuery(query);
+}
+
+export function usePatientRequestRepliers(enabled = true) {
+  return useGetPatientRequestRepliersQuery(undefined, { skip: !enabled });
 }
 
 export function usePatientRequest(id: string | null) {

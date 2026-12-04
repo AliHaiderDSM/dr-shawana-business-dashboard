@@ -16,15 +16,19 @@ import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Textarea } from '@/components/ui/textarea';
 import { toastError } from '@/lib/api/errors';
 import { useAuth } from '@/lib/auth/auth-context';
+import { useBranchOptions } from '@/lib/auth/branches';
 import { formatDateTime } from '@/lib/format';
 import {
   usePatientRequest,
+  usePatientRequestRepliers,
   usePatientRequests,
   useUpdatePatientRequestMutation,
   type PatientRequest,
+  type PatientRequestFilter,
   type PatientRequestStatus,
 } from '@redux/features/patient-requests';
 import { REQUEST_CATEGORY_LABELS, REQUEST_STATUS_LABELS } from './constants';
+import { DateRangePicker } from '@/components/shared/date-range-picker';
 import { TruncatedText } from '@/components/shared/truncated-text';
 
 export const REQUEST_TONES: Record<PatientRequestStatus, Tone> = {
@@ -162,9 +166,18 @@ function RequestSheet({ id, onClose }: { id: string | null; onClose: () => void 
   );
 }
 
+const ALL = '__all__';
+
 export function PatientRequestsPage() {
-  const [status, setStatus] = useState<PatientRequestStatus | 'open' | 'all'>('open');
-  const requests = usePatientRequests(status);
+  const { isSuperAdmin, me } = useAuth();
+  const allBranchesView = isSuperAdmin || !!me?.profile.canBookAllBranches;
+  const [status, setStatus] = useState<PatientRequestFilter>('open');
+  const [branchId, setBranchId] = useState<string>();
+  const [repliedBy, setRepliedBy] = useState<string>();
+  const [range, setRange] = useState<{ from?: string; to?: string }>({});
+  const requests = usePatientRequests({ status, branchId, repliedBy, from: range.from, to: range.to });
+  const branches = useBranchOptions(allBranchesView);
+  const repliers = usePatientRequestRepliers(allBranchesView);
   const [openId, setOpenId] = useState<string | null>(null);
 
   const columns: ColumnDef<PatientRequest, unknown>[] = [
@@ -255,6 +268,45 @@ export function PatientRequestsPage() {
         error={requests.error}
         onRetry={() => void requests.refetch()}
         searchPlaceholder="Search request no, patient, subject…"
+        toolbar={
+          allBranchesView ? (
+            <>
+              <Select
+                value={branchId ?? ALL}
+                onValueChange={(v) => setBranchId(v === ALL ? undefined : v)}
+              >
+                <SelectTrigger className="w-44">
+                  <SelectValue placeholder="All branches" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value={ALL}>All branches</SelectItem>
+                  {(branches.data ?? []).map((b) => (
+                    <SelectItem key={b.id} value={b.id}>
+                      {b.code} · {b.name}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+              <Select
+                value={repliedBy ?? ALL}
+                onValueChange={(v) => setRepliedBy(v === ALL ? undefined : v)}
+              >
+                <SelectTrigger className="w-44">
+                  <SelectValue placeholder="Replied by" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value={ALL}>Anyone who replied</SelectItem>
+                  {(repliers.data ?? []).map((s) => (
+                    <SelectItem key={s.id} value={s.id}>
+                      {s.name}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+              <DateRangePicker from={range.from} to={range.to} onChange={setRange} />
+            </>
+          ) : undefined
+        }
         onRowClick={(r) => setOpenId(r.id)}
         getRowId={(r) => r.id}
         exportFileName="patient-requests"
