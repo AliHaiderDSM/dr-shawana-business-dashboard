@@ -91,10 +91,16 @@ export function AppointmentsPage() {
   const defaultView = isDoctor ? 'calendar' : 'list';
   const view =
     list.filters.view === 'calendar' || list.filters.view === 'list' ? list.filters.view : defaultView;
-  const listQuery = useMemo(
-    () => Object.fromEntries(Object.entries(list.query).filter(([key]) => !CALENDAR_KEYS.has(key))),
-    [list.query],
-  );
+  const userSetSort = params.get('sort') != null;
+  const timeSequenced = Boolean(list.filters.doctorId) && Boolean(list.filters.from) && !userSetSort;
+  const effectiveSort = timeSequenced ? 'date' : list.sort;
+  const listQuery = useMemo(() => {
+    const base = Object.fromEntries(Object.entries(list.query).filter(([key]) => !CALENDAR_KEYS.has(key)));
+    if (effectiveSort) base.sort = effectiveSort;
+    else delete base.sort;
+    return base;
+  }, [list.query, effectiveSort]);
+  const tableList = effectiveSort === list.sort ? list : { ...list, sort: effectiveSort };
   const showRepeats = list.filters.repeat === 'true';
   const query = useAppointmentList(listQuery);
   const summaryFrom = list.filters.from;
@@ -330,7 +336,7 @@ export function AppointmentsPage() {
           columns={columns}
           data={query.data?.data}
           meta={query.data?.meta}
-          list={list}
+          list={tableList}
           isLoading={query.isLoading}
           isFetching={query.isFetching}
           error={query.error}
