@@ -42,6 +42,7 @@ import {
   MessagesSquare,
   Eye,
   Megaphone,
+  Smartphone,
 } from 'lucide-react';
 import type { Role } from '@/lib/api/types';
 
@@ -170,6 +171,15 @@ export const MENU: MenuGroup[] = [
         path: '/admin/announcements',
         icon: Megaphone,
         anyOf: ['announcements.view'],
+        scope: 'platform',
+        superAdminOnly: true,
+      },
+      {
+        key: 'app-version',
+        label: 'App Version',
+        path: '/admin/app-version',
+        icon: Smartphone,
+        anyOf: ['appVersion.view'],
         scope: 'platform',
         superAdminOnly: true,
       },

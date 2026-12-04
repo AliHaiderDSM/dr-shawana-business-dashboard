@@ -1,6 +1,7 @@
 export const TAG_TYPES = [
   'account-sheets',
   'announcements',
+  'app-version',
   'appointments',
   'auth',
   'branches',
