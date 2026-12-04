@@ -1,7 +1,8 @@
-import type { Schemas } from '@/lib/api/types';
+import type { PageMeta, Schemas } from '@/lib/api/types';
 
 export type DiscountRequest = Schemas['DiscountRequest'];
 export type DiscountRequestStatus = DiscountRequest['status'];
+export type DiscountRequester = Schemas['DiscountRequester'];
 
 export interface DiscountRequestsQuery {
   status?: DiscountRequestStatus;
@@ -11,6 +12,21 @@ export interface DiscountRequestsQuery {
 export interface DiscountRequestsArg {
   status: DiscountRequestStatus | null;
   ids: string | null;
+}
+
+export interface DiscountRequestsPageQuery {
+  page?: number;
+  pageSize?: number;
+  status?: DiscountRequestStatus;
+  requestedBy?: string;
+  from?: string;
+  to?: string;
+  branchId?: string;
+}
+
+export interface DiscountRequestsPage {
+  data: DiscountRequest[];
+  meta: PageMeta;
 }
 
 export interface AskDiscountInput {

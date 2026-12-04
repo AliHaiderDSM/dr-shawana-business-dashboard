@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { Link } from 'react-router';
 import { toast } from 'sonner';
 import { DataTable } from '@/components/shared/data-table';
+import { DateRangeFilter, FilterSelect } from '@/components/shared/list-filters';
 import { PageHeader } from '@/components/shared/page-header';
 import { StatusBadge, type Tone } from '@/components/shared/status-badge';
 import { Button } from '@/components/ui/button';
@@ -19,14 +20,17 @@ import { Label } from '@/components/ui/label';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Textarea } from '@/components/ui/textarea';
 import { ROLE_LABELS } from '@/features/staff/constants';
+import { useListState } from '@/hooks/use-list-state';
 import { toastError } from '@/lib/api/errors';
 import type { Role } from '@/lib/api/types';
 import { useAuth } from '@/lib/auth/auth-context';
+import { useBranchOptions } from '@redux/features/branches';
 import { formatDateTime, formatMoney, formatQuantity } from '@/lib/format';
 import { TraceNumber } from '@/features/trace/trace-page';
 import {
   useDecideDiscountMutation,
-  useDiscountRequests,
+  useGetDiscountRequestersQuery,
+  useGetDiscountRequestsPageQuery,
   usePendingDiscountCount,
   useWithdrawDiscountMutation,
   type DiscountRequest,
@@ -107,8 +111,19 @@ function DecideDialog({
 
 export function DiscountRequestsPage() {
   const { isSuperAdmin } = useAuth();
+  const list = useListState({ pageSize: 15 });
   const [status, setStatus] = useState<DiscountRequestStatus | 'all'>('pending');
-  const requests = useDiscountRequests(status === 'all' ? {} : { status });
+  const requests = useGetDiscountRequestsPageQuery({
+    page: list.page,
+    pageSize: list.pageSize,
+    ...(status === 'all' ? {} : { status }),
+    ...(list.filters.requestedBy ? { requestedBy: list.filters.requestedBy } : {}),
+    ...(list.filters.from ? { from: list.filters.from } : {}),
+    ...(list.filters.to ? { to: list.filters.to } : {}),
+    ...(list.filters.branchId ? { branchId: list.filters.branchId } : {}),
+  });
+  const requesters = useGetDiscountRequestersQuery();
+  const branches = useBranchOptions(isSuperAdmin);
   const [withdraw, withdrawState] = useWithdrawDiscountMutation();
   const pending = usePendingDiscountCount(isSuperAdmin);
   const [decision, setDecision] = useState<{ request: DiscountRequest; approve: boolean } | null>(null);
@@ -301,24 +316,52 @@ export function DiscountRequestsPage() {
       />
       <DataTable
         columns={columns}
-        data={requests.data}
+        data={requests.data?.data}
+        meta={requests.data?.meta}
+        list={list}
         isLoading={requests.isLoading}
         isFetching={requests.isFetching}
         error={requests.error}
         onRetry={() => void requests.refetch()}
         getRowId={(r) => r.id}
+        searchable={false}
         exportFileName="discount-requests"
         emptyTitle={status === 'pending' ? 'Nothing is waiting' : 'No requests'}
         toolbar={
-          <Tabs value={status} onValueChange={(v) => setStatus(v as DiscountRequestStatus | 'all')}>
-            <TabsList>
-              <TabsTrigger value="pending">Waiting{pending.data ? ` (${pending.data})` : ''}</TabsTrigger>
-              <TabsTrigger value="approved">Approved</TabsTrigger>
-              <TabsTrigger value="used">Used</TabsTrigger>
-              <TabsTrigger value="rejected">Rejected</TabsTrigger>
-              <TabsTrigger value="all">All</TabsTrigger>
-            </TabsList>
-          </Tabs>
+          <>
+            <Tabs
+              value={status}
+              onValueChange={(v) => {
+                setStatus(v as DiscountRequestStatus | 'all');
+                list.setPage(1);
+              }}
+            >
+              <TabsList>
+                <TabsTrigger value="pending">Waiting{pending.data ? ` (${pending.data})` : ''}</TabsTrigger>
+                <TabsTrigger value="approved">Approved</TabsTrigger>
+                <TabsTrigger value="used">Used</TabsTrigger>
+                <TabsTrigger value="rejected">Rejected</TabsTrigger>
+                <TabsTrigger value="all">All</TabsTrigger>
+              </TabsList>
+            </Tabs>
+            <DateRangeFilter list={list} />
+            <FilterSelect
+              list={list}
+              name="requestedBy"
+              allLabel="Anyone"
+              className="w-44"
+              options={(requesters.data ?? []).map((r) => ({ value: r.id, label: r.name }))}
+            />
+            {isSuperAdmin ? (
+              <FilterSelect
+                list={list}
+                name="branchId"
+                allLabel="All branches"
+                className="w-44"
+                options={(branches.data ?? []).map((b) => ({ value: b.id, label: b.name }))}
+              />
+            ) : null}
+          </>
         }
       />
       <DecideDialog

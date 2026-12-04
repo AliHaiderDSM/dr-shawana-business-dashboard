@@ -5,7 +5,10 @@ import type {
   AskDiscountInput,
   DecideDiscountArgs,
   DiscountRequest,
+  DiscountRequester,
   DiscountRequestsArg,
+  DiscountRequestsPage,
+  DiscountRequestsPageQuery,
   DiscountRequestsQuery,
 } from './types';
 
@@ -47,6 +50,29 @@ export const discountRequestsApi = baseApi.injectEndpoints({
         ),
       providesTags: ['discount-requests'],
     }),
+    getDiscountRequestsPage: build.query<DiscountRequestsPage, DiscountRequestsPageQuery>({
+      queryFn: (query) =>
+        fromApi<DiscountRequestsPage>(
+          () =>
+            unwrap(
+              api.GET('/branch/discount-requests', {
+                params: {
+                  query: Object.fromEntries(
+                    Object.entries(query).filter(([, value]) => value !== undefined && value !== ''),
+                  ),
+                },
+              }),
+            ) as Promise<DiscountRequestsPage>,
+        ),
+      providesTags: ['discount-requests'],
+    }),
+    getDiscountRequesters: build.query<DiscountRequester[], void>({
+      queryFn: () =>
+        fromApi<DiscountRequester[]>(() =>
+          unwrap(api.GET('/branch/discount-requests/requesters')).then((r) => r.data),
+        ),
+      providesTags: ['discount-requests'],
+    }),
     getPendingDiscountCount: build.query<number, void>({
       queryFn: () =>
         fromApi<number>(() =>
@@ -72,6 +98,8 @@ export const discountRequestsApi = baseApi.injectEndpoints({
 
 export const {
   useGetDiscountRequestsQuery,
+  useGetDiscountRequestsPageQuery,
+  useGetDiscountRequestersQuery,
   useGetPendingDiscountCountQuery,
   useAskDiscountMutation,
   useWithdrawDiscountMutation,
