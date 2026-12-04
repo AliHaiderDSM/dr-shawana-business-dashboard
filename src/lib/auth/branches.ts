@@ -3,6 +3,16 @@ import { useAuth } from './auth-context';
 
 export { useBranchOptions };
 
+const NON_CLINIC_BRANCH_CODES = new Set(['ALC']);
+
+export function selectableBranchOptions<T extends { kind: string; code: string }>(
+  options: readonly T[] | undefined,
+): T[] {
+  return (options ?? []).filter(
+    (b) => b.kind !== 'warehouse' && !NON_CLINIC_BRANCH_CODES.has(b.code),
+  );
+}
+
 export function useCurrentBranch() {
   const { branchId, isSuperAdmin } = useAuth();
   const branches = useBranchOptions(isSuperAdmin);

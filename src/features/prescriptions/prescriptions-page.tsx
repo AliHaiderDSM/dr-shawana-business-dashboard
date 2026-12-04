@@ -13,6 +13,7 @@ import { StatusBadge } from '@/components/shared/status-badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { useBranchOptions } from '@redux/features/branches';
+import { selectableBranchOptions } from '@/lib/auth/branches';
 import { doctorsApi, useAllBranchesDoctorOptions } from '@redux/features/doctors';
 import { useListState } from '@/hooks/use-list-state';
 import { toastError } from '@/lib/api/errors';
@@ -224,7 +225,7 @@ export function PrescriptionsPage() {
                 name="branchId"
                 allLabel="All branches"
                 className="w-44"
-                options={(branches.data ?? []).map((b) => ({
+                options={selectableBranchOptions(branches.data).map((b) => ({
                   value: b.id,
                   label: `${b.code} · ${b.name}`,
                 }))}

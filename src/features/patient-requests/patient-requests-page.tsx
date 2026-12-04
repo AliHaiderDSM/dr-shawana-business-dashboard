@@ -16,7 +16,7 @@ import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Textarea } from '@/components/ui/textarea';
 import { toastError } from '@/lib/api/errors';
 import { useAuth } from '@/lib/auth/auth-context';
-import { useBranchOptions } from '@/lib/auth/branches';
+import { selectableBranchOptions, useBranchOptions } from '@/lib/auth/branches';
 import { formatDateTime } from '@/lib/format';
 import {
   usePatientRequest,
@@ -280,7 +280,7 @@ export function PatientRequestsPage() {
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem value={ALL}>All branches</SelectItem>
-                  {(branches.data ?? []).map((b) => (
+                  {selectableBranchOptions(branches.data).map((b) => (
                     <SelectItem key={b.id} value={b.id}>
                       {b.code} · {b.name}
                     </SelectItem>
