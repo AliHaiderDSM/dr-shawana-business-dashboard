@@ -28,6 +28,8 @@ const AuthContext = createContext<AuthContextValue | null>(null);
 const SUPER_ADMIN_MANAGES = new Set([
   'branches',
   'company',
+  'announcements',
+  'appVersion',
   'staff',
   'doctors',
   'reports',
