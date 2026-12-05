@@ -1,6 +1,6 @@
 import { api, unwrap } from '@/lib/api/client';
 import { baseApi, fromApi, toApi } from '@redux/api/baseApi';
-import type { AppVersion, AppVersionInput } from './types';
+import type { AppVersion, AppVersionInput, AppVersionSeen } from './types';
 
 export * from './types';
 
@@ -9,6 +9,13 @@ export const appVersionApi = baseApi.injectEndpoints({
     getAppVersion: build.query<AppVersion | null, void>({
       queryFn: () =>
         fromApi<AppVersion | null>(() => unwrap(api.GET('/admin/app-version')).then((r) => r.data ?? null)),
+      providesTags: ['app-version'],
+    }),
+    getKnownVersions: build.query<AppVersionSeen[], void>({
+      queryFn: () =>
+        fromApi<AppVersionSeen[]>(() =>
+          unwrap(api.GET('/admin/app-version/known-versions')).then((r) => r.data),
+        ),
       providesTags: ['app-version'],
     }),
     saveAppVersion: build.mutation<AppVersion, AppVersionInput>({
@@ -20,4 +27,5 @@ export const appVersionApi = baseApi.injectEndpoints({
   overrideExisting: false,
 });
 
-export const { useGetAppVersionQuery, useSaveAppVersionMutation } = appVersionApi;
+export const { useGetAppVersionQuery, useGetKnownVersionsQuery, useSaveAppVersionMutation } =
+  appVersionApi;

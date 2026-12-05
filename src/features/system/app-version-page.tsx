@@ -12,7 +12,13 @@ import { Button } from '@/components/ui/button';
 import { Form } from '@/components/ui/form';
 import { applyServerErrors } from '@/lib/api/errors';
 import { optionalText, requiredText } from '@/lib/validation';
-import { useGetAppVersionQuery, useSaveAppVersionMutation } from '@redux/features/app-version';
+import {
+  useGetAppVersionQuery,
+  useGetKnownVersionsQuery,
+  useSaveAppVersionMutation,
+} from '@redux/features/app-version';
+
+const VERSION_LIST = 'dsm-app-versions';
 
 const versionField = requiredText(20, 'Version').regex(/^\d+\.\d+\.\d+$/, 'Use a version like 1.0.2');
 
@@ -28,6 +34,9 @@ type Values = z.input<typeof schema>;
 
 export function AppVersionPage() {
   const settings = useGetAppVersionQuery();
+  const known = useGetKnownVersionsQuery();
+  const versions = known.data ?? [];
+  const highest = versions[0]?.version;
   const form = useForm<Values, unknown, z.output<typeof schema>>({
     resolver: zodResolver(schema),
     values: {
@@ -71,12 +80,23 @@ export function AppVersionPage() {
               }
             >
               <div className="space-y-5">
+                <datalist id={VERSION_LIST}>
+                  {versions.map((v) => (
+                    <option key={v.version} value={v.version} label={`${v.hits} in use`} />
+                  ))}
+                </datalist>
                 <FieldRow>
                   <TextField
                     control={form.control}
                     name="latestVersion"
                     label="Latest version"
                     placeholder="1.0.2"
+                    list={VERSION_LIST}
+                    description={
+                      highest
+                        ? `Highest version in use: ${highest}. Pick from the list or type a new one.`
+                        : 'Type the version you just released on the store.'
+                    }
                     required
                   />
                   <TextField
@@ -84,6 +104,8 @@ export function AppVersionPage() {
                     name="minSupportedVersion"
                     label="Minimum supported version"
                     placeholder="1.0.0"
+                    list={VERSION_LIST}
+                    description="Apps older than this are forced to update."
                     required
                   />
                 </FieldRow>
