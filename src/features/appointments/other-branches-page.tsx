@@ -1,11 +1,15 @@
 import type { ColumnDef } from '@tanstack/react-table';
-import { CalendarPlus, Lock } from 'lucide-react';
+import { CalendarPlus, Hash, Lock } from 'lucide-react';
+import { useMemo } from 'react';
+import { useSearchParams } from 'react-router';
 import { DataTable } from '@/components/shared/data-table';
 import { EmptyState } from '@/components/shared/empty-state';
 import { DateRangeFilter, enumOptions, FilterSelect } from '@/components/shared/list-filters';
 import { PageHeader } from '@/components/shared/page-header';
 import { RowActions } from '@/components/shared/row-actions';
 import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { BHRT_LABELS } from '@/features/patients/constants';
 import { useListState } from '@/hooks/use-list-state';
 import { useAuth } from '@/lib/auth/auth-context';
 import { formatMoney } from '@/lib/format';
@@ -20,7 +24,7 @@ import {
 import { clearApiCacheKeepingMe } from '@redux/features/auth';
 import { useAppDispatch } from '@redux/hooks';
 import { branchAppointmentColumns } from './all-appointments-page';
-import { STATUS_LABELS } from './constants';
+import { MODE_LABELS, STATUS_LABELS, VISIT_LABELS } from './constants';
 import { useAppointmentActions } from './use-appointment-actions';
 
 const moneyColumns: ColumnDef<OtherBranchAppointment, unknown>[] = [
@@ -50,9 +54,20 @@ const moneyColumns: ColumnDef<OtherBranchAppointment, unknown>[] = [
 export function OtherBranchesPage() {
   const dispatch = useAppDispatch();
   const { me, can } = useAuth();
+  const [params] = useSearchParams();
   const allowed = Boolean(me?.profile.canBookAllBranches);
   const list = useListState({ defaultSort: '-date' });
-  const query = useGetOtherBranchesAppointmentsQuery(list.query, { skip: !allowed });
+  const userSetSort = params.get('sort') != null;
+  const timeSequenced = Boolean(list.filters.doctorId) && Boolean(list.filters.from) && !userSetSort;
+  const effectiveSort = timeSequenced ? '-date' : list.sort;
+  const listQuery = useMemo(() => {
+    const base = { ...list.query };
+    if (effectiveSort) base.sort = effectiveSort;
+    else delete base.sort;
+    return base;
+  }, [list.query, effectiveSort]);
+  const tableList = effectiveSort === list.sort ? list : { ...list, sort: effectiveSort };
+  const query = useGetOtherBranchesAppointmentsQuery(listQuery, { skip: !allowed });
   const branches = useGetBookingBranchesQuery(undefined, { skip: !allowed });
   const doctors = useGetBookingDoctorsQuery(undefined, { skip: !allowed });
   const entryNames = useGetEntryNamesQuery({ otherBranches: true }, { skip: !allowed });
@@ -114,7 +129,7 @@ export function OtherBranchesPage() {
         columns={columns}
         data={query.data?.data}
         meta={query.data?.meta}
-        list={list}
+        list={tableList}
         isLoading={query.isLoading}
         isFetching={query.isFetching}
         error={query.error}
@@ -124,6 +139,17 @@ export function OtherBranchesPage() {
         emptyTitle="No appointments in other branches"
         toolbar={
           <>
+            <div className="relative">
+              <Hash className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
+              <Input
+                value={list.filters.patientNo ?? ''}
+                onChange={(e) => list.setFilter('patientNo', e.target.value.replace(/\D/g, '') || undefined)}
+                placeholder="Patient ID"
+                inputMode="numeric"
+                className="h-9 w-32 pl-9 tabular-nums"
+                aria-label="Search by patient ID"
+              />
+            </div>
             <FilterSelect
               list={list}
               name="branchId"
@@ -152,13 +178,55 @@ export function OtherBranchesPage() {
               className="w-44"
               options={[{ value: 'true', label: 'Booked by me' }]}
             />
-            <DateRangeFilter list={list} />
+            <DateRangeFilter list={list} placeholder="Appointment date" />
+            <div className="relative">
+              <CalendarPlus className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
+              <Input
+                type="date"
+                value={list.filters.createdOn ?? ''}
+                onChange={(e) => list.setFilter('createdOn', e.target.value || undefined)}
+                className="h-9 w-44 pl-9 tabular-nums"
+                aria-label="Booked on (entry date)"
+                title="Booked on — the date the appointment was entered"
+              />
+            </div>
             <FilterSelect
               list={list}
               name="status"
               allLabel="All statuses"
               className="w-36"
               options={enumOptions(['booked', 'completed', 'cancelled'] as const, STATUS_LABELS)}
+            />
+            <FilterSelect
+              list={list}
+              name="mode"
+              allLabel="Online & physical"
+              className="w-44"
+              options={enumOptions(['online', 'physical'] as const, MODE_LABELS)}
+            />
+            <FilterSelect
+              list={list}
+              name="visitType"
+              allLabel="All types"
+              className="w-32"
+              options={enumOptions(['new', 'followup'] as const, VISIT_LABELS)}
+            />
+            <FilterSelect
+              list={list}
+              name="repeat"
+              allLabel="All appointments"
+              className="w-44"
+              options={[
+                { value: 'false', label: 'Main appointments' },
+                { value: 'true', label: 'Repeat visits' },
+              ]}
+            />
+            <FilterSelect
+              list={list}
+              name="bhrtStatus"
+              allLabel="Any BHRT"
+              className="w-36"
+              options={enumOptions(['on', 'off', 'recommended', 'none'] as const, BHRT_LABELS)}
             />
           </>
         }
