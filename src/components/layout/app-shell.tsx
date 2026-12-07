@@ -19,7 +19,7 @@ import { StaffNotifications } from './staff-notifications';
 import { Topbar } from './topbar';
 
 const COLLAPSE_KEY = 'dsm.sidebar.collapsed';
-const SALE_VIEW = /^\/sales\/(?!new$)[^/]+(\/edit)?$/;
+const SALE_VIEW = /^\/(sales|appointments)\/(?!new$|other-branches$)[^/]+(\/edit)?$/;
 
 export function FullPageLoader() {
   return (

@@ -18,6 +18,7 @@ import { useListState, type ListState } from '@/hooks/use-list-state';
 import { toastError } from '@/lib/api/errors';
 import { usePatientSearch } from '@redux/features/patients';
 import { useAuth } from '@/lib/auth/auth-context';
+import { branchStore } from '@/lib/auth/session';
 import { formatDate, titleCase } from '@/lib/format';
 import { cn } from '@/lib/utils';
 import {
@@ -186,12 +187,13 @@ function viewColumn(
     cell: ({ row }) => {
       const id = row.original.id;
       if (row.original.__total || typeof id !== 'string' || !id) return null;
+      const branchId = row.original.branchId;
+      const open = () => {
+        if (typeof branchId === 'string' && branchId) branchStore.setViewBranch(branchId);
+        navigate(rowView === 'sale' ? `/sales/${id}` : `/appointments/${id}`);
+      };
       return (
-        <Button
-          variant="ghost"
-          size="sm"
-          onClick={() => navigate(rowView === 'sale' ? `/sales/${id}` : `/appointments/${id}`)}
-        >
+        <Button variant="ghost" size="sm" onClick={open}>
           <Eye />
           View
         </Button>
