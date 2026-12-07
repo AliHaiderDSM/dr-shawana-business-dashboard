@@ -365,7 +365,18 @@ export function AppointmentsPage() {
                   aria-label="Search by patient ID"
                 />
               </div>
-              <DateRangeFilter list={list} />
+              <DateRangeFilter list={list} placeholder="Appointment date" />
+              <div className="relative">
+                <CalendarPlus className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
+                <Input
+                  type="date"
+                  value={list.filters.createdOn ?? ''}
+                  onChange={(e) => list.setFilter('createdOn', e.target.value || undefined)}
+                  className="h-9 w-44 pl-9 tabular-nums"
+                  aria-label="Booked on (entry date)"
+                  title="Booked on — the date the appointment was entered"
+                />
+              </div>
               {isDoctor ? null : (
                 <FilterSelect
                   list={list}
