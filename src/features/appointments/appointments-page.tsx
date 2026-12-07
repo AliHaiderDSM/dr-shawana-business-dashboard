@@ -93,7 +93,7 @@ export function AppointmentsPage() {
     list.filters.view === 'calendar' || list.filters.view === 'list' ? list.filters.view : defaultView;
   const userSetSort = params.get('sort') != null;
   const timeSequenced = Boolean(list.filters.doctorId) && Boolean(list.filters.from) && !userSetSort;
-  const effectiveSort = timeSequenced ? 'date' : list.sort;
+  const effectiveSort = timeSequenced ? '-date' : list.sort;
   const listQuery = useMemo(() => {
     const base = Object.fromEntries(Object.entries(list.query).filter(([key]) => !CALENDAR_KEYS.has(key)));
     if (effectiveSort) base.sort = effectiveSort;

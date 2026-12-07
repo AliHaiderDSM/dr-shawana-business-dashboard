@@ -386,12 +386,11 @@ export function AppointmentFormSheet({
       .unwrap()
       .then((created) => {
         submitKey.renew();
-        toast.success(`Appointment #${appointmentNumber(created)} booked`, {
-          action: { label: 'Print slip', onClick: () => void navigate(`/print/appointment/${created.id}`) },
-        });
+        toast.success(`Appointment #${appointmentNumber(created)} booked`);
         setRecordFiles([]);
         form.reset();
         handleOpenChange(false);
+        void navigate(`/print/appointment/${created.id}`);
       })
       .catch((error) => applyServerErrors(form, error));
   });
