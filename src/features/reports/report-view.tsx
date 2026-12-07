@@ -3,7 +3,7 @@ import { useBranchOptions } from '@/lib/auth/branches';
 import type { ColumnDef } from '@tanstack/react-table';
 import { ArrowLeft, Eye, Printer } from 'lucide-react';
 import { useState, type ReactNode } from 'react';
-import { Link, useNavigate, useParams, useSearchParams } from 'react-router';
+import { Link, useLocation, useNavigate, useParams, useSearchParams } from 'react-router';
 import { Combobox } from '@/components/shared/combobox';
 import { DataTable } from '@/components/shared/data-table';
 import { ErrorState } from '@/components/shared/error-state';
@@ -178,7 +178,8 @@ function rowsWithTotals(data: ReportData): Row[] {
 
 function viewColumn(
   rowView: 'sale' | 'appointment',
-  navigate: (to: string) => void,
+  navigate: (to: string, opts?: { state?: unknown }) => void,
+  backTo: string,
 ): ColumnDef<Row, unknown> {
   return {
     id: '__view',
@@ -190,7 +191,9 @@ function viewColumn(
       const branchId = row.original.branchId;
       const open = () => {
         if (typeof branchId === 'string' && branchId) branchStore.setViewBranch(branchId);
-        navigate(rowView === 'sale' ? `/sales/${id}` : `/appointments/${id}`);
+        navigate(rowView === 'sale' ? `/sales/${id}` : `/appointments/${id}`, {
+          state: { from: backTo },
+        });
       };
       return (
         <Button variant="ghost" size="sm" onClick={open}>
@@ -270,7 +273,9 @@ function ByBranch({ data }: { data: ReportData }) {
 
 function ReportBody({ report, standalone }: { report: ReportDef; standalone?: boolean }) {
   const navigate = useNavigate();
+  const location = useLocation();
   const [params] = useSearchParams();
+  const backTo = `${location.pathname}${location.search}`;
   const list = useListState();
   const query = reportQuery(params);
   const data = useReport(report.key, query);
@@ -342,7 +347,7 @@ function ReportBody({ report, standalone }: { report: ReportDef; standalone?: bo
                         ]
                       : []),
                     ...columnsFor(data.data),
-                    ...(canViewRow ? [viewColumn(report.rowView!, navigate)] : []),
+                    ...(canViewRow ? [viewColumn(report.rowView!, navigate, backTo)] : []),
                   ]
                 : []
             }

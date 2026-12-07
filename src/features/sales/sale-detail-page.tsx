@@ -16,7 +16,7 @@ import {
 } from 'lucide-react';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
-import { Link, useNavigate, useParams } from 'react-router';
+import { Link, useLocation, useNavigate, useParams } from 'react-router';
 import { toast } from 'sonner';
 import type { z } from 'zod';
 import { openSignedUrl } from '@/components/shared/attachment-list';
@@ -334,6 +334,8 @@ function DeliveryTimeline({ sale }: { sale: Sale }) {
 export function SaleDetailPage() {
   const { id = '' } = useParams();
   const navigate = useNavigate();
+  const location = useLocation();
+  const from = (location.state as { from?: string } | null)?.from;
   const { can } = useAuth();
   const inDispatch = useInDispatch();
   const canChange = useCanChangeSale();
@@ -501,9 +503,9 @@ export function SaleDetailPage() {
   return (
     <>
       <Button asChild variant="ghost" size="sm" className="mb-3 -ml-2 text-muted-foreground">
-        <Link to="/sales">
+        <Link to={from ?? '/sales'}>
           <ArrowLeft />
-          Sales
+          {from ? 'Back' : 'Sales'}
         </Link>
       </Button>
       <PageHeader

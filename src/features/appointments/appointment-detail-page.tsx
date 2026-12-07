@@ -14,7 +14,7 @@ import {
   Trash2,
 } from 'lucide-react';
 import { useState } from 'react';
-import { Link, useNavigate, useParams } from 'react-router';
+import { Link, useLocation, useNavigate, useParams } from 'react-router';
 import { toast } from 'sonner';
 import { AttachmentList, openSignedUrl } from '@/components/shared/attachment-list';
 import { ConfirmDialog } from '@/components/shared/confirm-dialog';
@@ -49,6 +49,8 @@ import { StatusDialog, type StatusChange } from './status-dialog';
 export function AppointmentDetailPage() {
   const { id = '' } = useParams();
   const navigate = useNavigate();
+  const location = useLocation();
+  const from = (location.state as { from?: string } | null)?.from;
   const { can, isSuperAdmin } = useAuth();
   const [removeRefund] = useRemoveAppointmentRefundMutation();
   const [refundOpen, setRefundOpen] = useState(false);
@@ -169,9 +171,9 @@ export function AppointmentDetailPage() {
   return (
     <>
       <Button asChild variant="ghost" size="sm" className="mb-3 -ml-2 text-muted-foreground">
-        <Link to="/appointments">
+        <Link to={from ?? '/appointments'}>
           <ArrowLeft />
-          Appointments
+          {from ? 'Back' : 'Appointments'}
         </Link>
       </Button>
       <PageHeader
