@@ -61,6 +61,8 @@ import {
 import { findItemBySerial } from '@redux/features/inventory';
 import { earlierBatchProblem } from '@/features/inventory/constants';
 
+const FREE_DISCOUNT_PERCENT = 5;
+
 const lineSchema = z.object({
   kind: z.literal('product'),
   refId: z.string(),
@@ -307,7 +309,7 @@ function PosForm({ sale }: { sale?: Sale }) {
   const requestById = new Map((discountRequests.data ?? []).map((r) => [r.id, r]));
   const approvalOf = (line: Values['items'][number] | undefined) => {
     const percent = Number(line?.discount) || 0;
-    if (!line || percent <= 0 || isSuperAdmin) return { needed: false as const };
+    if (!line || percent <= FREE_DISCOUNT_PERCENT || isSuperAdmin) return { needed: false as const };
     if (line.approvedDiscount && Number(line.approvedDiscount) === percent) return { needed: false as const };
     const request = line.discountRequestId ? requestById.get(line.discountRequestId) : undefined;
     const fits =
@@ -321,7 +323,7 @@ function PosForm({ sale }: { sale?: Sale }) {
   const overallApproval = () => {
     const percent = Number(values.discountPercent) || 0;
     const amount = Math.round(saleAmount * percent) / 100;
-    if (percent <= 0 || isSuperAdmin) return { needed: false as const };
+    if (percent <= FREE_DISCOUNT_PERCENT || isSuperAdmin) return { needed: false as const };
     if (sale && percent <= Number(sale.discountPercent) && amount <= Number(sale.discountAmount) + 0.005)
       return { needed: false as const };
     const request = values.overallRequestId ? requestById.get(values.overallRequestId) : undefined;

@@ -164,7 +164,7 @@ function ExpiryDetailSheet({
 }
 
 export function ExpiryAlertsPanel({ className }: { className?: string }) {
-  const { can, activeBranchId } = useAuth();
+  const { can, activeBranchId, me } = useAuth();
   const alerts = useExpiryAlerts();
   const [selected, setSelected] = useState<BatchGroup | null>(null);
   const [showAll, setShowAll] = useState(false);
@@ -173,7 +173,7 @@ export function ExpiryAlertsPanel({ className }: { className?: string }) {
   if (rows.length === 0) return null;
   const groups = groupByBatch(rows);
   const expired = groups.filter((g) => g.daysLeft < 0).length;
-  const allBranches = !activeBranchId;
+  const allBranches = !activeBranchId || me?.role === 'warehouse_keeper';
   const visible = showAll ? groups : groups.slice(0, LIMIT);
 
   return (
