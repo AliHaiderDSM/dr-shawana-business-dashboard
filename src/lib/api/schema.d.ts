@@ -12829,6 +12829,91 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/branch/appointments/branch-accounts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Account sheets of a branch, for mapping payments when moving an appointment there */
+        get: {
+            parameters: {
+                query: {
+                    forBranchId: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Accounts */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: components["schemas"]["BranchAccountSheet"][];
+                        };
+                    };
+                };
+                /** @description Validation error */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Not authenticated */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Not allowed */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Not found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Conflict */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/branch/appointments/other-branches": {
         parameters: {
             query?: never;
@@ -37207,6 +37292,11 @@ export interface components {
             repeatOfId?: string;
         };
         UpdateAppointment: {
+            /**
+             * Format: uuid
+             * @description Move the appointment to another branch. Needs doctorId of that branch, and a receiving account for every existing payment and refund.
+             */
+            branchId?: string;
             /** Format: uuid */
             patientId?: string;
             /** Format: uuid */
@@ -37227,6 +37317,29 @@ export interface components {
             issues?: string | null;
             /** @example 1250.50 */
             fee?: string;
+            /** @description When moving branch: the new-branch account for each existing payment */
+            paymentAccounts?: {
+                /** Format: uuid */
+                paymentId: string;
+                /** Format: uuid */
+                accountSheetId: string;
+            }[];
+            /** @description When moving branch: the new-branch account for each existing refund */
+            refundAccounts?: {
+                /** Format: uuid */
+                refundId: string;
+                /** Format: uuid */
+                accountSheetId: string;
+            }[];
+        };
+        BranchAccountSheet: {
+            /** Format: uuid */
+            id: string;
+            accountName: string;
+            accountCode: string;
+            /** @enum {string} */
+            type: "cash" | "bank";
+            bankName: string | null;
         };
         AppointmentStatusChange: {
             /** @enum {string} */

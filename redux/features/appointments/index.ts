@@ -20,6 +20,7 @@ import type {
   OtherBranchAppointmentPage,
   BookingBranch,
   BookingDoctor,
+  BranchAccount,
   AppointmentMedicalRecordUrl,
   AppointmentPatientLink,
   AppointmentPayment,
@@ -83,6 +84,15 @@ export const appointmentsQueryApi = baseApi.injectEndpoints({
           unwrap(api.GET('/branch/appointments/booking-branches')).then((r) => r.data),
         ),
       providesTags: ['branches'],
+    }),
+    getBranchAccounts: build.query<BranchAccount[], string>({
+      queryFn: (forBranchId) =>
+        fromApi<BranchAccount[]>(() =>
+          unwrap(
+            api.GET('/branch/appointments/branch-accounts', { params: { query: { forBranchId } } }),
+          ).then((r) => r.data),
+        ),
+      providesTags: ['account-sheets'],
     }),
     getOtherBranchesAppointments: build.query<OtherBranchAppointmentPage, Record<string, unknown>>({
       queryFn: (query) =>
@@ -265,6 +275,7 @@ export const {
   useGetOtherBranchesAppointmentsQuery,
   useGetBookingBranchesQuery,
   useGetBookingDoctorsQuery,
+  useGetBranchAccountsQuery,
   useGetEntryNamesQuery,
   useGetAllBranchesAppointmentsSummaryQuery,
   useGetAppointmentCalendarQuery,

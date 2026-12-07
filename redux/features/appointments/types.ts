@@ -18,6 +18,7 @@ export type OtherBranchAppointment = OtherBranchAppointmentPage['data'][number];
 export type AllBranchesAppointment = AllBranchesAppointmentPage['data'][number];
 export type BookingBranch = ClinicGetResponse<'/branch/appointments/booking-branches'>['data'][number];
 export type BookingDoctor = ClinicGetResponse<'/branch/appointments/booking-doctors'>['data'][number];
+export type BranchAccount = ClinicGetResponse<'/branch/appointments/branch-accounts'>['data'][number];
 export type AllBranchesAppointmentSummary = ClinicGetResponse<'/admin/appointments/summary'>['data'];
 export type AppointmentCalendar = ClinicGetResponse<'/branch/appointments/calendar'>['data'];
 export type AppointmentSummary = Schemas['AppointmentSummary'];

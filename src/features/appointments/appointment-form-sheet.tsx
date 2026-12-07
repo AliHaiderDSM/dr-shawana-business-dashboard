@@ -45,10 +45,14 @@ import {
   useBookAppointmentMutation,
   useGetAppointmentListQuery,
   useGetBookingBranchesQuery,
+  useGetBookingDoctorsQuery,
+  useGetBranchAccountsQuery,
   useSaveAppointmentPaymentMutation,
   type Appointment,
   type AppointmentPayment,
   type AppointmentInput,
+  type AppointmentUpdate,
+  type BranchAccount,
 } from '@redux/features/appointments';
 import { appointmentNumber, METHOD_LABELS, MODE_LABELS, VISIT_LABELS } from './constants';
 import { DoctorSlots } from './doctor-slots';
@@ -128,6 +132,37 @@ function addMinutes(time: string, minutes: number) {
   return `${String(Math.floor(total / 60)).padStart(2, '0')}:${String(total % 60).padStart(2, '0')}`;
 }
 
+function AccountMapRow({
+  label,
+  options,
+  value,
+  onChange,
+}: {
+  label: string;
+  options: BranchAccount[];
+  value: string;
+  onChange: (value: string) => void;
+}) {
+  return (
+    <div className="space-y-1.5 rounded-lg border p-3">
+      <div className="text-sm font-medium tabular-nums">{label}</div>
+      <Select value={value} onValueChange={onChange}>
+        <SelectTrigger className="w-full">
+          <SelectValue placeholder="Choose account" />
+        </SelectTrigger>
+        <SelectContent>
+          {options.map((account) => (
+            <SelectItem key={account.id} value={account.id}>
+              {account.accountName}
+              {account.bankName ? ` · ${account.bankName}` : ''}
+            </SelectItem>
+          ))}
+        </SelectContent>
+      </Select>
+    </div>
+  );
+}
+
 export function AppointmentFormSheet({
   appointment,
   defaults,
@@ -162,8 +197,17 @@ export function AppointmentFormSheet({
   const [recordFiles, setRecordFiles] = useState<File[]>([]);
   const dispatch = useAppDispatch();
   const canBookElsewhere = Boolean(me?.profile.canBookAllBranches) && !editing;
-  const bookingBranches = useGetBookingBranchesQuery(undefined, { skip: !open || !canBookElsewhere });
+  const canShift = editing && Boolean(me?.profile.canBookAllBranches) && !isDoctor;
+  const bookingBranches = useGetBookingBranchesQuery(undefined, {
+    skip: !open || (!canBookElsewhere && !canShift),
+  });
   const [bookingBranchId, setBookingBranchId] = useState(() => branchStore.bookingBranch() ?? OWN_BRANCH);
+  const [shiftBranchId, setShiftBranchId] = useState(OWN_BRANCH);
+  const shifting = canShift && shiftBranchId !== OWN_BRANCH;
+  const shiftDoctors = useGetBookingDoctorsQuery(undefined, { skip: !open || !shifting });
+  const shiftAccounts = useGetBranchAccountsQuery(shiftBranchId, { skip: !shifting });
+  const [accountMap, setAccountMap] = useState<Record<string, string>>({});
+  const existingRefunds = detail.data?.refunds ?? [];
 
   const form = useForm<Values, unknown, z.output<typeof schema>>({
     resolver: zodResolver(schema),
@@ -199,7 +243,20 @@ export function AppointmentFormSheet({
     payments.replace([]);
   };
 
+  const chooseShiftBranch = (value: string) => {
+    setShiftBranchId(value);
+    setAccountMap({});
+    form.setValue('doctorId', value === OWN_BRANCH ? (appointment?.doctorId ?? '') : '');
+  };
+
+  const accountsFor = (method: string) =>
+    (shiftAccounts.data ?? []).filter((a) => (method === 'cash' ? a.type === 'cash' : a.type === 'bank'));
+
   const handleOpenChange = (value: boolean) => {
+    if (!value) {
+      setShiftBranchId(OWN_BRANCH);
+      setAccountMap({});
+    }
     if (!value && canBookElsewhere && branchStore.setBookingBranch(null))
       dispatch(baseApi.util.invalidateTags(['doctors', 'account-sheets', 'appointments']));
     onOpenChange(value);
@@ -231,6 +288,11 @@ export function AppointmentFormSheet({
     })),
   ];
   const doctorFee = doctors.data?.find((d) => d.id === doctorId)?.consultationFee ?? '';
+  const doctorOptions = shifting
+    ? (shiftDoctors.data ?? [])
+        .filter((d) => d.branchId === shiftBranchId)
+        .map((d) => ({ value: d.id, label: d.name }))
+    : (doctors.data ?? []).map((d) => ({ value: d.id, label: d.name }));
   const [feeValue, paymentValues] = useWatch({ control: form.control, name: ['fee', 'payments'] });
   const totalFee = Number(feeValue || doctorFee || 0);
   const paidNow = alreadyPaid + (paymentValues ?? []).reduce((sum, p) => sum + (Number(p.amount) || 0), 0);
@@ -247,24 +309,59 @@ export function AppointmentFormSheet({
       ...(values.fee && !repeatVisit ? { fee: values.fee } : {}),
     };
     if (appointment) {
-      void update({ id: appointment.id, body: { ...visit, patientId: values.patientId } })
+      if (shifting) {
+        const toMap = [
+          ...existingPayments.map((p) => p.id),
+          ...existingRefunds.map((r) => r.id),
+        ];
+        if (toMap.some((mapId) => !accountMap[mapId])) {
+          toast.error('Choose a new-branch account for every payment and refund');
+          return;
+        }
+      }
+      const body: AppointmentUpdate = {
+        ...visit,
+        patientId: values.patientId,
+        ...(shifting
+          ? {
+              branchId: shiftBranchId,
+              paymentAccounts: existingPayments.map((p) => ({
+                paymentId: p.id,
+                accountSheetId: accountMap[p.id]!,
+              })),
+              refundAccounts: existingRefunds.map((r) => ({
+                refundId: r.id,
+                accountSheetId: accountMap[r.id]!,
+              })),
+            }
+          : {}),
+      };
+      void update({ id: appointment.id, body })
         .unwrap()
         .then(async () => {
-          for (const [index, payment] of values.payments.entries()) {
-            try {
-              await savePayment({
-                appointmentId: appointment.id,
-                body: toPaymentBody(payment),
-                proof: payment.proofs[0] ?? null,
-                idempotencyKey: `${submitKey.key}-${index}`,
-              }).unwrap();
-            } catch (error) {
-              payments.remove(Array.from({ length: index }, (_, i) => i));
-              throw error;
+          if (!shifting) {
+            for (const [index, payment] of values.payments.entries()) {
+              try {
+                await savePayment({
+                  appointmentId: appointment.id,
+                  body: toPaymentBody(payment),
+                  proof: payment.proofs[0] ?? null,
+                  idempotencyKey: `${submitKey.key}-${index}`,
+                }).unwrap();
+              } catch (error) {
+                payments.remove(Array.from({ length: index }, (_, i) => i));
+                throw error;
+              }
             }
           }
           submitKey.renew();
-          toast.success(values.payments.length ? 'Appointment and payments saved' : 'Appointment updated');
+          toast.success(
+            shifting
+              ? 'Appointment moved to the new branch'
+              : values.payments.length
+                ? 'Appointment and payments saved'
+                : 'Appointment updated',
+          );
           payments.replace([]);
           handleOpenChange(false);
         })
@@ -340,6 +437,35 @@ export function AppointmentFormSheet({
               </Select>
               <p className="text-xs text-muted-foreground">
                 The appointment shows in this branch, with its doctors and account sheets.
+              </p>
+            </div>
+          </FormSection>
+        ) : null}
+
+        {canShift ? (
+          <FormSection title="Branch">
+            <div className="space-y-2">
+              <Label htmlFor="shift-branch">Move to branch</Label>
+              <Select value={shiftBranchId} onValueChange={chooseShiftBranch}>
+                <SelectTrigger id="shift-branch" className="w-full">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value={OWN_BRANCH}>
+                    {detail.data?.branch?.name ?? branchName ?? 'Current branch'} (current)
+                  </SelectItem>
+                  {(bookingBranches.data ?? [])
+                    .filter((b) => b.id !== appointment?.branchId)
+                    .map((b) => (
+                      <SelectItem key={b.id} value={b.id}>
+                        {b.code} · {b.name}
+                      </SelectItem>
+                    ))}
+                </SelectContent>
+              </Select>
+              <p className="text-xs text-muted-foreground">
+                Moving the appointment frees its time slot in the current branch. Choose a doctor of the new
+                branch below.
               </p>
             </div>
           </FormSection>
@@ -466,15 +592,17 @@ export function AppointmentFormSheet({
             <SelectField
               control={form.control}
               name="doctorId"
-              label="Doctor"
+              label={shifting ? 'Doctor (new branch)' : 'Doctor'}
               required
               disabled={isDoctor}
-              placeholder="Choose a doctor"
-              options={(doctors.data ?? []).map((d) => ({ value: d.id, label: d.name }))}
+              placeholder={shifting ? 'Choose a doctor of the new branch' : 'Choose a doctor'}
+              options={doctorOptions}
             />
             <TextField control={form.control} name="date" label="Date" type="date" required />
           </FieldRow>
-          <DoctorSlots doctorId={doctorId || null} date={date} excludeId={appointment?.id} />
+          {shifting ? null : (
+            <DoctorSlots doctorId={doctorId || null} date={date} excludeId={appointment?.id} />
+          )}
           <FieldRow>
             <FormField
               control={form.control}
@@ -546,7 +674,43 @@ export function AppointmentFormSheet({
           )}
         </FormSection>
 
-        {canPay && !repeatVisit ? (
+        {shifting && (existingPayments.length > 0 || existingRefunds.length > 0) ? (
+          <FormSection
+            title="Move payments"
+            description="Choose the new-branch account for each payment and refund on this appointment."
+          >
+            {shiftAccounts.isLoading ? (
+              <p className="text-sm text-muted-foreground">Loading accounts…</p>
+            ) : (shiftAccounts.data ?? []).length === 0 ? (
+              <p className="text-sm text-destructive">
+                The new branch has no account sheets yet. Add one before moving a paid appointment.
+              </p>
+            ) : (
+              <>
+                {existingPayments.map((payment) => (
+                  <AccountMapRow
+                    key={payment.id}
+                    label={`${formatMoney(payment.amount)} · ${METHOD_LABELS[payment.method]} · ${formatDate(payment.date)}`}
+                    options={accountsFor(payment.method)}
+                    value={accountMap[payment.id] ?? ''}
+                    onChange={(value) => setAccountMap((prev) => ({ ...prev, [payment.id]: value }))}
+                  />
+                ))}
+                {existingRefunds.map((refund) => (
+                  <AccountMapRow
+                    key={refund.id}
+                    label={`Refund · ${formatMoney(refund.amount)} · ${METHOD_LABELS[refund.method]}`}
+                    options={accountsFor(refund.method)}
+                    value={accountMap[refund.id] ?? ''}
+                    onChange={(value) => setAccountMap((prev) => ({ ...prev, [refund.id]: value }))}
+                  />
+                ))}
+              </>
+            )}
+          </FormSection>
+        ) : null}
+
+        {canPay && !repeatVisit && !shifting ? (
           <FormSection title="Payments" description="Add one line per payment received.">
             <ReceivingAccountsNotice error={accounts.error} />
             {existingPayments.map((payment) => (
