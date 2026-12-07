@@ -37,6 +37,7 @@ export interface ReportDef {
   columnsMenu?: boolean;
   serial?: boolean;
   exportQuery?: Record<string, string>;
+  rowView?: 'sale' | 'appointment';
 }
 
 const roles =
@@ -129,6 +130,7 @@ export const REPORTS: ReportDef[] = [
     group: 'Sales',
     allowed: permission('sales.view'),
     exportQuery: { layout: 'products' },
+    rowView: 'sale',
     filters: [
       { kind: 'text', key: 'customer', label: 'Customer or phone' },
       { kind: 'text', key: 'patientCity', label: 'Customer city' },
@@ -158,6 +160,7 @@ export const REPORTS: ReportDef[] = [
     icon: CalendarCheck,
     group: 'Clinic',
     allowed: permission('appointments.view'),
+    rowView: 'appointment',
     filters: [source('doctorId', 'Doctor', 'doctors'), STATUS, MODE, VISIT, BHRT, METHOD],
   },
   {
@@ -167,6 +170,7 @@ export const REPORTS: ReportDef[] = [
     icon: HandCoins,
     group: 'Clinic',
     allowed: permission('appointmentPayments.view'),
+    rowView: 'appointment',
     filters: [
       source('doctorId', 'Doctor', 'doctors'),
       STATUS,

@@ -1,7 +1,7 @@
 import { ReportCharts } from './report-charts';
 import { useBranchOptions } from '@/lib/auth/branches';
 import type { ColumnDef } from '@tanstack/react-table';
-import { ArrowLeft, Printer } from 'lucide-react';
+import { ArrowLeft, Eye, Printer } from 'lucide-react';
 import { useState, type ReactNode } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router';
 import { Combobox } from '@/components/shared/combobox';
@@ -175,6 +175,31 @@ function rowsWithTotals(data: ReportData): Row[] {
   return [...data.rows, { ...data.totals, __total: true }];
 }
 
+function viewColumn(
+  rowView: 'sale' | 'appointment',
+  navigate: (to: string) => void,
+): ColumnDef<Row, unknown> {
+  return {
+    id: '__view',
+    header: '',
+    meta: { align: 'right', hideable: false, exportValue: () => '' },
+    cell: ({ row }) => {
+      const id = row.original.id;
+      if (row.original.__total || typeof id !== 'string' || !id) return null;
+      return (
+        <Button
+          variant="ghost"
+          size="sm"
+          onClick={() => navigate(rowView === 'sale' ? `/sales/${id}` : `/appointments/${id}`)}
+        >
+          <Eye />
+          View
+        </Button>
+      );
+    },
+  };
+}
+
 function totalsRowFor(data: ReportData): Partial<Record<string, ReactNode>> | undefined {
   if (!data.totals || data.rows.length === 0) return undefined;
   const row: Record<string, ReactNode> = {};
@@ -248,7 +273,9 @@ function ReportBody({ report, standalone }: { report: ReportDef; standalone?: bo
   const query = reportQuery(params);
   const data = useReport(report.key, query);
   const [downloading, setDownloading] = useState(false);
-  const { isSuperAdmin } = useAuth();
+  const { isSuperAdmin, me } = useAuth();
+  const canViewRow =
+    report.rowView && (me?.role === 'super_admin' || me?.role === 'accountant');
   const branches = useBranchOptions(isSuperAdmin);
   const superAdminStock = (branches.data ?? []).find((b) => b.kind === 'warehouse')?.id;
   const sourceBranch = isSuperAdmin ? (list.filters.branchId ?? superAdminStock) : undefined;
@@ -313,6 +340,7 @@ function ReportBody({ report, standalone }: { report: ReportDef; standalone?: bo
                         ]
                       : []),
                     ...columnsFor(data.data),
+                    ...(canViewRow ? [viewColumn(report.rowView!, navigate)] : []),
                   ]
                 : []
             }
