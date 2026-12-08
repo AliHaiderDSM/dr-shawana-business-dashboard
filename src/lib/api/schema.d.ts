@@ -14656,11 +14656,11 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** List appointment tags of the branch with appointment counts */
+        /** List appointment tags of the branch with patient counts */
         get: {
             parameters: {
                 query?: {
-                    appointmentId?: string;
+                    patientId?: string;
                 };
                 header?: never;
                 path?: never;
@@ -14814,7 +14814,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Add an appointment to an existing tag or a new tag by name */
+        /** Add a patient to an existing tag or a new tag by name */
         post: {
             parameters: {
                 query?: never;
@@ -14899,7 +14899,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** An appointment tag with its appointments */
+        /** An appointment tag with its patients */
         get: {
             parameters: {
                 query?: never;
@@ -15042,7 +15042,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/branch/appointment-tags/{id}/appointments/{appointmentId}": {
+    "/branch/appointment-tags/{id}/patients/{patientId}": {
         parameters: {
             query?: never;
             header?: never;
@@ -15052,14 +15052,14 @@ export interface paths {
         get?: never;
         put?: never;
         post?: never;
-        /** Remove an appointment from a tag */
+        /** Remove a patient from a tag */
         delete: {
             parameters: {
                 query?: never;
                 header?: never;
                 path: {
                     id: string;
-                    appointmentId: string;
+                    patientId: string;
                 };
                 cookie?: never;
             };
@@ -22978,7 +22978,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Appointment tags of the doctor’s branch with appointment counts */
+        /** Appointment tags of the doctor’s branch with patient counts */
         get: {
             parameters: {
                 query?: never;
@@ -23061,7 +23061,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Appointments in one tag of the doctor’s branch */
+        /** Patients in one tag of the doctor’s branch */
         get: {
             parameters: {
                 query?: never;
@@ -23073,7 +23073,7 @@ export interface paths {
             };
             requestBody?: never;
             responses: {
-                /** @description Tag appointments */
+                /** @description Tag patients */
                 200: {
                     headers: {
                         [name: string]: unknown;
@@ -38396,7 +38396,7 @@ export interface components {
         };
         AssignAppointmentTag: {
             /** Format: uuid */
-            appointmentId: string;
+            patientId: string;
             /** Format: uuid */
             tagId?: string;
             name?: string;
@@ -38407,35 +38407,31 @@ export interface components {
             id: string;
             name: string;
             color: string;
-            appointmentCount: number;
-            hasAppointment?: boolean;
+            patientCount: number;
+            hasPatient?: boolean;
             /** Format: date-time */
             createdAt: string;
             /** Format: date-time */
             updatedAt: string;
         };
-        TaggedAppointment: {
+        TaggedPatient: {
             /** Format: uuid */
             id: string;
-            appointmentNo: number;
-            repeatNo: number | null;
-            date: string;
-            status: string;
-            visitType: string;
-            mode: string;
-            /** Format: uuid */
-            patientId: string;
-            patientName: string;
             patientNo: number | null;
-            doctorName: string | null;
+            name: string;
+            phone: string;
+            city: string;
+            age: number | null;
+            visits: number;
+            lastVisit: string | null;
         };
         AppointmentTagDetail: {
             /** Format: uuid */
             id: string;
             name: string;
             color: string;
-            appointmentCount: number;
-            appointments: components["schemas"]["TaggedAppointment"][];
+            patientCount: number;
+            patients: components["schemas"]["TaggedPatient"][];
         };
         PatientLink: {
             token: string;

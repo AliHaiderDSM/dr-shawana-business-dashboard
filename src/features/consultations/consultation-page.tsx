@@ -390,7 +390,7 @@ function Workspace({
       case 'treatment':
         return <TreatmentPlansPanel patientId={consultation.patientId} withPrescriptions={canPrescribe} />;
       case 'tags':
-        return <TagsPanel appointmentId={consultation.appointmentId} />;
+        return <TagsPanel patientId={consultation.patientId} />;
       case 'basic_info':
         return (
           <div className="space-y-6">

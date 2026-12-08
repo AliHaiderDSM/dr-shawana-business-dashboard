@@ -16,7 +16,7 @@ import { Input } from '@/components/ui/input';
 import {
   useAssignAppointmentTagMutation,
   useListAppointmentTagsQuery,
-  useRemoveAppointmentFromTagMutation,
+  useRemovePatientFromTagMutation,
   type AppointmentTag,
 } from '@redux/features/appointment-tags';
 import { TAG_SUGGESTIONS } from '@/features/appointment-tags/suggestions';
@@ -36,33 +36,33 @@ function ColorDot({ color, className }: { color: string; className?: string }) {
 const sameName = (a: string, b: string) => a.trim().toLowerCase() === b.trim().toLowerCase();
 
 function ChooseListModal({
-  appointmentId,
+  patientId,
   tags,
   open,
   onOpenChange,
 }: {
-  appointmentId: string;
+  patientId: string;
   tags: AppointmentTag[];
   open: boolean;
   onOpenChange: (v: boolean) => void;
 }) {
   const [assign, assigning] = useAssignAppointmentTagMutation();
-  const [unlink, unlinking] = useRemoveAppointmentFromTagMutation();
+  const [unlink, unlinking] = useRemovePatientFromTagMutation();
   const [name, setName] = useState('');
   const busy = assigning.isLoading || unlinking.isLoading;
   const suggestions = TAG_SUGGESTIONS.filter((s) => !tags.some((t) => sameName(t.name, s.name)));
 
   const toggle = (tag: AppointmentTag) => {
-    const run = tag.hasAppointment
-      ? unlink({ id: tag.id, appointmentId }).unwrap()
-      : assign({ appointmentId, tagId: tag.id }).unwrap();
+    const run = tag.hasPatient
+      ? unlink({ id: tag.id, patientId }).unwrap()
+      : assign({ patientId, tagId: tag.id }).unwrap();
     run.catch(toastError);
   };
 
   const addByName = (value: string, color?: string) => {
     const trimmed = value.trim();
     if (!trimmed) return;
-    assign({ appointmentId, name: trimmed, ...(color ? { color } : {}) })
+    assign({ patientId, name: trimmed, ...(color ? { color } : {}) })
       .unwrap()
       .then(() => setName(''))
       .catch(toastError);
@@ -107,9 +107,9 @@ function ChooseListModal({
                   <ColorDot color={tag.color} />
                   <span className="flex-1 truncate text-sm">{tag.name}</span>
                   <span className="text-xs tabular-nums text-muted-foreground">
-                    {tag.appointmentCount}
+                    {tag.patientCount}
                   </span>
-                  <Checkbox checked={Boolean(tag.hasAppointment)} className="pointer-events-none" />
+                  <Checkbox checked={Boolean(tag.hasPatient)} className="pointer-events-none" />
                 </button>
               </li>
             ))}
@@ -150,21 +150,21 @@ function ChooseListModal({
   );
 }
 
-export function TagsPanel({ appointmentId }: { appointmentId: string }) {
+export function TagsPanel({ patientId }: { patientId: string }) {
   const { can } = useAuth();
   const canEdit = can('appointmentTags.create');
   const canRemove = can('appointmentTags.update');
-  const tags = useListAppointmentTagsQuery({ appointmentId });
-  const [unlink, unlinking] = useRemoveAppointmentFromTagMutation();
+  const tags = useListAppointmentTagsQuery({ patientId });
+  const [unlink, unlinking] = useRemovePatientFromTagMutation();
   const [choosing, setChoosing] = useState(false);
 
   const list = tags.data ?? [];
-  const mine = list.filter((t) => t.hasAppointment);
+  const mine = list.filter((t) => t.hasPatient);
 
   return (
     <Panel
       title="Tags"
-      description="Group this appointment under a list. Pick an existing list or a suggestion, or create a new one."
+      description="Group this patient under a list. Pick an existing list or a suggestion, or create a new one."
       actions={
         <div className="flex items-center gap-2">
           <Button asChild variant="ghost" size="sm">
@@ -198,7 +198,7 @@ export function TagsPanel({ appointmentId }: { appointmentId: string }) {
                   aria-label={`Remove from ${tag.name}`}
                   disabled={unlinking.isLoading}
                   onClick={() =>
-                    unlink({ id: tag.id, appointmentId })
+                    unlink({ id: tag.id, patientId })
                       .unwrap()
                       .then(() => toast.success(`Removed from “${tag.name}”`))
                       .catch(toastError)
@@ -215,7 +215,7 @@ export function TagsPanel({ appointmentId }: { appointmentId: string }) {
 
       {canEdit ? (
         <ChooseListModal
-          appointmentId={appointmentId}
+          patientId={patientId}
           tags={list}
           open={choosing}
           onOpenChange={setChoosing}

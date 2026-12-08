@@ -11,12 +11,12 @@ export * from './types';
 
 export const appointmentTagsApi = baseApi.injectEndpoints({
   endpoints: (build) => ({
-    listAppointmentTags: build.query<AppointmentTag[], { appointmentId?: string } | void>({
+    listAppointmentTags: build.query<AppointmentTag[], { patientId?: string } | void>({
       queryFn: (arg) =>
         fromApi<AppointmentTag[]>(() =>
           unwrap(
             api.GET('/branch/appointment-tags', {
-              params: { query: arg && arg.appointmentId ? { appointmentId: arg.appointmentId } : {} },
+              params: { query: arg && arg.patientId ? { patientId: arg.patientId } : {} },
             }),
           ).then((r) => r.data),
         ),
@@ -46,12 +46,12 @@ export const appointmentTagsApi = baseApi.injectEndpoints({
         toApi(() => unwrap(api.DELETE('/branch/appointment-tags/{id}', { params: { path: { id } } }))),
       invalidatesTags: (_r, error) => (error ? [] : ['appointment-tags']),
     }),
-    removeAppointmentFromTag: build.mutation<unknown, { id: string; appointmentId: string }>({
-      queryFn: ({ id, appointmentId }) =>
+    removePatientFromTag: build.mutation<unknown, { id: string; patientId: string }>({
+      queryFn: ({ id, patientId }) =>
         toApi(() =>
           unwrap(
-            api.DELETE('/branch/appointment-tags/{id}/appointments/{appointmentId}', {
-              params: { path: { id, appointmentId } },
+            api.DELETE('/branch/appointment-tags/{id}/patients/{patientId}', {
+              params: { path: { id, patientId } },
             }),
           ),
         ),
@@ -67,5 +67,5 @@ export const {
   useCreateAppointmentTagMutation,
   useAssignAppointmentTagMutation,
   useRemoveAppointmentTagMutation,
-  useRemoveAppointmentFromTagMutation,
+  useRemovePatientFromTagMutation,
 } = appointmentTagsApi;

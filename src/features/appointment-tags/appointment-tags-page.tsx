@@ -86,7 +86,7 @@ export function AppointmentTagsPage() {
     <>
       <PageHeader
         title="Appointment Tags"
-        description="Group appointments under tags. Doctors and branch admins add appointments to a tag from the consultation page."
+        description="Group patients under tags. Doctors and branch admins add a patient to a tag from the consultation page."
         actions={
           can('appointmentTags.create') ? (
             <Button onClick={() => setCreating(true)}>
@@ -106,7 +106,7 @@ export function AppointmentTagsPage() {
           <EmptyState
             icon={Tags}
             title="No tags yet"
-            description="Create a tag, then add appointments to it from the consultation page."
+            description="Create a tag, then add patients to it from the consultation page."
           />
         </div>
       ) : (
@@ -126,7 +126,7 @@ export function AppointmentTagsPage() {
                   <span className="truncate font-medium">{tag.name}</span>
                 </div>
                 <div className="mt-2 text-sm text-muted-foreground tabular-nums">
-                  {tag.appointmentCount} appointment{tag.appointmentCount === 1 ? '' : 's'}
+                  {tag.patientCount} patient{tag.patientCount === 1 ? '' : 's'}
                 </div>
               </Link>
               {can('appointmentTags.delete') ? (
@@ -150,7 +150,7 @@ export function AppointmentTagsPage() {
         open={toDelete !== null}
         onOpenChange={(open) => !open && setToDelete(null)}
         title={`Delete “${toDelete?.name ?? ''}”?`}
-        description="The tag and all its appointment links will be removed. The appointments themselves are not affected."
+        description="The tag and all its patient links will be removed. The patients themselves are not affected."
         confirmLabel="Delete tag"
         destructive
         onConfirm={() => {
