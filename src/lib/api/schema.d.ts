@@ -35807,6 +35807,8 @@ export interface components {
             imageUrl: string | null;
             ctaLabel: string | null;
             ctaUrl: string | null;
+            /** Format: date-time */
+            updatedAt: string;
         };
         UpdateAppVersion: {
             latestVersion: string;

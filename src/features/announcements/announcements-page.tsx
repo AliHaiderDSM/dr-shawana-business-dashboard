@@ -52,10 +52,6 @@ const schema = z
   .refine((v) => !v.ctaUrl || /^https?:\/\//i.test(v.ctaUrl), {
     path: ['ctaUrl'],
     message: 'Enter a full URL starting with http:// or https://',
-  })
-  .refine((v) => !(v.ctaLabel && !v.ctaUrl), {
-    path: ['ctaUrl'],
-    message: 'Add the link the button should open',
   });
 
 type Values = z.input<typeof schema>;
@@ -151,8 +147,8 @@ function AnnouncementSheet({
           <TextField
             control={form.control}
             name="ctaUrl"
-            label="Button link"
-            placeholder="https://dsmclinics.com/offer"
+            label="Button link (optional)"
+            placeholder="Leave empty to just close the popup"
           />
         </FieldRow>
         <FieldRow>
