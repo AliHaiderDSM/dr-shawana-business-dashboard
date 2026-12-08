@@ -1,4 +1,4 @@
-import { Loader2, Plus, Tags, Trash2 } from 'lucide-react';
+import { Check, Loader2, Pencil, Plus, Tags, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import { Link } from 'react-router';
 import { toast } from 'sonner';
@@ -19,10 +19,30 @@ import {
   useCreateAppointmentTagMutation,
   useListAppointmentTagsQuery,
   useRemoveAppointmentTagMutation,
+  useUpdateAppointmentTagMutation,
   type AppointmentTag,
 } from '@redux/features/appointment-tags';
 import { toastError } from '@/lib/api/errors';
 import { useAuth } from '@/lib/auth/auth-context';
+
+const TAG_COLORS = [
+  '#2563eb',
+  '#16a34a',
+  '#db2777',
+  '#9333ea',
+  '#ea580c',
+  '#0d9488',
+  '#ca8a04',
+  '#dc2626',
+  '#0891b2',
+  '#4f46e5',
+  '#65a30d',
+  '#7c3aed',
+  '#f59e0b',
+  '#ec4899',
+  '#14b8a6',
+  '#64748b',
+];
 
 function NewTagDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (v: boolean) => void }) {
   const [create, creating] = useCreateAppointmentTagMutation();
@@ -73,12 +93,91 @@ function NewTagDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (v:
   );
 }
 
+function ColorSwatches({ value, onChange }: { value: string; onChange: (c: string) => void }) {
+  return (
+    <div className="flex flex-wrap gap-2">
+      {TAG_COLORS.map((c) => {
+        const on = c.toLowerCase() === value.toLowerCase();
+        return (
+          <button
+            key={c}
+            type="button"
+            aria-label={`Colour ${c}`}
+            aria-pressed={on}
+            onClick={() => onChange(c)}
+            className="flex size-7 items-center justify-center rounded-full ring-offset-2 ring-offset-background transition-[box-shadow] data-[on=true]:ring-2 data-[on=true]:ring-ring"
+            data-on={on}
+            style={{ backgroundColor: c }}
+          >
+            {on ? <Check className="size-4 text-white" /> : null}
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
+function EditTagDialog({ tag, onClose }: { tag: AppointmentTag; onClose: () => void }) {
+  const [update, updating] = useUpdateAppointmentTagMutation();
+  const [name, setName] = useState(tag.name);
+  const [color, setColor] = useState(tag.color);
+
+  const submit = () => {
+    const trimmed = name.trim();
+    if (!trimmed) return;
+    update({ id: tag.id, name: trimmed, color })
+      .unwrap()
+      .then(() => {
+        toast.success('Tag updated');
+        onClose();
+      })
+      .catch(toastError);
+  };
+
+  return (
+    <Dialog open onOpenChange={(open) => !open && onClose()}>
+      <DialogContent>
+        <DialogHeader>
+          <DialogTitle>Edit tag</DialogTitle>
+        </DialogHeader>
+        <form
+          className="space-y-4"
+          onSubmit={(e) => {
+            e.preventDefault();
+            submit();
+          }}
+        >
+          <Input
+            autoFocus
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            placeholder="Tag name"
+            maxLength={100}
+          />
+          <ColorSwatches value={color} onChange={setColor} />
+          <DialogFooter>
+            <Button type="button" variant="outline" onClick={onClose}>
+              Cancel
+            </Button>
+            <Button type="submit" disabled={!name.trim() || updating.isLoading}>
+              {updating.isLoading ? <Loader2 className="animate-spin" /> : null}
+              Save
+            </Button>
+          </DialogFooter>
+        </form>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
 export function AppointmentTagsPage() {
   const { can } = useAuth();
   const tags = useListAppointmentTagsQuery();
   const [remove] = useRemoveAppointmentTagMutation();
   const [creating, setCreating] = useState(false);
   const [toDelete, setToDelete] = useState<AppointmentTag | null>(null);
+  const [toEdit, setToEdit] = useState<AppointmentTag | null>(null);
+  const canEdit = can('appointmentTags.update');
 
   const list = tags.data ?? [];
 
@@ -129,23 +228,35 @@ export function AppointmentTagsPage() {
                   {tag.patientCount} patient{tag.patientCount === 1 ? '' : 's'}
                 </div>
               </Link>
-              {can('appointmentTags.delete') ? (
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  aria-label={`Delete ${tag.name}`}
-                  className="absolute right-3 top-3 opacity-0 transition-opacity group-hover:opacity-100"
-                  onClick={() => setToDelete(tag)}
-                >
-                  <Trash2 className="text-destructive" />
-                </Button>
-              ) : null}
+              <div className="absolute right-3 top-3 flex items-center gap-1 opacity-0 transition-opacity group-hover:opacity-100 focus-within:opacity-100">
+                {canEdit ? (
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    aria-label={`Edit ${tag.name}`}
+                    onClick={() => setToEdit(tag)}
+                  >
+                    <Pencil />
+                  </Button>
+                ) : null}
+                {can('appointmentTags.delete') ? (
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    aria-label={`Delete ${tag.name}`}
+                    onClick={() => setToDelete(tag)}
+                  >
+                    <Trash2 className="text-destructive" />
+                  </Button>
+                ) : null}
+              </div>
             </div>
           ))}
         </div>
       )}
 
       <NewTagDialog open={creating} onOpenChange={setCreating} />
+      {toEdit ? <EditTagDialog key={toEdit.id} tag={toEdit} onClose={() => setToEdit(null)} /> : null}
       <ConfirmDialog
         open={toDelete !== null}
         onOpenChange={(open) => !open && setToDelete(null)}

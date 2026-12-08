@@ -5,6 +5,7 @@ import type {
   AppointmentTagDetail,
   AssignAppointmentTagInput,
   CreateAppointmentTagInput,
+  UpdateAppointmentTagInput,
 } from './types';
 
 export * from './types';
@@ -41,6 +42,16 @@ export const appointmentTagsApi = baseApi.injectEndpoints({
         ),
       invalidatesTags: (_r, error) => (error ? [] : ['appointment-tags']),
     }),
+    updateAppointmentTag: build.mutation<
+      { data: AppointmentTag },
+      { id: string } & UpdateAppointmentTagInput
+    >({
+      queryFn: ({ id, ...body }) =>
+        toApi<{ data: AppointmentTag }>(() =>
+          unwrap(api.PATCH('/branch/appointment-tags/{id}', { params: { path: { id } }, body })),
+        ),
+      invalidatesTags: (_r, error) => (error ? [] : ['appointment-tags']),
+    }),
     removeAppointmentTag: build.mutation<unknown, string>({
       queryFn: (id) =>
         toApi(() => unwrap(api.DELETE('/branch/appointment-tags/{id}', { params: { path: { id } } }))),
@@ -66,6 +77,7 @@ export const {
   useGetAppointmentTagQuery,
   useCreateAppointmentTagMutation,
   useAssignAppointmentTagMutation,
+  useUpdateAppointmentTagMutation,
   useRemoveAppointmentTagMutation,
   useRemovePatientFromTagMutation,
 } = appointmentTagsApi;

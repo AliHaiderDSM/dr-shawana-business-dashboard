@@ -1,6 +1,5 @@
 import { ListChecks, Loader2, Plus, X } from 'lucide-react';
 import { useState } from 'react';
-import { Link } from 'react-router';
 import { toast } from 'sonner';
 import { Panel } from '@/components/shared/panel';
 import { Button } from '@/components/ui/button';
@@ -19,7 +18,6 @@ import {
   useRemovePatientFromTagMutation,
   type AppointmentTag,
 } from '@redux/features/appointment-tags';
-import { TAG_SUGGESTIONS } from '@/features/appointment-tags/suggestions';
 import { toastError } from '@/lib/api/errors';
 import { useAuth } from '@/lib/auth/auth-context';
 
@@ -32,8 +30,6 @@ function ColorDot({ color, className }: { color: string; className?: string }) {
     />
   );
 }
-
-const sameName = (a: string, b: string) => a.trim().toLowerCase() === b.trim().toLowerCase();
 
 function ChooseListModal({
   patientId,
@@ -50,7 +46,6 @@ function ChooseListModal({
   const [unlink, unlinking] = useRemovePatientFromTagMutation();
   const [name, setName] = useState('');
   const busy = assigning.isLoading || unlinking.isLoading;
-  const suggestions = TAG_SUGGESTIONS.filter((s) => !tags.some((t) => sameName(t.name, s.name)));
 
   const toggle = (tag: AppointmentTag) => {
     const run = tag.hasPatient
@@ -114,31 +109,11 @@ function ChooseListModal({
               </li>
             ))}
           </ul>
-        ) : null}
-
-        {suggestions.length > 0 ? (
-          <div>
-            <div className="mb-1 text-xs font-medium uppercase tracking-wide text-muted-foreground">
-              Suggestions
-            </div>
-            <ul className="divide-y">
-              {suggestions.map((s) => (
-                <li key={s.name}>
-                  <button
-                    type="button"
-                    disabled={busy}
-                    onClick={() => addByName(s.name, s.color)}
-                    className="flex w-full items-center gap-3 py-2.5 text-left disabled:opacity-60"
-                  >
-                    <ColorDot color={s.color} />
-                    <span className="flex-1 truncate text-sm">{s.name}</span>
-                    <Checkbox checked={false} className="pointer-events-none" />
-                  </button>
-                </li>
-              ))}
-            </ul>
-          </div>
-        ) : null}
+        ) : (
+          <p className="py-2 text-sm text-muted-foreground">
+            No lists yet. Type a name above to create your first one.
+          </p>
+        )}
 
         <DialogFooter>
           <Button type="button" onClick={() => onOpenChange(false)}>
@@ -164,19 +139,14 @@ export function TagsPanel({ patientId }: { patientId: string }) {
   return (
     <Panel
       title="Tags"
-      description="Group this patient under a list. Pick an existing list or a suggestion, or create a new one."
+      description="Group this patient under a list. Pick an existing list or create a new one."
       actions={
-        <div className="flex items-center gap-2">
-          <Button asChild variant="ghost" size="sm">
-            <Link to="/appointment-tags">All tags</Link>
+        canEdit ? (
+          <Button size="sm" onClick={() => setChoosing(true)}>
+            <ListChecks />
+            Choose list
           </Button>
-          {canEdit ? (
-            <Button size="sm" onClick={() => setChoosing(true)}>
-              <ListChecks />
-              Choose list
-            </Button>
-          ) : null}
-        </div>
+        ) : null
       }
     >
       {mine.length === 0 ? (
