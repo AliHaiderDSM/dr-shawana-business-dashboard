@@ -47,6 +47,7 @@ const schema = z
     ctaLabel: optionalText(100),
     ctaUrl: optionalText(2000),
     sortOrder: z.coerce.number().int().min(0).max(9999),
+    showCount: z.coerce.number().int().min(1).max(20),
     isActive: z.boolean(),
   })
   .refine((v) => !v.ctaUrl || /^https?:\/\//i.test(v.ctaUrl), {
@@ -78,6 +79,7 @@ function AnnouncementSheet({
       ctaLabel: announcement?.ctaLabel ?? '',
       ctaUrl: announcement?.ctaUrl ?? '',
       sortOrder: announcement?.sortOrder ?? 0,
+      showCount: announcement?.showCount ?? 1,
       isActive: announcement?.isActive ?? true,
     },
   });
@@ -90,6 +92,7 @@ function AnnouncementSheet({
       ctaLabel: values.ctaLabel || null,
       ctaUrl: values.ctaUrl || null,
       sortOrder: Number(values.sortOrder),
+      showCount: Number(values.showCount),
       isActive: values.isActive,
     };
     void save({ id: announcement?.id, body })
@@ -153,13 +156,19 @@ function AnnouncementSheet({
         </FieldRow>
         <FieldRow>
           <TextField control={form.control} name="sortOrder" label="Priority" placeholder="0" />
-          <SwitchField
+          <TextField
             control={form.control}
-            name="isActive"
-            label="Active"
-            description="Turn off to hide without deleting."
+            name="showCount"
+            label="Show times"
+            placeholder="1"
           />
         </FieldRow>
+        <SwitchField
+          control={form.control}
+          name="isActive"
+          label="Active"
+          description="Turn off to hide without deleting."
+        />
         {announcement ? (
           <ImageUpload
             value={announcement.imageUrl}

@@ -35762,6 +35762,7 @@ export interface components {
             endsAt?: string | null;
             isActive?: boolean;
             sortOrder?: number;
+            showCount?: number;
         };
         UpdateAnnouncement: {
             title?: string;
@@ -35777,6 +35778,7 @@ export interface components {
             endsAt?: string | null;
             isActive?: boolean;
             sortOrder?: number;
+            showCount?: number;
         };
         Announcement: {
             /** Format: uuid */
@@ -35794,6 +35796,7 @@ export interface components {
             endsAt: string | null;
             isActive: boolean;
             sortOrder: number;
+            showCount: number;
             /** Format: date-time */
             createdAt: string;
             /** Format: date-time */
@@ -35807,6 +35810,7 @@ export interface components {
             imageUrl: string | null;
             ctaLabel: string | null;
             ctaUrl: string | null;
+            showCount: number;
             /** Format: date-time */
             updatedAt: string;
         };
