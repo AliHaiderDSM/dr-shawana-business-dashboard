@@ -3,6 +3,7 @@ export const TAG_TYPES = [
   'announcements',
   'app-version',
   'appointments',
+  'appointment-tags',
   'auth',
   'branches',
   'categories',

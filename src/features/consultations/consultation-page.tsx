@@ -10,6 +10,7 @@ import {
   Printer,
   RotateCcw,
   Stethoscope,
+  Tag,
 } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router';
@@ -34,6 +35,7 @@ import { patientsApi, usePatientSummary } from '@redux/features/patients';
 import { BhrtBadge } from '@/features/patients/bhrt-badge';
 import { ConsultationPrescriptions } from '@/features/prescriptions/consultation-prescriptions';
 import { PreviousSymptomsContext } from './symptoms-field';
+import { TagsPanel } from './tags-panel';
 import { VisitHistory } from './visit-history';
 import { toastError } from '@/lib/api/errors';
 import { useAuth } from '@/lib/auth/auth-context';
@@ -53,7 +55,7 @@ import { SECTIONS, type FormValues } from './clinical-fields';
 import { type PreviousEntry } from './field-history';
 import { SectionForm } from './section-form';
 
-type PanelKey = SectionKey | 'records' | 'clinical' | 'prescriptions' | 'treatment';
+type PanelKey = SectionKey | 'records' | 'clinical' | 'prescriptions' | 'treatment' | 'tags';
 
 interface NavItem {
   key: PanelKey;
@@ -61,7 +63,7 @@ interface NavItem {
   done?: boolean;
 }
 
-function navItems(consultation: Consultation, canPrescribe: boolean): NavItem[] {
+function navItems(consultation: Consultation, canPrescribe: boolean, canTags: boolean): NavItem[] {
   const has = (key: SectionKey) => consultation.availableSections.includes(key);
   const saved = (key: SectionKey) => Boolean(consultation.sections[key]);
   const items: (NavItem | false)[] = [
@@ -75,6 +77,7 @@ function navItems(consultation: Consultation, canPrescribe: boolean): NavItem[] 
     has('referral') && { key: 'referral', label: 'Referred to specialist', done: saved('referral') },
     canPrescribe && { key: 'prescriptions', label: 'Prescription' },
     { key: 'plans', label: 'Educational resources', done: saved('plans') },
+    canTags && { key: 'tags', label: 'Tags' },
     { key: 'treatment', label: 'Treatment history' },
   ];
   return items.filter((item): item is NavItem => Boolean(item));
@@ -237,7 +240,8 @@ function Workspace({
   const earlier = (key: SectionKey) => (previous.data?.sections[key] ?? []) as PreviousEntry[];
   const patient = patientsApi.useDetail(consultation.patientId);
   const canPrescribe = can('prescriptions.view');
-  const items = navItems(consultation, canPrescribe);
+  const canTags = can('appointmentTags.view');
+  const items = navItems(consultation, canPrescribe, canTags);
   const requested = params.get('section') as PanelKey | null;
   const active = items.find((i) => i.key === requested)?.key ?? 'basic_info';
   const readOnly = !can('consultations.update');
@@ -259,7 +263,7 @@ function Workspace({
 
   const advance = (from: PanelKey) => {
     const fresh = readAppointmentConsultation(consultation.appointmentId) ?? consultation;
-    const list = navItems(fresh, canPrescribe);
+    const list = navItems(fresh, canPrescribe, canTags);
     const next = list[list.findIndex((i) => i.key === from) + 1];
     if (next) go(next.key);
   };
@@ -385,6 +389,8 @@ function Workspace({
         return <ConsultationPrescriptions consultation={consultation} />;
       case 'treatment':
         return <TreatmentPlansPanel patientId={consultation.patientId} withPrescriptions={canPrescribe} />;
+      case 'tags':
+        return <TagsPanel appointmentId={consultation.appointmentId} />;
       case 'basic_info':
         return (
           <div className="space-y-6">
@@ -432,6 +438,8 @@ function Workspace({
                       <FileHeart className="size-4" />
                     ) : item.key === 'treatment' ? (
                       <NotebookPen className="size-4" />
+                    ) : item.key === 'tags' ? (
+                      <Tag className="size-4" />
                     ) : (
                       <History className="size-4" />
                     )

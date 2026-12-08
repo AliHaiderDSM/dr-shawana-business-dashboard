@@ -225,6 +225,14 @@ export const MENU: MenuGroup[] = [
         roleLabels: { doctor: 'My Appointments' },
       },
       {
+        key: 'appointment-tags',
+        label: 'Appointment Tags',
+        path: '/appointment-tags',
+        icon: Tags,
+        anyOf: ['appointmentTags.view'],
+        scope: 'branch',
+      },
+      {
         key: 'doctors',
         label: 'Doctors',
         path: '/doctors',
