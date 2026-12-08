@@ -118,7 +118,11 @@ export function AppointmentTagsPage() {
             >
               <Link to={`/appointment-tags/${tag.id}`} className="block">
                 <div className="flex items-center gap-2">
-                  <Tags className="size-4 text-muted-foreground" />
+                  <span
+                    aria-hidden
+                    className="inline-block size-3 shrink-0 rounded-full"
+                    style={{ backgroundColor: tag.color }}
+                  />
                   <span className="truncate font-medium">{tag.name}</span>
                 </div>
                 <div className="mt-2 text-sm text-muted-foreground tabular-nums">

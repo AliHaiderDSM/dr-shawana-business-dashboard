@@ -38392,6 +38392,7 @@ export interface components {
         };
         CreateAppointmentTag: {
             name: string;
+            color?: string;
         };
         AssignAppointmentTag: {
             /** Format: uuid */
@@ -38399,11 +38400,13 @@ export interface components {
             /** Format: uuid */
             tagId?: string;
             name?: string;
+            color?: string;
         };
         AppointmentTag: {
             /** Format: uuid */
             id: string;
             name: string;
+            color: string;
             appointmentCount: number;
             hasAppointment?: boolean;
             /** Format: date-time */
@@ -38430,6 +38433,7 @@ export interface components {
             /** Format: uuid */
             id: string;
             name: string;
+            color: string;
             appointmentCount: number;
             appointments: components["schemas"]["TaggedAppointment"][];
         };

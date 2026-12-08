@@ -39,7 +39,18 @@ export function AppointmentTagDetailPage() {
       </Button>
 
       <PageHeader
-        title={tag.data?.name ?? 'Tag'}
+        title={
+          <span className="inline-flex items-center gap-2">
+            {tag.data ? (
+              <span
+                aria-hidden
+                className="inline-block size-3.5 shrink-0 rounded-full"
+                style={{ backgroundColor: tag.data.color }}
+              />
+            ) : null}
+            {tag.data?.name ?? 'Tag'}
+          </span>
+        }
         eyebrow="Appointment tag"
         description={
           tag.data
