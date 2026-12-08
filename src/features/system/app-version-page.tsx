@@ -4,7 +4,7 @@ import { useForm } from 'react-hook-form';
 import { toast } from 'sonner';
 import { z } from 'zod';
 import { ErrorState } from '@/components/shared/error-state';
-import { FieldRow, TextareaField, TextField } from '@/components/shared/form-fields';
+import { TextareaField, TextField } from '@/components/shared/form-fields';
 import { PageHeader } from '@/components/shared/page-header';
 import { Panel } from '@/components/shared/panel';
 import { DetailSkeleton } from '@/components/shared/skeletons';
@@ -23,7 +23,6 @@ const VERSION_LIST = 'dsm-app-versions';
 const versionField = requiredText(20, 'Version').regex(/^\d+\.\d+\.\d+$/, 'Use a version like 1.0.2');
 
 const schema = z.object({
-  latestVersion: versionField,
   minSupportedVersion: versionField,
   androidUrl: requiredText(500, 'Android link').url('Enter a full URL'),
   iosUrl: optionalText(500),
@@ -40,7 +39,6 @@ export function AppVersionPage() {
   const form = useForm<Values, unknown, z.output<typeof schema>>({
     resolver: zodResolver(schema),
     values: {
-      latestVersion: settings.data?.latestVersion ?? '',
       minSupportedVersion: settings.data?.minSupportedVersion ?? '',
       androidUrl: settings.data?.androidUrl ?? 'https://play.google.com/store/apps/details?id=com.dsmclinic.app',
       iosUrl: settings.data?.iosUrl ?? null,
@@ -60,7 +58,7 @@ export function AppVersionPage() {
     <>
       <PageHeader
         title="App version"
-        description="Controls the update popup in the patient and doctor apps. Bump these after a new build is live on the store."
+        description="The apps detect new store releases automatically. Set the minimum version here only to force an update for a critical release."
       />
       {settings.isLoading ? (
         <DetailSkeleton />
@@ -71,7 +69,7 @@ export function AppVersionPage() {
           <form onSubmit={form.handleSubmit(submit)} noValidate className="max-w-3xl">
             <Panel
               title="Update settings"
-              description="Apps older than the minimum are forced to update; older than the latest see an optional prompt."
+              description="A new store release shows an optional prompt automatically. Apps older than the minimum below are forced to update."
               footer={
                 <Button type="submit" disabled={saveState.isLoading || !form.formState.isDirty}>
                   {saveState.isLoading ? <Loader2 className="animate-spin" /> : null}
@@ -85,30 +83,19 @@ export function AppVersionPage() {
                     <option key={v.version} value={v.version} label={`${v.hits} in use`} />
                   ))}
                 </datalist>
-                <FieldRow>
-                  <TextField
-                    control={form.control}
-                    name="latestVersion"
-                    label="Latest version"
-                    placeholder="1.0.2"
-                    list={VERSION_LIST}
-                    description={
-                      highest
-                        ? `Highest version in use: ${highest}. Pick from the list or type a new one.`
-                        : 'Type the version you just released on the store.'
-                    }
-                    required
-                  />
-                  <TextField
-                    control={form.control}
-                    name="minSupportedVersion"
-                    label="Minimum supported version"
-                    placeholder="1.0.0"
-                    list={VERSION_LIST}
-                    description="Apps older than this are forced to update."
-                    required
-                  />
-                </FieldRow>
+                <TextField
+                  control={form.control}
+                  name="minSupportedVersion"
+                  label="Minimum supported version (force update)"
+                  placeholder="1.0.0"
+                  list={VERSION_LIST}
+                  description={
+                    highest
+                      ? `Apps older than this are forced to update. Highest version in use: ${highest}.`
+                      : 'Apps older than this are forced to update. Leave at your oldest acceptable version.'
+                  }
+                  required
+                />
                 <TextField
                   control={form.control}
                   name="androidUrl"

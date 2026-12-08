@@ -35815,7 +35815,7 @@ export interface components {
             updatedAt: string;
         };
         UpdateAppVersion: {
-            latestVersion: string;
+            latestVersion?: string;
             minSupportedVersion: string;
             /** Format: uri */
             androidUrl: string;
