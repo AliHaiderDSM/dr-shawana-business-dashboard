@@ -433,7 +433,11 @@ export function SalesPage() {
                 invoiceNo: `Total · ${formatCount(query.data?.meta.total ?? 0)} sales`,
                 qty: formatQuantity(totals.qty),
                 subtotal: formatAmount(totals.gross),
-                discount: formatAmount(totals.discountTotal),
+                discount: Number(totals.discountTotal) ? (
+                  <span className="text-destructive tabular-nums">−{formatAmount(totals.discountTotal)}</span>
+                ) : (
+                  formatAmount(totals.discountTotal)
+                ),
                 remaining: formatAmount(totals.remaining),
                 refund: formatAmount(totals.refund),
                 net: formatAmount(totals.net),
