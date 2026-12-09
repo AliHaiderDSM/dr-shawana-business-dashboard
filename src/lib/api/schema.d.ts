@@ -66,7 +66,7 @@ export interface paths {
                     pageSize?: number;
                     search?: string;
                     sort?: "createdAt" | "-createdAt" | "firstName" | "-firstName" | "lastName" | "-lastName" | "username" | "-username" | "role" | "-role";
-                    role?: "super_admin" | "branch_admin" | "accountant" | "doctor" | "front_desk" | "team_manager" | "sales" | "pharmacy" | "store_keeper" | "delivery_print" | "dispatcher" | "warehouse_keeper" | "lab_officer";
+                    role?: "super_admin" | "branch_admin" | "accountant" | "doctor" | "front_desk" | "team_manager" | "sales" | "payment_approver" | "pharmacy" | "store_keeper" | "delivery_print" | "dispatcher" | "warehouse_keeper" | "lab_officer";
                     status?: "active" | "inactive";
                     branchId?: string;
                 };
@@ -23209,7 +23209,80 @@ export interface paths {
         delete?: never;
         options?: never;
         head?: never;
-        patch?: never;
+        /** Rename a tag of the doctor’s branch or change its colour */
+        patch: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    tagId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": components["schemas"]["UpdateAppointmentTag"];
+                };
+            };
+            responses: {
+                /** @description Updated */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data?: unknown;
+                        };
+                    };
+                };
+                /** @description Validation error */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Not authenticated */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Not allowed */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Not found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Conflict */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
         trace?: never;
     };
     "/doctor/patients/{patientId}/tags": {
@@ -36495,7 +36568,7 @@ export interface components {
             gender?: "male" | "female" | null;
             designation?: string | null;
             /** @enum {string} */
-            role: "branch_admin" | "accountant" | "doctor" | "front_desk" | "team_manager" | "sales" | "pharmacy" | "store_keeper" | "delivery_print" | "dispatcher" | "warehouse_keeper" | "lab_officer";
+            role: "branch_admin" | "accountant" | "doctor" | "front_desk" | "team_manager" | "sales" | "payment_approver" | "pharmacy" | "store_keeper" | "delivery_print" | "dispatcher" | "warehouse_keeper" | "lab_officer";
             password: string;
         };
         CreateBranchAdmin: {
@@ -36527,7 +36600,7 @@ export interface components {
             gender?: "male" | "female" | null;
             designation?: string | null;
             /** @enum {string} */
-            role?: "branch_admin" | "accountant" | "doctor" | "front_desk" | "team_manager" | "sales" | "pharmacy" | "store_keeper" | "delivery_print" | "dispatcher" | "warehouse_keeper" | "lab_officer";
+            role?: "branch_admin" | "accountant" | "doctor" | "front_desk" | "team_manager" | "sales" | "payment_approver" | "pharmacy" | "store_keeper" | "delivery_print" | "dispatcher" | "warehouse_keeper" | "lab_officer";
             canBookAllBranches?: boolean;
         };
         ResetPassword: {
@@ -36539,7 +36612,7 @@ export interface components {
             /** Format: uuid */
             branchId: string | null;
             /** @enum {string} */
-            role: "super_admin" | "branch_admin" | "accountant" | "doctor" | "front_desk" | "team_manager" | "sales" | "pharmacy" | "store_keeper" | "delivery_print" | "dispatcher" | "warehouse_keeper" | "lab_officer";
+            role: "super_admin" | "branch_admin" | "accountant" | "doctor" | "front_desk" | "team_manager" | "sales" | "payment_approver" | "pharmacy" | "store_keeper" | "delivery_print" | "dispatcher" | "warehouse_keeper" | "lab_officer";
             firstName: string;
             lastName: string;
             email: string;
@@ -36597,7 +36670,7 @@ export interface components {
         Me: {
             profile: components["schemas"]["Staff"];
             /** @enum {string} */
-            role: "super_admin" | "branch_admin" | "accountant" | "doctor" | "front_desk" | "team_manager" | "sales" | "pharmacy" | "store_keeper" | "delivery_print" | "dispatcher" | "warehouse_keeper" | "lab_officer";
+            role: "super_admin" | "branch_admin" | "accountant" | "doctor" | "front_desk" | "team_manager" | "sales" | "payment_approver" | "pharmacy" | "store_keeper" | "delivery_print" | "dispatcher" | "warehouse_keeper" | "lab_officer";
             branch: {
                 /** Format: uuid */
                 id: string;
