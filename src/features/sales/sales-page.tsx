@@ -438,7 +438,11 @@ export function SalesPage() {
                 ) : (
                   formatAmount(totals.discountTotal)
                 ),
-                remaining: formatAmount(totals.remaining),
+                remaining: Number(totals.remaining) ? (
+                  <span className="text-destructive tabular-nums">−{formatAmount(totals.remaining)}</span>
+                ) : (
+                  formatAmount(totals.remaining)
+                ),
                 refund: formatAmount(totals.refund),
                 net: formatAmount(totals.net),
               }
