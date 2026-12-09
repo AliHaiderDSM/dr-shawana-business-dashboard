@@ -506,6 +506,8 @@ export function GdnReportPage() {
           'Received',
           'Remaining',
           'Payment',
+          'First payment on',
+          'Last payment on',
           single ? 'Today' : 'Status',
           'Dispatched on',
           'Days since booking',
@@ -528,6 +530,8 @@ export function GdnReportPage() {
             Number(o.received),
             Number(o.remaining),
             (PAYMENT[o.paymentStatus] ?? { label: o.paymentStatus }).label,
+            o.firstPaidOn,
+            o.lastPaidOn,
             (o.saleType === 'office'
               ? 'Handed over'
               : o.status === 'dispatched'
