@@ -458,6 +458,7 @@ export function SaleDetailPage() {
             <StatusBadge tone="success">Approved</StatusBadge>
             <div className="mt-0.5 text-xs text-muted-foreground">
               {formatDateTime(row.original.approvedAt)}
+              {row.original.approvedByName ? ` · ${row.original.approvedByName}` : ''}
             </div>
           </div>
         ) : canApprove ? (

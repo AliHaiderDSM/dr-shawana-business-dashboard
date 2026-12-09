@@ -49,7 +49,7 @@ import {
 type View = 'all' | GdnOrderStatus;
 
 const PALETTE = 8;
-const PAGE_SIZE = 15;
+const PAGE_SIZES = [10, 20, 50, 100];
 
 const ALL_PRODUCTS = '__all__';
 
@@ -411,6 +411,7 @@ export function GdnReportPage() {
   const [view, setView] = useState<View>('all');
   const [day, setDay] = useState<string | null>(null);
   const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState(20);
   const [opened, setOpened] = useState<GdnOrder | null>(null);
   const product = params.get('product');
   const returnsView = params.get('returns');
@@ -476,9 +477,9 @@ export function GdnReportPage() {
   const rows = orders
     .filter((o) => (view === 'all' || o.status === view) && (!day || o.date === day))
     .reverse();
-  const pages = Math.max(1, Math.ceil(rows.length / PAGE_SIZE));
+  const pages = Math.max(1, Math.ceil(rows.length / pageSize));
   const pageNow = Math.min(page, pages);
-  const onPage = (index: number) => Math.floor(index / PAGE_SIZE) + 1 === pageNow;
+  const onPage = (index: number) => Math.floor(index / pageSize) + 1 === pageNow;
   const exportExcel = () => {
     if (!data) return;
     const sameDay = (o: GdnOrder) =>
@@ -1185,10 +1186,33 @@ export function GdnReportPage() {
               {rows.length ? (
                 <div className="flex items-center justify-between gap-2 border-t px-4 py-2 text-xs text-muted-foreground print:hidden">
                   <span>
-                    {(pageNow - 1) * PAGE_SIZE + 1}–{Math.min(pageNow * PAGE_SIZE, rows.length)} of{' '}
+                    {(pageNow - 1) * pageSize + 1}–{Math.min(pageNow * pageSize, rows.length)} of{' '}
                     {rows.length}
                   </span>
-                  <PageNumbers page={pageNow} totalPages={pages} onChange={setPage} />
+                  <div className="flex items-center gap-3">
+                    <div className="flex items-center gap-2">
+                      <span>Rows</span>
+                      <Select
+                        value={String(pageSize)}
+                        onValueChange={(v) => {
+                          setPageSize(Number(v));
+                          setPage(1);
+                        }}
+                      >
+                        <SelectTrigger size="sm" className="w-[4.5rem]" aria-label="Rows per page">
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                          {PAGE_SIZES.map((size) => (
+                            <SelectItem key={size} value={String(size)}>
+                              {size}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                    </div>
+                    <PageNumbers page={pageNow} totalPages={pages} onChange={setPage} />
+                  </div>
                 </div>
               ) : null}
             </section>

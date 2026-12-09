@@ -41339,6 +41339,7 @@ export interface components {
             approvedAt: string | null;
             /** Format: uuid */
             approvedBy: string | null;
+            approvedByName: string | null;
             hasProof: boolean;
             proofOriginalName: string | null;
             proofs: {
