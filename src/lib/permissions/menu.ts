@@ -308,7 +308,7 @@ export const MENU: MenuGroup[] = [
         label: 'Discount Requests',
         path: '/discount-requests',
         icon: BadgePercent,
-        anyOf: ['sales.create'],
+        anyOf: ['discountRequests.view'],
         scope: 'any',
         notInDispatch: true,
         showInWarehouse: true,

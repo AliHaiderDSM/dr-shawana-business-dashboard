@@ -346,7 +346,7 @@ export const screenRoutes: ScreenRoute[] = [
   {
     path: 'discount-requests',
     element: page(() => import('@/features/sales/discount-requests-page'), 'DiscountRequestsPage'),
-    anyOf: ['sales.create'],
+    anyOf: ['discountRequests.view'],
     scope: 'any',
   },
   {
