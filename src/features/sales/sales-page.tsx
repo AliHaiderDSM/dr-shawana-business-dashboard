@@ -243,6 +243,15 @@ export function SalesPage() {
       cell: ({ row }) => <span className="font-medium">{formatAmount(row.original.netAmount)}</span>,
     },
     {
+      id: 'received',
+      header: 'Received',
+      accessorKey: 'received',
+      meta: { align: 'right' },
+      cell: ({ row }) => (
+        <span className="tabular-nums text-success">{formatAmount(row.original.received)}</span>
+      ),
+    },
+    {
       id: 'enteredBy',
       header: 'Entry by',
       accessorFn: (s) => `${formatDateTime(s.createdAt)} ${s.enteredBy ?? ''}`,
@@ -445,6 +454,7 @@ export function SalesPage() {
                 ),
                 refund: formatAmount(totals.refund),
                 net: formatAmount(totals.net),
+                received: <span className="text-success tabular-nums">{formatAmount(totals.received)}</span>,
               }
             : undefined
         }

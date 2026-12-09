@@ -27245,7 +27245,7 @@ export interface paths {
                                  */
                                 returnedQty: string;
                                 /**
-                                 * @description Money received on the sale; refunds are shown apart and are not taken off
+                                 * @description Net bill after discount (Actual − Discount); refunds are shown apart and are not taken off
                                  * @example 1250.50
                                  */
                                 netAmount: string;
@@ -27282,7 +27282,7 @@ export interface paths {
                                      */
                                     refund: string;
                                     /**
-                                     * @description Total after discounts minus refunds
+                                     * @description Net bill after discounts (Actual − Discount)
                                      * @example 1250.50
                                      */
                                     net: string;
