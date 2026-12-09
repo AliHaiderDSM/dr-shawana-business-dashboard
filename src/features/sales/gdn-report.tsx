@@ -190,8 +190,8 @@ function OrderSheet({ order, onClose }: { order: GdnOrder | null; onClose: () =>
                 <dd className="font-mono text-xs">{order.gdnNo ?? '—'}</dd>
                 <dt className="text-muted-foreground">Entered</dt>
                 <dd>{formatDateTime(order.enteredAt)}</dd>
-                <dt className="text-muted-foreground">Sale date</dt>
-                <dd>{formatDate(order.date)}</dd>
+                <dt className="text-muted-foreground">Cash received</dt>
+                <dd className="tabular-nums">{formatMoney(order.received)}</dd>
                 <dt className="text-muted-foreground">Dispatched</dt>
                 <dd>
                   {order.dispatchedOn ? formatDate(order.dispatchedOn) : 'Not yet'}
