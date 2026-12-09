@@ -77,7 +77,8 @@ export interface MenuItem {
     | 'stockReceipts'
     | 'patientRequests'
     | 'patientMessages'
-    | 'labReturns';
+    | 'labReturns'
+    | 'salesAwaitingApproval';
 }
 
 export interface MenuGroup {
@@ -295,6 +296,7 @@ export const MENU: MenuGroup[] = [
         label: 'View Sales',
         path: '/sales',
         icon: Receipt,
+        badge: 'salesAwaitingApproval',
         anyOf: ['sales.view'],
         scope: 'branch',
         showInWarehouse: true,
@@ -306,7 +308,7 @@ export const MENU: MenuGroup[] = [
         label: 'Discount Requests',
         path: '/discount-requests',
         icon: BadgePercent,
-        anyOf: ['sales.view'],
+        anyOf: ['sales.create'],
         scope: 'any',
         notInDispatch: true,
         showInWarehouse: true,

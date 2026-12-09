@@ -473,9 +473,14 @@ export function SalesPage() {
                 }
                 className={cn(
                   'h-8 rounded-md px-3 text-sm font-medium whitespace-nowrap transition-colors',
-                  active
-                    ? 'bg-background text-foreground shadow-xs'
-                    : 'text-muted-foreground hover:text-foreground',
+                  active && 'bg-background shadow-xs',
+                  key === 'approval'
+                    ? 'text-warning-soft-foreground hover:text-warning-soft-foreground'
+                    : key === 'awaiting'
+                      ? 'text-info-soft-foreground hover:text-info-soft-foreground'
+                      : active
+                        ? 'text-foreground'
+                        : 'text-muted-foreground hover:text-foreground',
                 )}
               >
                 {label}

@@ -41849,6 +41849,7 @@ export interface components {
             patientRequests: number;
             patientMessages: number;
             labReturns: number;
+            salesAwaitingApproval: number;
         };
         Trace: {
             /** @enum {string} */
