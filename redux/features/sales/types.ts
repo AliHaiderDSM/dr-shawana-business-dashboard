@@ -171,7 +171,6 @@ export interface GdnOrder {
   total: string;
   received: string;
   remaining: string;
-  firstPaidOn: string | null;
   lastPaidOn: string | null;
   returned: boolean;
   city: string | null;
