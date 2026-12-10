@@ -56,7 +56,7 @@ export function OtherBranchesPage() {
   const { me, can } = useAuth();
   const [params] = useSearchParams();
   const allowed = Boolean(me?.profile.canBookAllBranches);
-  const list = useListState({ defaultSort: '-date' });
+  const list = useListState({ defaultSort: '-appointmentNo' });
   const userSetSort = params.get('sort') != null;
   const timeSequenced = Boolean(list.filters.doctorId) && Boolean(list.filters.from) && !userSetSort;
   const effectiveSort = timeSequenced ? '-date' : list.sort;

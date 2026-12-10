@@ -47,7 +47,12 @@ export const branchAppointmentColumns = <
     header: 'Date',
     accessorKey: 'date',
     meta: { sortKey: 'date' },
-    cell: ({ row }) => <span className="whitespace-nowrap">{formatDate(row.original.date)}</span>,
+    cell: ({ row }) => (
+      <div className="whitespace-nowrap">
+        <div className="font-medium">{formatDate(row.original.date)}</div>
+        <div className="text-xs text-muted-foreground">{formatDate(row.original.date, 'EEEE')}</div>
+      </div>
+    ),
   },
   {
     id: 'time',
