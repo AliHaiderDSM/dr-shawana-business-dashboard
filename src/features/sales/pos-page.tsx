@@ -171,7 +171,7 @@ function fromSale(sale: Sale | undefined): Values {
     note: sale?.note ?? null,
     items: lines,
     pieces,
-    autoDiscount: false,
+    autoDiscount: !sale,
     discountPercent: sale ? String(Number(sale.discountPercent)) : '0',
     payments: [],
   };
@@ -216,9 +216,7 @@ function Totals({ values, saving }: { values: Values; saving: boolean }) {
         <span className="font-medium">Total</span>
         <span className="text-lg font-semibold tabular-nums">{formatMoney(total)}</span>
       </div>
-      <p className="text-xs text-muted-foreground">
-        {saving ? 'Saving…' : 'Preview. The server prices the sale and calculates the saved totals.'}
-      </p>
+    
     </div>
   );
 }
@@ -709,7 +707,7 @@ function PosForm({ sale }: { sale?: Sale }) {
                     ? 'This branch takes office sales only. The Super Admin turns on online sales per branch.'
                     : values.saleType === 'online'
                       ? hasDispatch
-                        ? 'Pick from the Dispatch Department stock. It ships the order; the sale and payments stay with this branch.'
+                        ? 'Pick from the Dispatch Department stock.'
                         : 'The stock is booked now and leaves the inventory when the order is dispatched and scanned.'
                       : hasDispatch
                         ? 'Switching the sale type clears the cart: online orders use the Dispatch Department stock.'
@@ -734,7 +732,7 @@ function PosForm({ sale }: { sale?: Sale }) {
                   {paidOn ? formatDate(paidOn) : 'Comes from the payment date'}
                 </div>
                 <p className="text-xs text-muted-foreground">
-                  A sale is dated the day its money came in. Change the date on the payment below.
+                  A sale is dated the day its money came in.
                 </p>
               </div>
             )}
@@ -985,9 +983,7 @@ function PosForm({ sale }: { sale?: Sale }) {
                 <label className="flex cursor-pointer items-center justify-between gap-3 rounded-lg border p-3">
                   <div>
                     <div className="text-sm font-medium">Auto discount</div>
-                    <div className="text-xs text-muted-foreground">
-                      The amount received becomes the total; the rest of the sub amount is the discount.
-                    </div>
+                   
                   </div>
                   <FormField
                     control={form.control}
