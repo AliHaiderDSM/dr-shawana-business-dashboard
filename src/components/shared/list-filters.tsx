@@ -1,6 +1,7 @@
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import type { ListState } from '@/hooks/use-list-state';
 import { cn } from '@/lib/utils';
+import { Combobox } from './combobox';
 import { DateRangePicker } from './date-range-picker';
 import type { Option } from './form-fields';
 
@@ -32,6 +33,20 @@ export function FilterSelect({ list, name, allLabel, options, className }: Filte
         ))}
       </SelectContent>
     </Select>
+  );
+}
+
+export function FilterCombobox({ list, name, allLabel, options, className }: FilterSelectProps) {
+  return (
+    <Combobox
+      value={list.filters[name] ?? null}
+      onChange={(value) => list.setFilter(name, value ?? undefined)}
+      options={[...options]}
+      placeholder={allLabel}
+      clearable
+      className={cn('h-9 w-40', className)}
+      aria-label={allLabel}
+    />
   );
 }
 

@@ -27,6 +27,7 @@ import { MoneyInput } from '@/components/shared/money-input';
 import { PageHeader } from '@/components/shared/page-header';
 import { DetailSkeleton } from '@/components/shared/skeletons';
 import { Button } from '@/components/ui/button';
+import { Switch } from '@/components/ui/switch';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import {
   emptyPayment,
@@ -185,7 +186,11 @@ function Totals({ values, saving }: { values: Values; saving: boolean }) {
     : (subtotal * (Number(values.discountPercent) || 0)) / 100;
   const total = subtotal - discount;
   const qty = values.items.reduce((sum, l) => sum + (Number(l.qty) || 0), 0);
-  const percent = Number(values.discountPercent) || 0;
+  const percent = values.autoDiscount
+    ? subtotal > 0
+      ? Math.round((discount / subtotal) * 10000) / 100
+      : 0
+    : Number(values.discountPercent) || 0;
   const rows: [string, string][] = [
     ['Total qty', formatQuantity(qty)],
     ...(lineOff > 0
@@ -320,9 +325,12 @@ function PosForm({ sale }: { sale?: Sale }) {
     return { needed: true as const, request: fits ? request : undefined };
   };
   const saleAmount = (values.items ?? []).reduce((sum, l) => sum + lineAmounts(l).net, 0);
+  const received = (values.payments ?? []).reduce((sum, p) => sum + (Number(p.amount) || 0), 0);
+  const autoAmount = Math.max(0, Math.round((saleAmount - received) * 100) / 100);
+  const autoPercent = saleAmount > 0 ? Math.round((autoAmount / saleAmount) * 10000) / 100 : 0;
   const overallApproval = () => {
-    const percent = Number(values.discountPercent) || 0;
-    const amount = Math.round(saleAmount * percent) / 100;
+    const percent = values.autoDiscount ? autoPercent : Number(values.discountPercent) || 0;
+    const amount = values.autoDiscount ? autoAmount : Math.round(saleAmount * percent) / 100;
     if (percent <= FREE_DISCOUNT_PERCENT || isSuperAdmin) return { needed: false as const };
     if (sale && percent <= Number(sale.discountPercent) && amount <= Number(sale.discountAmount) + 0.005)
       return { needed: false as const };
@@ -919,47 +927,81 @@ function PosForm({ sale }: { sale?: Sale }) {
           </section>
 
           <section className="space-y-4 rounded-xl border bg-card p-4 shadow-xs">
-            <div className="flex items-center justify-between gap-3">
-              <div>
-                <div className="text-sm font-medium">Discount</div>
-                <div className="text-xs text-muted-foreground">Overall discount on the sub amount.</div>
-                <DiscountApproval
-                  approval={overallApproval()}
-                  asking={askDiscountState.isLoading}
-                  onAsk={() =>
-                    askDiscount({
-                      saleAmount: saleAmount.toFixed(2),
-                      discountPercent: values.discountPercent || '0',
-                      ...customerOf(),
-                    })
-                      .unwrap()
-                      .then((request) => {
-                        form.setValue('overallRequestId', request.id);
-                        toast.success('Sent to the Super Admin');
+            <div className="space-y-3">
+              <div className="flex items-center justify-between gap-3">
+                <div>
+                  <div className="text-sm font-medium">Discount</div>
+                  <div className="text-xs text-muted-foreground">Overall discount on the sub amount.</div>
+                  <DiscountApproval
+                    approval={overallApproval()}
+                    asking={askDiscountState.isLoading}
+                    onAsk={() =>
+                      askDiscount({
+                        saleAmount: saleAmount.toFixed(2),
+                        discountPercent: values.autoDiscount
+                          ? String(autoPercent)
+                          : values.discountPercent || '0',
+                        ...customerOf(),
                       })
-                      .catch(toastError)
-                  }
-                />
-              </div>
-              <FormField
-                control={form.control}
-                name="discountPercent"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormControl>
-                      <MoneyInput
-                        prefix="%"
-                        decimals={2}
-                        maxValue={99}
-                        className="w-24"
-                        aria-label="Discount percent"
-                        {...field}
-                      />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
+                        .unwrap()
+                        .then((request) => {
+                          form.setValue('overallRequestId', request.id);
+                          toast.success('Sent to the Super Admin');
+                        })
+                        .catch(toastError)
+                    }
+                  />
+                </div>
+                {values.autoDiscount ? (
+                  <div
+                    className="flex h-9 w-24 items-center justify-end rounded-md border bg-muted/40 px-3 text-sm tabular-nums"
+                    aria-label="Auto discount percent"
+                  >
+                    {autoPercent}%
+                  </div>
+                ) : (
+                  <FormField
+                    control={form.control}
+                    name="discountPercent"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormControl>
+                          <MoneyInput
+                            prefix="%"
+                            decimals={2}
+                            maxValue={99}
+                            className="w-24"
+                            aria-label="Discount percent"
+                            {...field}
+                          />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
                 )}
-              />
+              </div>
+              {!editing ? (
+                <label className="flex cursor-pointer items-center justify-between gap-3 rounded-lg border p-3">
+                  <div>
+                    <div className="text-sm font-medium">Auto discount</div>
+                    <div className="text-xs text-muted-foreground">
+                      The amount received becomes the total; the rest of the sub amount is the discount.
+                    </div>
+                  </div>
+                  <FormField
+                    control={form.control}
+                    name="autoDiscount"
+                    render={({ field }) => (
+                      <Switch
+                        checked={field.value}
+                        onCheckedChange={field.onChange}
+                        aria-label="Auto discount"
+                      />
+                    )}
+                  />
+                </label>
+              ) : null}
             </div>
 
             {!editing ? (

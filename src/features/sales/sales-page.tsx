@@ -7,7 +7,7 @@ import { Link, useNavigate } from 'react-router';
 import { toast } from 'sonner';
 import { ConfirmDialog } from '@/components/shared/confirm-dialog';
 import { DataTable } from '@/components/shared/data-table';
-import { DateRangeFilter, enumOptions, FilterSelect } from '@/components/shared/list-filters';
+import { DateRangeFilter, enumOptions, FilterCombobox, FilterSelect } from '@/components/shared/list-filters';
 import { PatientId } from '@/components/shared/patient-id';
 import { PageHeader } from '@/components/shared/page-header';
 import { RowActions } from '@/components/shared/row-actions';
@@ -522,7 +522,7 @@ export function SalesPage() {
               />
             ) : null}
             {cities.data?.length ? (
-              <FilterSelect
+              <FilterCombobox
                 list={list}
                 name="city"
                 allLabel="All cities"
