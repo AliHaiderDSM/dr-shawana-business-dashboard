@@ -177,7 +177,7 @@ function fromSale(sale: Sale | undefined): Values {
   };
 }
 
-function Totals({ values, saving }: { values: Values; saving: boolean }) {
+function Totals({ values }: { values: Values; saving: boolean }) {
   const subtotal = values.items.reduce((sum, l) => sum + lineAmounts(l).net, 0);
   const lineOff = values.items.reduce((sum, l) => sum + lineAmounts(l).off, 0);
   const received = values.payments.reduce((sum, p) => sum + (Number(p.amount) || 0), 0);
