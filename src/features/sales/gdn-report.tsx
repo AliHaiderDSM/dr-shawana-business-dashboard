@@ -458,6 +458,7 @@ export function GdnReportPage() {
     .filter((o) => (returnsView === 'returned' ? o.returned : returnsView === 'normal' ? !o.returned : true))
     .sort(
       (a, b) =>
+        (a.dispatchedOn ?? '').localeCompare(b.dispatchedOn ?? '') ||
         a.date.localeCompare(b.date) ||
         STATUS_ORDER[a.status] - STATUS_ORDER[b.status] ||
         a.invoiceNo.localeCompare(b.invoiceNo),
