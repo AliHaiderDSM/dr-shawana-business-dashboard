@@ -1,7 +1,7 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useIdempotencyKey } from '@/lib/api/idempotency';
 import { Pencil, Plus, UserPlus, X } from 'lucide-react';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useFieldArray, useForm, useWatch } from 'react-hook-form';
 import { useNavigate } from 'react-router';
 import { toast } from 'sonner';
@@ -296,6 +296,11 @@ export function AppointmentFormSheet({
   const [feeValue, paymentValues] = useWatch({ control: form.control, name: ['fee', 'payments'] });
   const totalFee = Number(feeValue || doctorFee || 0);
   const paidNow = alreadyPaid + (paymentValues ?? []).reduce((sum, p) => sum + (Number(p.amount) || 0), 0);
+
+  useEffect(() => {
+    if (editing || repeatVisit) return;
+    form.setValue('fee', doctorFee ? String(Number(doctorFee)) : '');
+  }, [doctorFee, editing, repeatVisit, form]);
 
   const submit = form.handleSubmit((values) => {
     const visit = {
@@ -663,12 +668,9 @@ export function AppointmentFormSheet({
               control={form.control}
               name="fee"
               label="Appointment fee"
+              disabled
               placeholder={doctorFee ? String(Number(doctorFee)) : '0'}
-              description={
-                doctorFee
-                  ? `Leave empty for the doctor's fee (${formatMoney(doctorFee)}).`
-                  : 'The total to be paid for this visit.'
-              }
+              description="Set by the selected doctor's consultation fee."
             />
           )}
         </FormSection>
