@@ -1,13 +1,13 @@
 import { AlertTriangle } from 'lucide-react';
-import { useEffect, useId, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useFormContext, useWatch } from 'react-hook-form';
 import { Link } from 'react-router';
 import { z } from 'zod';
+import { ComboboxField } from '@/components/shared/combobox';
 import { FieldRow, TextField, TextareaField } from '@/components/shared/form-fields';
-import { FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
-import { Input } from '@/components/ui/input';
 import { optionalAge, optionalText, patientPhone, requiredText } from '@/lib/validation';
-import { useCities, usePhoneCheck, type Patient, type PatientInput } from '@redux/features/patients';
+import { usePhoneCheck, type Patient, type PatientInput } from '@redux/features/patients';
+import { usePakistanCities } from './pakistan-cities';
 
 export const patientFieldsSchema = z.object({
   name: requiredText(150, 'Name'),
@@ -104,11 +104,17 @@ interface PatientFieldsProps {
 
 export function PatientFields({ prefix = '', excludeId, onUseExisting }: PatientFieldsProps) {
   const form = useFormContext();
-  const cityListId = useId();
   const name = (field: keyof PatientFieldValues) => `${prefix}${field}`;
   const phone = (useWatch({ control: form.control, name: name('phone') }) as string | undefined) ?? '';
   const city = (useWatch({ control: form.control, name: name('city') }) as string | undefined) ?? '';
-  const cities = useCities(useDebounced(city, 250));
+  const cities = usePakistanCities();
+  const cityOptions = useMemo(() => {
+    const base = cities.map((c) => ({ value: c, label: c }));
+    if (city && !cities.some((c) => c.toLowerCase() === city.toLowerCase())) {
+      return [{ value: city, label: city }, ...base];
+    }
+    return base;
+  }, [cities, city]);
 
   return (
     <div className="space-y-5">
@@ -125,30 +131,16 @@ export function PatientFields({ prefix = '', excludeId, onUseExisting }: Patient
       </FieldRow>
       <DuplicatePhoneNotice phone={phone} excludeId={excludeId} onUseExisting={onUseExisting} />
       <FieldRow>
-        <FormField
+        <ComboboxField
           control={form.control}
           name={name('city')}
-          render={({ field }) => (
-            <FormItem>
-              <FormLabel>
-                City<span className="text-destructive">*</span>
-              </FormLabel>
-              <FormControl>
-                <Input
-                  list={cityListId}
-                  autoComplete="off"
-                  {...field}
-                  value={(field.value as string) ?? ''}
-                />
-              </FormControl>
-              <datalist id={cityListId}>
-                {(cities.data ?? []).map((city) => (
-                  <option key={city} value={city} />
-                ))}
-              </datalist>
-              <FormMessage />
-            </FormItem>
-          )}
+          label="City"
+          required
+          options={cityOptions}
+          placeholder="Select city"
+          searchPlaceholder="Search city…"
+          emptyText="No matching city"
+          selectedLabel={city || null}
         />
         <TextField control={form.control} name={name('country')} label="Country" />
       </FieldRow>
