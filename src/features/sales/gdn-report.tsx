@@ -494,7 +494,7 @@ export function GdnReportPage() {
         [
           'Sr.',
           'Booked on',
-          'Order of that day',
+          'Orders that day',
           'Order',
           'GDN',
           'Type',
@@ -517,7 +517,7 @@ export function GdnReportPage() {
           return [
             sr,
             o.date,
-            `${group.indexOf(sr) + 1} of ${group.length}`,
+            group.length,
             o.invoiceNo,
             o.gdnNo,
             o.saleType === 'office' ? 'Office' : 'Online',
