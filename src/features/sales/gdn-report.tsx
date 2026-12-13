@@ -483,7 +483,7 @@ export function GdnReportPage() {
   const exportExcel = () => {
     if (!data) return;
     const sameDay = (o: GdnOrder) =>
-      orders
+      rows
         .filter((x) => x.date === o.date)
         .map((x) => srOf.get(x.id) ?? 0)
         .sort((a, b) => a - b);
