@@ -21,7 +21,7 @@ import { PatientFormSheet } from './patient-form-sheet';
 
 export function PatientsPage() {
   const navigate = useNavigate();
-  const { can } = useAuth();
+  const { can, canBookAppointments } = useAuth();
   const [params, setParams] = useSearchParams();
   const list = useListState({ defaultSort: '-createdAt' });
   const query = patientsApi.useList(list.query);
@@ -136,7 +136,7 @@ export function PatientsPage() {
             {
               label: 'Book appointment',
               icon: CalendarPlus,
-              hidden: !can('appointments.create'),
+              hidden: !canBookAppointments,
               onSelect: () => void navigate(`/appointments?new=1&patientId=${row.original.id}`),
             },
             {

@@ -178,7 +178,7 @@ function PrescriptionsTab({ patientId }: { patientId: string }) {
 export function PatientProfilePage() {
   const { id = '' } = useParams();
   const navigate = useNavigate();
-  const { can } = useAuth();
+  const { can, canBookAppointments } = useAuth();
   const [params, setParams] = useSearchParams();
   const patient = patientsApi.useDetail(id);
   const summary = usePatientSummary(id);
@@ -218,7 +218,7 @@ export function PatientProfilePage() {
                 Prescription
               </Button>
             ) : null}
-            {can('appointments.create') ? (
+            {canBookAppointments ? (
               <Button onClick={() => void navigate(`/appointments?new=1&patientId=${p.id}`)}>
                 <CalendarPlus />
                 Book appointment

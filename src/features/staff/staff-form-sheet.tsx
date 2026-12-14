@@ -28,6 +28,7 @@ const schema = z.object({
   role: z.enum(BRANCH_ROLES as [string, ...string[]], 'Choose a role'),
   password: z.string(),
   canBookAllBranches: z.boolean(),
+  canBookAppointments: z.boolean(),
 });
 
 type Values = z.input<typeof schema>;
@@ -68,16 +69,19 @@ export function StaffFormSheet({
       role: staff?.role ?? '',
       password: staff ? '' : suggested,
       canBookAllBranches: staff?.canBookAllBranches ?? false,
+      canBookAppointments: staff?.canBookAppointments ?? false,
     },
   });
 
   const submit = form.handleSubmit((values) => {
-    const { password, branchId, canBookAllBranches, ...rest } = values;
+    const { password, branchId, canBookAllBranches, canBookAppointments, ...rest } = values;
     if (isSuperAdmin && !branchId) {
       form.setError('branchId', { message: 'Choose the branch' });
       return;
     }
-    const body = staff ? (canChooseBooking ? { ...rest, canBookAllBranches } : rest) : { ...rest, password };
+    const body: Record<string, unknown> = staff ? { ...rest } : { ...rest, password };
+    if (staff && canChooseBooking) body.canBookAllBranches = canBookAllBranches;
+    if (staff && values.role === 'doctor') body.canBookAppointments = canBookAppointments;
     void saveStaff({ id: staff?.id, body: body as never, branchId: isSuperAdmin ? branchId : undefined })
       .unwrap()
       .then((result) => {
@@ -98,6 +102,8 @@ export function StaffFormSheet({
   const roles = creatableRoles(me?.role ?? 'front_desk', branchKind);
   const canChooseBooking =
     Boolean(staff) && isSuperAdmin && staff?.branch?.code === ALL_BRANCH_BOOKING_BRANCH_CODE;
+  const chosenRole = useWatch({ control: form.control, name: 'role' });
+  const canChooseDoctorBooking = Boolean(staff) && chosenRole === 'doctor';
   const roleOptions = roles.map((r) => ({ value: r, label: ROLE_LABELS[r] }));
 
   return (
@@ -179,6 +185,14 @@ export function StaffFormSheet({
               name="canBookAllBranches"
               label="Book appointments for every branch"
               description="Lahore employees only. Adds a branch choice to the booking form and an Other branches page. Each booking shows in that branch and uses its doctors and account sheets."
+            />
+          ) : null}
+          {canChooseDoctorBooking ? (
+            <SwitchField
+              control={form.control}
+              name="canBookAppointments"
+              label="Can book appointments"
+              description="When off, this doctor cannot book new appointments. Front desk and other staff are not affected."
             />
           ) : null}
           {staff ? null : (

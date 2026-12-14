@@ -53,7 +53,7 @@ const moneyColumns: ColumnDef<OtherBranchAppointment, unknown>[] = [
 
 export function OtherBranchesPage() {
   const dispatch = useAppDispatch();
-  const { me, can } = useAuth();
+  const { me, canBookAppointments } = useAuth();
   const [params] = useSearchParams();
   const allowed = Boolean(me?.profile.canBookAllBranches);
   const list = useListState({ defaultSort: '-appointmentNo' });
@@ -112,7 +112,7 @@ export function OtherBranchesPage() {
         title="Other branches"
         description="Appointments of every other branch. Choose the branch in the booking form."
         actions={
-          can('appointments.create') ? (
+          canBookAppointments ? (
             <Button
               onClick={() => {
                 bookIn(null);

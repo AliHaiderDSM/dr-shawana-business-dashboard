@@ -36602,6 +36602,7 @@ export interface components {
             /** @enum {string} */
             role?: "branch_admin" | "accountant" | "doctor" | "front_desk" | "team_manager" | "sales" | "payment_approver" | "pharmacy" | "store_keeper" | "delivery_print" | "dispatcher" | "warehouse_keeper" | "lab_officer";
             canBookAllBranches?: boolean;
+            canBookAppointments?: boolean;
         };
         ResetPassword: {
             password: string;
@@ -36633,6 +36634,7 @@ export interface components {
             status: "active" | "inactive";
             mustChangePassword: boolean;
             canBookAllBranches: boolean;
+            canBookAppointments: boolean;
             /** Format: date-time */
             lastLoginAt: string | null;
             /** Format: date-time */

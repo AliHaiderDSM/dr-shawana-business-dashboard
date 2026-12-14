@@ -84,7 +84,7 @@ function PatientName({ name }: { name: string | undefined }) {
 
 export function AppointmentsPage() {
   const navigate = useNavigate();
-  const { me, can } = useAuth();
+  const { me, canBookAppointments } = useAuth();
   const isDoctor = me?.role === 'doctor';
   const [params, setParams] = useSearchParams();
   const list = useListState({ defaultSort: '-appointmentNo' });
@@ -288,13 +288,13 @@ export function AppointmentsPage() {
                 Calendar
               </ToggleGroupItem>
             </ToggleGroup>
-            {can('appointments.create') && me?.profile.canBookAllBranches ? (
+            {canBookAppointments && me?.profile.canBookAllBranches ? (
               <Button variant="outline" onClick={() => void navigate('/appointments/other-branches')}>
                 <Waypoints />
                 Other branches
               </Button>
             ) : null}
-            {can('appointments.create') ? (
+            {canBookAppointments ? (
               <Button onClick={actions.openNew}>
                 <CalendarPlus />
                 Book appointment

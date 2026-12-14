@@ -18,6 +18,7 @@ interface AuthContextValue {
   setBranchId: (branchId: string) => void;
   can: (permission: string) => boolean;
   canAny: (permissions: string[]) => boolean;
+  canBookAppointments: boolean;
   login: (identifier: string, password: string) => Promise<Me>;
   logout: () => void;
   refreshMe: () => Promise<unknown>;
@@ -154,6 +155,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setBranchId,
       can,
       canAny: (list) => list.some(can),
+      canBookAppointments:
+        can('appointments.create') &&
+        !(me?.role === 'doctor' && me?.profile?.canBookAppointments !== true),
       login,
       logout,
       refreshMe: () => meQuery.refetch(),
