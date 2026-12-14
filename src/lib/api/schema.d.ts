@@ -32987,6 +32987,7 @@ export interface paths {
                     search?: string;
                     sort?: "date" | "-date" | "createdAt" | "-createdAt" | "replacementNo" | "-replacementNo";
                     status?: "pending_approval" | "approved" | "rejected" | "sent";
+                    reason?: "damaged" | "expired" | "wrong_item" | "customer_refused" | "not_delivered" | "other";
                     kind?: "with_return" | "without_return";
                     saleId?: string;
                     saleReturnId?: string;

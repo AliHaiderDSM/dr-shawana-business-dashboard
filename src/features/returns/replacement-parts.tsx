@@ -981,6 +981,16 @@ function ReplacementsTable() {
                 { value: 'without_return', label: 'Without a return' },
               ]}
             />
+            <FilterSelect
+              list={list}
+              name="reason"
+              allLabel="All reasons"
+              className="w-44"
+              options={(Object.keys(REASON_LABELS) as (keyof typeof REASON_LABELS)[]).map((value) => ({
+                value,
+                label: REASON_LABELS[value],
+              }))}
+            />
             <DateRangeFilter list={list} />
           </>
         }
