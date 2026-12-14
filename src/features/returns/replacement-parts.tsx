@@ -49,7 +49,7 @@ import {
   type SaleReturn,
 } from '@redux/features/returns';
 import { REASON_LABELS } from './constants';
-import { formatLabels, LabelsCell } from './labels-cell';
+import { formatLabels, LabelsCell, linesFromItems, productRows } from './labels-cell';
 import { TruncatedText } from '@/components/shared/truncated-text';
 
 export const REPLACEMENT_STATUS_LABELS: Record<ReplacementStatus, string> = {
@@ -866,6 +866,13 @@ function ReplacementsTable() {
       ),
     },
     {
+      id: 'totalQty',
+      header: 'Qty',
+      accessorFn: (r) => Number(r.totalQty),
+      meta: { align: 'right' },
+      cell: ({ row }) => formatQuantity(row.original.totalQty),
+    },
+    {
       id: 'labels',
       header: 'Labels',
       accessorFn: (r) => formatLabels(r.labels),
@@ -956,6 +963,16 @@ function ReplacementsTable() {
         onRetry={() => void query.refetch()}
         searchPlaceholder="Replacement, invoice, return or patient"
         exportFileName="replacements"
+        exportRows={(r, own) => [
+          ...productRows(
+            own,
+            linesFromItems(r.items).map((line) => ({
+              ...line,
+              labels: (r.labels ?? []).filter((l) => l.name === line.name).flatMap((l) => l.serials),
+            })),
+          ),
+          {},
+        ]}
         onRowClick={openSale}
         emptyTitle="No replacements"
         emptyDescription="Open a sale or a return and use Replacement request."

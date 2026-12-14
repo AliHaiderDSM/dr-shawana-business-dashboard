@@ -15,7 +15,7 @@ import { useAuth } from '@/lib/auth/auth-context';
 import { formatDate, formatMoney, formatQuantity } from '@/lib/format';
 import { useReturns, type SaleReturn } from '@redux/features/returns';
 import { DISPOSITION_LABELS, REASON_LABELS } from './constants';
-import { formatLabels, LabelsCell } from './labels-cell';
+import { formatLabels, LabelsCell, linesFromItems, productRows } from './labels-cell';
 import { ReturnFormSheet } from './return-form-sheet';
 import { TruncatedText } from '@/components/shared/truncated-text';
 
@@ -180,19 +180,19 @@ function ReturnsTab({ onCreate }: { onCreate: () => void }) {
         const sale = r.sale;
         const summary = sale?.summary;
         return [
-          {
-            returnNo: `Sale ${sale?.invoiceNo ?? ''}`.trim(),
-            date: sale?.date ? formatDate(sale.date) : null,
-            sale: [sale?.invoiceNo, sale?.patient?.name, sale?.patient?.phone].filter(Boolean).join(' · '),
-            items: summary?.products ?? null,
-            labels: formatLabels(summary?.labels) || null,
-            totalQty: summary ? Number(summary.totalQty) : null,
-            refund: null,
-            status: summary
-              ? `Sale total ${Number(summary.total)} · Received ${Number(summary.received)} · Remaining ${Number(summary.remaining)}`
-              : null,
-          },
-          { ...own, returnNo: `Return ${r.returnNo}` },
+          ...productRows(
+            {
+              returnNo: `Sale ${sale?.invoiceNo ?? ''}`.trim(),
+              date: sale?.date ? formatDate(sale.date) : null,
+              sale: [sale?.invoiceNo, sale?.patient?.name, sale?.patient?.phone].filter(Boolean).join(' · '),
+              refund: null,
+              status: summary
+                ? `Sale total ${Number(summary.total)} · Received ${Number(summary.received)} · Remaining ${Number(summary.remaining)}`
+                : null,
+            },
+            (summary?.lines ?? []).map((l) => ({ name: l.name, qty: Number(l.qty), labels: l.labels })),
+          ),
+          ...productRows({ ...own, returnNo: `Return ${r.returnNo}` }, linesFromItems(r.items)),
           {},
         ];
       }}

@@ -41108,6 +41108,11 @@ export interface components {
                 summary?: {
                     products: string | null;
                     labels: string[];
+                    lines: {
+                        name: string;
+                        qty: string;
+                        labels: string[];
+                    }[];
                     totalQty: string;
                     total: string;
                     received: string;
