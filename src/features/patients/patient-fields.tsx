@@ -4,10 +4,19 @@ import { useFormContext, useWatch } from 'react-hook-form';
 import { Link } from 'react-router';
 import { z } from 'zod';
 import { ComboboxField } from '@/components/shared/combobox';
-import { FieldRow, TextField, TextareaField } from '@/components/shared/form-fields';
+import { FieldRow, TextField, TextareaField, type Option } from '@/components/shared/form-fields';
 import { optionalAge, optionalText, patientPhone, requiredText } from '@/lib/validation';
 import { usePhoneCheck, type Patient, type PatientInput } from '@redux/features/patients';
-import { usePakistanCities } from './pakistan-cities';
+import { useCities, useCountries } from './geo-api';
+import { PAKISTAN_CITIES } from './pakistan-cities';
+
+function withCurrent(current: string, names: string[]): Option[] {
+  const options = names.map((n) => ({ value: n, label: n }));
+  if (current && !names.some((n) => n.toLowerCase() === current.toLowerCase())) {
+    return [{ value: current, label: current }, ...options];
+  }
+  return options;
+}
 
 export const patientFieldsSchema = z.object({
   name: requiredText(150, 'Name'),
@@ -107,14 +116,48 @@ export function PatientFields({ prefix = '', excludeId, onUseExisting }: Patient
   const name = (field: keyof PatientFieldValues) => `${prefix}${field}`;
   const phone = (useWatch({ control: form.control, name: name('phone') }) as string | undefined) ?? '';
   const city = (useWatch({ control: form.control, name: name('city') }) as string | undefined) ?? '';
-  const cities = usePakistanCities();
+  const country =
+    (useWatch({ control: form.control, name: name('country') }) as string | null | undefined) ?? '';
+  const [citySearch, setCitySearch] = useState('');
+  const countries = useCountries();
+  const countryCode = useMemo(() => {
+    const wanted = country.trim().toLowerCase();
+    if (!wanted) return null;
+    const match = countries.data?.find((c) => c.name.toLowerCase() === wanted);
+    if (match) return match.iso2;
+    return wanted === 'pakistan' ? 'PK' : null;
+  }, [countries.data, country]);
+  const cities = useCities(countryCode, citySearch);
+
+  const countryOptions = useMemo(
+    () =>
+      withCurrent(
+        country,
+        (countries.data ?? []).map((c) => c.name),
+      ),
+    [countries.data, country],
+  );
   const cityOptions = useMemo(() => {
-    const base = cities.map((c) => ({ value: c, label: c }));
-    if (city && !cities.some((c) => c.toLowerCase() === city.toLowerCase())) {
-      return [{ value: city, label: city }, ...base];
+    if (cities.error && countryCode === 'PK') {
+      const q = citySearch.trim().toLowerCase();
+      return withCurrent(
+        city,
+        PAKISTAN_CITIES.filter((c) => !q || c.toLowerCase().includes(q)),
+      );
     }
-    return base;
-  }, [cities, city]);
+    const seen = new Set<string>();
+    const options: Option[] = [];
+    for (const c of cities.data ?? []) {
+      const key = c.name.toLowerCase();
+      if (seen.has(key)) continue;
+      seen.add(key);
+      options.push({ value: c.name, label: c.name, hint: c.stateName ?? undefined });
+    }
+    if (city && !citySearch.trim() && !seen.has(city.toLowerCase())) {
+      return [{ value: city, label: city }, ...options];
+    }
+    return options;
+  }, [cities.data, cities.error, countryCode, citySearch, city]);
 
   return (
     <div className="space-y-5">
@@ -133,16 +176,34 @@ export function PatientFields({ prefix = '', excludeId, onUseExisting }: Patient
       <FieldRow>
         <ComboboxField
           control={form.control}
+          name={name('country')}
+          label="Country"
+          options={countryOptions}
+          loading={countries.loading}
+          placeholder="Select country"
+          searchPlaceholder="Search country…"
+          emptyText={countries.error ? 'Could not load countries' : 'No matching country'}
+          selectedLabel={country || null}
+          onSelect={(option) => {
+            if ((option?.value ?? '') !== country) {
+              form.setValue(name('city'), '', { shouldDirty: true });
+            }
+          }}
+        />
+        <ComboboxField
+          control={form.control}
           name={name('city')}
           label="City"
           required
           options={cityOptions}
-          placeholder="Select city"
+          loading={cities.loading}
+          onSearchChange={setCitySearch}
+          disabled={!countryCode}
+          placeholder={countryCode ? 'Select city' : 'Select country first'}
           searchPlaceholder="Search city…"
-          emptyText="No matching city"
+          emptyText={cities.error ? 'Could not load cities' : 'No matching city'}
           selectedLabel={city || null}
         />
-        <TextField control={form.control} name={name('country')} label="Country" />
       </FieldRow>
       <TextField control={form.control} name={name('age')} label="Age" inputMode="numeric" />
       <TextareaField control={form.control} name={name('address')} label="Address" rows={2} />
