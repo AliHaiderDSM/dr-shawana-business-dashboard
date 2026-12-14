@@ -49,7 +49,8 @@ import {
   type SaleReturn,
 } from '@redux/features/returns';
 import { REASON_LABELS } from './constants';
-import { formatLabels, LabelsCell, linesFromItems, productRows } from './labels-cell';
+import { formatLabels, LabelsCell } from './labels-cell';
+import { exportReplacementsExcel } from './return-excel';
 import { TruncatedText } from '@/components/shared/truncated-text';
 
 export const REPLACEMENT_STATUS_LABELS: Record<ReplacementStatus, string> = {
@@ -963,16 +964,7 @@ function ReplacementsTable() {
         onRetry={() => void query.refetch()}
         searchPlaceholder="Replacement, invoice, return or patient"
         exportFileName="replacements"
-        exportRows={(r, own) => [
-          ...productRows(
-            own,
-            linesFromItems(r.items).map((line) => ({
-              ...line,
-              labels: (r.labels ?? []).filter((l) => l.name === line.name).flatMap((l) => l.serials),
-            })),
-          ),
-          {},
-        ]}
+        onExport={() => exportReplacementsExcel(query.data?.data ?? [])}
         onRowClick={openSale}
         emptyTitle="No replacements"
         emptyDescription="Open a sale or a return and use Replacement request."

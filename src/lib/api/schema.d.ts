@@ -41082,6 +41082,30 @@ export interface components {
         DecideReturnItem: {
             note?: string | null;
         };
+        SaleSummary: {
+            products: string | null;
+            labels: string[];
+            lines: {
+                /** Format: uuid */
+                productId: string;
+                name: string;
+                qty: string;
+                unitPrice: string;
+                grossAmount: string;
+                discount: string;
+                lineTotal: string;
+                labels: string[];
+            }[];
+            saleType: string;
+            paymentStatus: string;
+            totalQty: string;
+            grossAmount: string;
+            saleDiscount: string;
+            discountTotal: string;
+            total: string;
+            received: string;
+            remaining: string;
+        };
         SaleReturn: {
             /** Format: uuid */
             id: string;
@@ -41104,20 +41128,7 @@ export interface components {
                     name: string;
                     phone: string;
                 } | null;
-                /** @description The original sale: products, labels and amounts (list only) */
-                summary?: {
-                    products: string | null;
-                    labels: string[];
-                    lines: {
-                        name: string;
-                        qty: string;
-                        labels: string[];
-                    }[];
-                    totalQty: string;
-                    total: string;
-                    received: string;
-                    remaining: string;
-                };
+                summary?: components["schemas"]["SaleSummary"] & unknown;
             } | null;
             date: string;
             /** @enum {string} */
@@ -42118,6 +42129,7 @@ export interface components {
                 name: string;
                 serials: string[];
             }[];
+            saleSummary?: components["schemas"]["SaleSummary"] & unknown;
             /** @example 10.000 */
             totalQty: string;
             /** Format: uuid */
