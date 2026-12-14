@@ -62,6 +62,7 @@ export interface MenuItem {
   showInWarehouse?: boolean;
   dispatchOnly?: boolean;
   dispatchOrSuperAdmin?: boolean;
+  appointmentMoneyAccess?: boolean;
   observersOnly?: boolean;
   labOrSuperAdmin?: boolean;
   notInDispatch?: boolean;
@@ -644,7 +645,7 @@ export const MENU: MenuGroup[] = [
         icon: HandCoins,
         anyOf: ['reports.view'],
         scope: 'any',
-        superAdminOnly: true,
+        appointmentMoneyAccess: true,
       },
       {
         key: 'profit-loss',
@@ -665,7 +666,14 @@ export function visibleMenu(
   role?: Role,
   inWarehouse = false,
   dispatch: { inDispatch: boolean; hasDispatch: boolean } = { inDispatch: false, hasDispatch: false },
+  canBookAllBranches = false,
 ): MenuGroup[] {
+  const appointmentMoneyAccess =
+    isSuperAdmin ||
+    role === 'branch_admin' ||
+    role === 'accountant' ||
+    role === 'payment_approver' ||
+    canBookAllBranches;
   const keeperOnly = role === 'warehouse_keeper';
   const labOnly = role === 'lab_officer';
   const dispatcherOnly = role === 'dispatcher';
@@ -686,6 +694,7 @@ export function visibleMenu(
             dispatch.inDispatch ||
             role === 'dispatcher') &&
           (!item.superAdminOnly || isSuperAdmin) &&
+          (!item.appointmentMoneyAccess || appointmentMoneyAccess) &&
           (!item.labOrSuperAdmin || isSuperAdmin || role === 'lab_officer') &&
           (!item.doctorOnly || role === 'doctor') &&
           (!item.warehouseOnly || inWarehouse) &&

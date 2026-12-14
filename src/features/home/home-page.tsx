@@ -48,7 +48,7 @@ function BranchHome() {
   const inDispatch = useInDispatch();
   const hasDispatch = useHasDispatch();
   const dispatchView = inDispatch || me?.role === 'dispatcher';
-  const links = visibleMenu(can, isSuperAdmin, me?.role, inWarehouse, { inDispatch, hasDispatch })
+  const links = visibleMenu(can, isSuperAdmin, me?.role, inWarehouse, { inDispatch, hasDispatch }, me?.profile?.canBookAllBranches === true)
     .flatMap((g) => g.items)
     .filter((i) => i.path !== '/');
 

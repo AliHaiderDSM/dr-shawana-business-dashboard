@@ -406,7 +406,7 @@ export const screenRoutes: ScreenRoute[] = [
   {
     path: 'appointment-payments-report',
     element: page(() => import('@/features/reports/appointment-money-page'), 'AppointmentMoneyPage'),
-    anyOf: ['branches.view'],
+    anyOf: ['reports.view'],
     scope: 'any',
   },
   {
