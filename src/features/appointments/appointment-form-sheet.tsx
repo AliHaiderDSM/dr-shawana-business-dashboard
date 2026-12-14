@@ -267,9 +267,9 @@ export function AppointmentFormSheet({
     (bookingBranchId === OWN_BRANCH
       ? undefined
       : (bookingBranches.data ?? []).find((b) => b.id === bookingBranchId)?.name);
-  const [patientMode, doctorId, date, timeFrom, chosenPatientId, isRepeatValue] = useWatch({
+  const [patientMode, doctorId, date, timeFrom, chosenPatientId, isRepeatValue, visitTypeValue] = useWatch({
     control: form.control,
-    name: ['patientMode', 'doctorId', 'date', 'timeFrom', 'patientId', 'isRepeat'],
+    name: ['patientMode', 'doctorId', 'date', 'timeFrom', 'patientId', 'isRepeat', 'visitType'],
   });
   const repeatVisit = editing
     ? Boolean(appointment?.repeatNo)
@@ -297,10 +297,12 @@ export function AppointmentFormSheet({
   const totalFee = Number(feeValue || doctorFee || 0);
   const paidNow = alreadyPaid + (paymentValues ?? []).reduce((sum, p) => sum + (Number(p.amount) || 0), 0);
 
+  const feeEditable = !repeatVisit && visitTypeValue === 'followup';
+
   useEffect(() => {
-    if (editing || repeatVisit) return;
+    if (editing || repeatVisit || visitTypeValue === 'followup') return;
     form.setValue('fee', doctorFee ? String(Number(doctorFee)) : '');
-  }, [doctorFee, editing, repeatVisit, form]);
+  }, [doctorFee, editing, repeatVisit, visitTypeValue, form]);
 
   const submit = form.handleSubmit((values) => {
     const visit = {
@@ -668,9 +670,13 @@ export function AppointmentFormSheet({
               control={form.control}
               name="fee"
               label="Appointment fee"
-              disabled
+              disabled={!feeEditable}
               placeholder={doctorFee ? String(Number(doctorFee)) : '0'}
-              description="Set by the selected doctor's consultation fee."
+              description={
+                feeEditable
+                  ? "Editable for a follow up — change it, e.g. half the doctor's fee."
+                  : "Set by the selected doctor's consultation fee."
+              }
             />
           )}
         </FormSection>
