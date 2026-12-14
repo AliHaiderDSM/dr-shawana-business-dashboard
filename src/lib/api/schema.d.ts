@@ -12412,6 +12412,8 @@ export interface paths {
                     createdOn?: string;
                     /** @description true: only repeat visits, false: only main appointments */
                     repeat?: "true" | "false";
+                    /** @description true: only deleted appointments (branch admin / super admin only) */
+                    deleted?: "true" | "false";
                 };
                 header?: never;
                 path?: never;
@@ -12947,6 +12949,8 @@ export interface paths {
                     createdOn?: string;
                     /** @description true: only repeat visits, false: only main appointments */
                     repeat?: "true" | "false";
+                    /** @description true: only deleted appointments (branch admin / super admin only) */
+                    deleted?: "true" | "false";
                     /** @description true: only the appointments the caller booked */
                     mine?: "true" | "false";
                 };
@@ -13056,6 +13060,8 @@ export interface paths {
                     createdOn?: string;
                     /** @description true: only repeat visits, false: only main appointments */
                     repeat?: "true" | "false";
+                    /** @description true: only deleted appointments (branch admin / super admin only) */
+                    deleted?: "true" | "false";
                 };
                 header?: never;
                 path?: never;
@@ -13163,6 +13169,8 @@ export interface paths {
                     createdOn?: string;
                     /** @description true: only repeat visits, false: only main appointments */
                     repeat?: "true" | "false";
+                    /** @description true: only deleted appointments (branch admin / super admin only) */
+                    deleted?: "true" | "false";
                 };
                 header?: never;
                 path?: never;
@@ -38532,6 +38540,13 @@ export interface components {
             updatedAt: string;
             /** @description Staff member who entered the appointment (list only) */
             createdByName?: string | null;
+            /**
+             * Format: date-time
+             * @description When the appointment was deleted (deleted view only)
+             */
+            deletedAt?: string | null;
+            /** @description Staff member who deleted the appointment (deleted view only) */
+            deletedByName?: string | null;
         };
         AppointmentRefund: {
             /** Format: uuid */

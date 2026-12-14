@@ -6,6 +6,7 @@ import {
   LayoutList,
   CalendarDays,
   Repeat,
+  Trash2,
   UserPlus,
   Waypoints,
 } from 'lucide-react';
@@ -86,6 +87,7 @@ export function AppointmentsPage() {
   const navigate = useNavigate();
   const { me, canBookAppointments } = useAuth();
   const isDoctor = me?.role === 'doctor';
+  const canSeeDeleted = me?.role === 'branch_admin' || me?.role === 'super_admin';
   const [params, setParams] = useSearchParams();
   const list = useListState({ defaultSort: '-appointmentNo' });
   const defaultView = isDoctor ? 'calendar' : 'list';
@@ -96,12 +98,14 @@ export function AppointmentsPage() {
   const effectiveSort = timeSequenced ? '-date' : list.sort;
   const listQuery = useMemo(() => {
     const base = Object.fromEntries(Object.entries(list.query).filter(([key]) => !CALENDAR_KEYS.has(key)));
+    if (!canSeeDeleted) delete base.deleted;
     if (effectiveSort) base.sort = effectiveSort;
     else delete base.sort;
     return base;
-  }, [list.query, effectiveSort]);
+  }, [list.query, effectiveSort, canSeeDeleted]);
   const tableList = effectiveSort === list.sort ? list : { ...list, sort: effectiveSort };
   const showRepeats = list.filters.repeat === 'true';
+  const deletedView = canSeeDeleted && list.filters.deleted === 'true';
   const query = useAppointmentList(listQuery);
   const summaryFrom = list.filters.from;
   const summaryTo = list.filters.to ?? list.filters.from;
@@ -250,12 +254,27 @@ export function AppointmentsPage() {
         </div>
       ),
     },
-    {
-      id: 'actions',
-      header: '',
-      meta: { align: 'right', hideable: false },
-      cell: ({ row }) => <RowActions actions={actions.actionsFor(row.original)} />,
-    },
+    deletedView
+      ? {
+          id: 'deletedAction',
+          header: 'Action',
+          meta: { align: 'right', hideable: false },
+          cell: ({ row }) => (
+            <div className="whitespace-nowrap text-right leading-tight">
+              <div className="text-xs font-medium text-destructive">Deleted</div>
+              <div className="text-xs">{row.original.deletedByName ?? '—'}</div>
+              <div className="text-xs text-muted-foreground">
+                {row.original.deletedAt ? formatDateTime(row.original.deletedAt) : '—'}
+              </div>
+            </div>
+          ),
+        }
+      : {
+          id: 'actions',
+          header: '',
+          meta: { align: 'right', hideable: false },
+          cell: ({ row }) => <RowActions actions={actions.actionsFor(row.original)} />,
+        },
   ];
 
   const doctorOptions = (doctors.data ?? []).map((d) => ({ value: d.id, label: d.name }));
@@ -288,6 +307,25 @@ export function AppointmentsPage() {
                 Calendar
               </ToggleGroupItem>
             </ToggleGroup>
+            {canSeeDeleted && view === 'list' ? (
+              <ToggleGroup
+                type="single"
+                variant="outline"
+                value={deletedView ? 'deleted' : 'entries'}
+                onValueChange={(value) =>
+                  value && list.setFilter('deleted', value === 'deleted' ? 'true' : undefined)
+                }
+              >
+                <ToggleGroupItem value="entries" className="h-9 px-3" aria-label="Entries">
+                  <LayoutList />
+                  Entries
+                </ToggleGroupItem>
+                <ToggleGroupItem value="deleted" className="h-9 px-3" aria-label="Deleted">
+                  <Trash2 />
+                  Deleted
+                </ToggleGroupItem>
+              </ToggleGroup>
+            ) : null}
             {canBookAppointments && me?.profile.canBookAllBranches ? (
               <Button variant="outline" onClick={() => void navigate('/appointments/other-branches')}>
                 <Waypoints />
@@ -303,7 +341,7 @@ export function AppointmentsPage() {
           </>
         }
       />
-      {view === 'calendar' ? null : (
+      {view === 'calendar' || deletedView ? null : (
         <div className="mb-4 grid gap-3 sm:grid-cols-3">
           <StatCard
             label="Appointments"
@@ -347,11 +385,15 @@ export function AppointmentsPage() {
           searchPlaceholder="Patient, phone or number"
           inlineToolbar
           exportFileName="appointments"
-          emptyTitle={showRepeats ? 'No repeat visits' : 'No appointments'}
+          emptyTitle={
+            deletedView ? 'No deleted appointments' : showRepeats ? 'No repeat visits' : 'No appointments'
+          }
           emptyDescription={
-            showRepeats
-              ? 'Repeat visits like APP#4.1 are booked from a completed appointment.'
-              : 'Book the first appointment for this branch.'
+            deletedView
+              ? 'Deleted appointments will appear here with who removed them and when.'
+              : showRepeats
+                ? 'Repeat visits like APP#4.1 are booked from a completed appointment.'
+                : 'Book the first appointment for this branch.'
           }
           toolbar={
             <>
