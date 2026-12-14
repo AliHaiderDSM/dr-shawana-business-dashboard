@@ -27105,6 +27105,8 @@ export interface paths {
                     /** @description Only sales entered on or before this day */
                     enteredTo?: string;
                     branchId?: string;
+                    /** @description true: only deleted sales (branch admin / super admin only) */
+                    deleted?: "true" | "false";
                 };
                 header?: never;
                 path?: never;
@@ -27245,6 +27247,13 @@ export interface paths {
                                 refund: string;
                                 /** @description Staff who entered the sale */
                                 enteredBy: string | null;
+                                /**
+                                 * Format: date-time
+                                 * @description When the sale was deleted (deleted view only)
+                                 */
+                                deletedAt?: string | null;
+                                /** @description Staff who deleted the sale (deleted view only) */
+                                deletedByName?: string | null;
                                 /** @description Returns recorded on this sale */
                                 returns: number;
                                 /**
@@ -38761,6 +38770,9 @@ export interface components {
             /** Format: date-time */
             createdAt: string;
             createdByName: string | null;
+            /** Format: date-time */
+            deletedAt?: string | null;
+            deletedByName?: string | null;
             patient: {
                 /** Format: uuid */
                 id: string;

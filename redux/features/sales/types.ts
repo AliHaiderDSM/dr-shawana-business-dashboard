@@ -10,6 +10,8 @@ export type SaleListItem = Omit<Sale, 'items' | 'payments'> & {
   returns: number;
   returnedQty: string;
   enteredBy: string | null;
+  deletedAt?: string | null;
+  deletedByName?: string | null;
   netAmount: string;
 };
 export type SaleInput = Schemas['CreateSale'];

@@ -1,5 +1,5 @@
 import type { ColumnDef } from '@tanstack/react-table';
-import { CalendarCheck, CalendarClock, CircleCheck } from 'lucide-react';
+import { CalendarCheck, CalendarClock, CircleCheck, LayoutList, Trash2 } from 'lucide-react';
 import { useNavigate } from 'react-router';
 import { DataTable } from '@/components/shared/data-table';
 import { DateRangeFilter, enumOptions, FilterSelect } from '@/components/shared/list-filters';
@@ -8,6 +8,7 @@ import { PatientId } from '@/components/shared/patient-id';
 import { serialColumn } from '@/components/shared/serial-column';
 import { StatCard } from '@/components/shared/stat-card';
 import { StatusBadge } from '@/components/shared/status-badge';
+import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 import { useAllBranchesDoctorOptions } from '@redux/features/doctors';
 import { useBranchOptions } from '@redux/features/branches';
 import { useListState, type ListState } from '@/hooks/use-list-state';
@@ -126,10 +127,26 @@ export const branchAppointmentColumns = <
   },
 ];
 
+const deletedActionColumn: ColumnDef<AllBranchesAppointment, unknown> = {
+  id: 'deletedAction',
+  header: 'Action',
+  meta: { align: 'right', hideable: false },
+  cell: ({ row }) => (
+    <div className="text-right leading-tight whitespace-nowrap">
+      <div className="text-xs font-medium text-destructive">Deleted</div>
+      <div className="text-xs">{row.original.deletedByName ?? '—'}</div>
+      <div className="text-xs text-muted-foreground">
+        {row.original.deletedAt ? formatDateTime(row.original.deletedAt) : '—'}
+      </div>
+    </div>
+  ),
+};
+
 export function AllAppointmentsPage() {
   const navigate = useNavigate();
   const { setBranchId } = useAuth();
   const list = useListState({ defaultSort: '-date' });
+  const deletedView = list.filters.deleted === 'true';
   const query = useAllBranchesAppointments(list.query);
   const summary = useAllBranchesAppointmentsSummary(list.query);
   const branches = useBranchOptions(true);
@@ -145,8 +162,27 @@ export function AllAppointmentsPage() {
       <PageHeader
         title="All appointments"
         description="Appointments across every branch. Filter by branch, date and more."
+        actions={
+          <ToggleGroup
+            type="single"
+            variant="outline"
+            value={deletedView ? 'deleted' : 'entries'}
+            onValueChange={(value) =>
+              value && list.setFilter('deleted', value === 'deleted' ? 'true' : undefined)
+            }
+          >
+            <ToggleGroupItem value="entries" className="h-9 px-3" aria-label="Entries">
+              <LayoutList />
+              Entries
+            </ToggleGroupItem>
+            <ToggleGroupItem value="deleted" className="h-9 px-3" aria-label="Deleted">
+              <Trash2 />
+              Deleted
+            </ToggleGroupItem>
+          </ToggleGroup>
+        }
       />
-      <div className="mb-4 grid gap-3 sm:grid-cols-3">
+      <div className={deletedView ? 'hidden' : 'mb-4 grid gap-3 sm:grid-cols-3'}>
         <StatCard
           label="All appointments"
           icon={CalendarCheck}
@@ -167,7 +203,10 @@ export function AllAppointmentsPage() {
         />
       </div>
       <DataTable
-        columns={branchAppointmentColumns<AllBranchesAppointment>(list, query.data?.meta?.total)}
+        columns={[
+          ...branchAppointmentColumns<AllBranchesAppointment>(list, query.data?.meta?.total),
+          ...(deletedView ? [deletedActionColumn] : []),
+        ]}
         data={query.data?.data}
         meta={query.data?.meta}
         list={list}
@@ -175,10 +214,10 @@ export function AllAppointmentsPage() {
         isFetching={query.isFetching}
         error={query.error}
         onRetry={() => void query.refetch()}
-        onRowClick={openAppointment}
+        onRowClick={deletedView ? undefined : openAppointment}
         searchPlaceholder="Patient, phone or number"
         exportFileName="all-appointments"
-        emptyTitle="No appointments match"
+        emptyTitle={deletedView ? 'No deleted appointments' : 'No appointments match'}
         toolbar={
           <>
             <FilterSelect

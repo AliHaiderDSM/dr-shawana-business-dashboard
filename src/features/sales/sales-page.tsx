@@ -1,7 +1,19 @@
 import { productsApi } from '@redux/features/catalog';
 import { useBranchOptions, useInWarehouse } from '@/lib/auth/branches';
 import type { ColumnDef } from '@tanstack/react-table';
-import { Ban, CheckCircle2, Eye, HandCoins, Pencil, Plus, Printer, Trash2, Truck, Undo2 } from 'lucide-react';
+import {
+  Ban,
+  CheckCircle2,
+  Eye,
+  HandCoins,
+  LayoutList,
+  Pencil,
+  Plus,
+  Printer,
+  Trash2,
+  Truck,
+  Undo2,
+} from 'lucide-react';
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router';
 import { toast } from 'sonner';
@@ -14,6 +26,7 @@ import { RowActions } from '@/components/shared/row-actions';
 import { StatusBadge } from '@/components/shared/status-badge';
 import { TruncatedText } from '@/components/shared/truncated-text';
 import { Button } from '@/components/ui/button';
+import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 import { useStaffList } from '@redux/features/staff';
 import { useListState } from '@/hooks/use-list-state';
 import { toastError } from '@/lib/api/errors';
@@ -53,7 +66,8 @@ export function useCanChangeSale() {
 
 export function SalesPage() {
   const navigate = useNavigate();
-  const { can } = useAuth();
+  const { me, can } = useAuth();
+  const canSeeDeleted = me?.role === 'branch_admin' || me?.role === 'super_admin';
   const canChange = useCanChangeSale();
   const inWarehouse = useInWarehouse();
   const branches = useBranchOptions(inWarehouse);
@@ -63,7 +77,10 @@ export function SalesPage() {
     void navigate(path);
   };
   const list = useListState({ defaultSort: '-invoiceSeq' });
-  const query = useSales(list.query);
+  const deletedView = canSeeDeleted && list.filters.deleted === 'true';
+  const salesQuery: Record<string, unknown> = { ...list.query };
+  if (!canSeeDeleted) delete salesQuery.deleted;
+  const query = useSales(salesQuery);
   const cities = useSaleCities();
   const staff = useStaffList({ pageSize: 100 }, can('staff.view'));
   const [remove] = salesApi.useRemove();
@@ -248,7 +265,7 @@ export function SalesPage() {
       accessorKey: 'received',
       meta: { align: 'right' },
       cell: ({ row }) => (
-        <span className="tabular-nums text-success">{formatAmount(row.original.received)}</span>
+        <span className="text-success tabular-nums">{formatAmount(row.original.received)}</span>
       ),
     },
     {
@@ -296,88 +313,103 @@ export function SalesPage() {
           <span className="text-muted-foreground">—</span>
         ),
     },
-    {
-      id: 'actions',
-      header: '',
-      meta: { align: 'right', hideable: false },
-      cell: ({ row }) => {
-        const s = row.original;
-        const online = s.saleType === 'online';
-        return (
-          <RowActions
-            actions={[
-              { label: 'Open', icon: Eye, onSelect: () => open(s) },
-              { label: 'Print bill', icon: Printer, onSelect: () => open(s, `/print/bill/${s.id}`) },
-              {
-                label: 'Approve payment',
-                icon: CheckCircle2,
-                hidden:
-                  s.paymentStatus !== 'awaiting_approval' ||
-                  s.deliveryStatus === 'cancelled' ||
-                  !can('salePayments.update'),
-                onSelect: () =>
-                  approve({ id: s.id })
-                    .unwrap()
-                    .then(() => toast.success(`${s.invoiceNo}: payment approved`))
-                    .catch(toastError),
-              },
-              {
-                label: 'Mark as paid',
-                icon: HandCoins,
-                hidden: Number(s.remaining) <= 0 || !canChange(s, 'update'),
-                onSelect: () => {
-                  setPaying(s);
-                  setPayKey((k) => k + 1);
-                },
-              },
-              {
-                label: 'Edit',
-                icon: Pencil,
-                hidden:
-                  !canChange(s, 'update') ||
-                  s.deliveryStatus === 'returned' ||
-                  s.deliveryStatus === 'cancelled',
-                onSelect: () => void navigate(`/sales/${s.id}/edit`),
-              },
-              {
-                label: 'Dispatch',
-                icon: Truck,
-                separatorBefore: true,
-                hidden:
-                  !online ||
-                  s.deliveryStatus !== 'pending' ||
-                  !can('sales.update') ||
-                  Boolean(s.fulfillmentBranchId),
-                onSelect: () => orders.dispatch(s),
-              },
-              {
-                label: 'Mark returned',
-                icon: Undo2,
-                hidden:
-                  !online ||
-                  (s.deliveryStatus !== 'dispatched' && s.deliveryStatus !== 'delivered') ||
-                  !can('sales.update'),
-                onSelect: () => orders.returned(s),
-              },
-              {
-                label: 'Cancel order',
-                icon: Ban,
-                hidden: !online || s.deliveryStatus !== 'pending' || !canChange(s, 'update'),
-                onSelect: () => orders.cancel(s),
-              },
-              {
-                label: 'Delete',
-                icon: Trash2,
-                destructive: true,
-                separatorBefore: true,
-                hidden: !canChange(s, 'delete'),
-                onSelect: () => setRemoving(s),
-              },
-            ]}
-          />
-        );
-      },
-    },
+    deletedView
+      ? {
+          id: 'deletedAction',
+          header: 'Action',
+          meta: { align: 'right', hideable: false },
+          cell: ({ row }) => (
+            <div className="text-right leading-tight whitespace-nowrap">
+              <div className="text-xs font-medium text-destructive">Deleted</div>
+              <div className="text-xs">{row.original.deletedByName ?? '—'}</div>
+              <div className="text-xs text-muted-foreground">
+                {row.original.deletedAt ? formatDateTime(row.original.deletedAt) : '—'}
+              </div>
+            </div>
+          ),
+        }
+      : {
+          id: 'actions',
+          header: '',
+          meta: { align: 'right', hideable: false },
+          cell: ({ row }) => {
+            const s = row.original;
+            const online = s.saleType === 'online';
+            return (
+              <RowActions
+                actions={[
+                  { label: 'Open', icon: Eye, onSelect: () => open(s) },
+                  { label: 'Print bill', icon: Printer, onSelect: () => open(s, `/print/bill/${s.id}`) },
+                  {
+                    label: 'Approve payment',
+                    icon: CheckCircle2,
+                    hidden:
+                      s.paymentStatus !== 'awaiting_approval' ||
+                      s.deliveryStatus === 'cancelled' ||
+                      !can('salePayments.update'),
+                    onSelect: () =>
+                      approve({ id: s.id })
+                        .unwrap()
+                        .then(() => toast.success(`${s.invoiceNo}: payment approved`))
+                        .catch(toastError),
+                  },
+                  {
+                    label: 'Mark as paid',
+                    icon: HandCoins,
+                    hidden: Number(s.remaining) <= 0 || !canChange(s, 'update'),
+                    onSelect: () => {
+                      setPaying(s);
+                      setPayKey((k) => k + 1);
+                    },
+                  },
+                  {
+                    label: 'Edit',
+                    icon: Pencil,
+                    hidden:
+                      !canChange(s, 'update') ||
+                      s.deliveryStatus === 'returned' ||
+                      s.deliveryStatus === 'cancelled',
+                    onSelect: () => void navigate(`/sales/${s.id}/edit`),
+                  },
+                  {
+                    label: 'Dispatch',
+                    icon: Truck,
+                    separatorBefore: true,
+                    hidden:
+                      !online ||
+                      s.deliveryStatus !== 'pending' ||
+                      !can('sales.update') ||
+                      Boolean(s.fulfillmentBranchId),
+                    onSelect: () => orders.dispatch(s),
+                  },
+                  {
+                    label: 'Mark returned',
+                    icon: Undo2,
+                    hidden:
+                      !online ||
+                      (s.deliveryStatus !== 'dispatched' && s.deliveryStatus !== 'delivered') ||
+                      !can('sales.update'),
+                    onSelect: () => orders.returned(s),
+                  },
+                  {
+                    label: 'Cancel order',
+                    icon: Ban,
+                    hidden: !online || s.deliveryStatus !== 'pending' || !canChange(s, 'update'),
+                    onSelect: () => orders.cancel(s),
+                  },
+                  {
+                    label: 'Delete',
+                    icon: Trash2,
+                    destructive: true,
+                    separatorBefore: true,
+                    hidden: !canChange(s, 'delete'),
+                    onSelect: () => setRemoving(s),
+                  },
+                ]}
+              />
+            );
+          },
+        },
   ];
 
   return (
@@ -386,14 +418,35 @@ export function SalesPage() {
         title="Sales"
         description="Every sale in this branch. Totals cover all matching sales, not just this page."
         actions={
-          can('sales.create') ? (
-            <Button asChild>
-              <Link to="/sales/new">
-                <Plus />
-                Add sale
-              </Link>
-            </Button>
-          ) : null
+          <>
+            {canSeeDeleted ? (
+              <ToggleGroup
+                type="single"
+                variant="outline"
+                value={deletedView ? 'deleted' : 'entries'}
+                onValueChange={(value) =>
+                  value && list.setFilter('deleted', value === 'deleted' ? 'true' : undefined)
+                }
+              >
+                <ToggleGroupItem value="entries" className="h-9 px-3" aria-label="Entries">
+                  <LayoutList />
+                  Entries
+                </ToggleGroupItem>
+                <ToggleGroupItem value="deleted" className="h-9 px-3" aria-label="Deleted">
+                  <Trash2 />
+                  Deleted
+                </ToggleGroupItem>
+              </ToggleGroup>
+            ) : null}
+            {can('sales.create') ? (
+              <Button asChild>
+                <Link to="/sales/new">
+                  <Plus />
+                  Add sale
+                </Link>
+              </Button>
+            ) : null}
+          </>
         }
       />
       {byBranch?.length ? (
@@ -433,8 +486,8 @@ export function SalesPage() {
         onRetry={() => void query.refetch()}
         searchPlaceholder="Invoice, customer or phone"
         exportFileName="sales"
-        onRowClick={(s) => open(s)}
-        emptyTitle="No sales yet"
+        onRowClick={deletedView ? undefined : (s) => open(s)}
+        emptyTitle={deletedView ? 'No deleted sales' : 'No sales yet'}
         dense
         totalsRow={
           totals
