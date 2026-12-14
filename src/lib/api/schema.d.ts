@@ -41137,7 +41137,7 @@ export interface components {
                 /** Format: date-time */
                 proposedAt: string | null;
                 proposalNote: string | null;
-                /** @description The returned label (detail only) */
+                /** @description The returned label */
                 serial?: string | null;
             }[];
             /** Format: uuid */
@@ -42083,6 +42083,11 @@ export interface components {
             }[];
             /** @description Labels sent (detail only) */
             serials?: string[];
+            /** @description Labels sent, per product (list only) */
+            labels?: {
+                name: string;
+                serials: string[];
+            }[];
             /** @example 10.000 */
             totalQty: string;
             /** Format: uuid */

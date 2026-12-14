@@ -15,6 +15,7 @@ import { useAuth } from '@/lib/auth/auth-context';
 import { formatDate, formatMoney, formatQuantity } from '@/lib/format';
 import { useReturns, type SaleReturn } from '@redux/features/returns';
 import { DISPOSITION_LABELS, REASON_LABELS } from './constants';
+import { formatLabels, LabelsCell } from './labels-cell';
 import { ReturnFormSheet } from './return-form-sheet';
 import { TruncatedText } from '@/components/shared/truncated-text';
 
@@ -47,6 +48,16 @@ function ReturnsTab({ onCreate }: { onCreate: () => void }) {
       merged.set(name, (merged.get(name) ?? 0) + Number(item.qty));
     }
     return [...merged].map(([name, qty]) => ({ name, qty }));
+  };
+
+  const labelsOf = (items: SaleReturn['items']) => {
+    const grouped = new Map<string, string[]>();
+    for (const item of items) {
+      if (!item.serial) continue;
+      const name = item.product?.name ?? 'Product';
+      grouped.set(name, [...(grouped.get(name) ?? []), item.serial]);
+    }
+    return [...grouped].map(([name, serials]) => ({ name, serials }));
   };
 
   const columns: ColumnDef<SaleReturn, unknown>[] = [
@@ -107,6 +118,12 @@ function ReturnsTab({ onCreate }: { onCreate: () => void }) {
           ))}
         </ul>
       ),
+    },
+    {
+      id: 'labels',
+      header: 'Labels',
+      accessorFn: (r) => formatLabels(labelsOf(r.items)),
+      cell: ({ row }) => <LabelsCell labels={labelsOf(row.original.items)} />,
     },
     {
       id: 'totalQty',

@@ -499,6 +499,7 @@ export function GdnReportPage() {
           'Customer',
           'Booked at',
           'Items',
+          'Labels',
           'Pieces',
           'Amount',
           'Received',
@@ -518,6 +519,7 @@ export function GdnReportPage() {
           o.customer.name,
           o.bookedAt?.name ?? o.bookedAt?.code ?? null,
           o.items.map((i) => `${i.name} x ${i.qty}`).join(', '),
+          (o.labels ?? []).map((l) => `${l.name}: ${l.serials.join(', ')}`).join('; ') || null,
           pieces([o]),
           Number(o.total),
           Number(o.received),
@@ -537,6 +539,7 @@ export function GdnReportPage() {
         [],
         [
           'Total',
+          null,
           null,
           null,
           null,

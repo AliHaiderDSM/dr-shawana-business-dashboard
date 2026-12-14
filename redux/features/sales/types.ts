@@ -179,6 +179,7 @@ export interface GdnOrder {
   customer: { name: string | null; phone: string | null };
   bookedAt: { code: string; name: string | null } | null;
   items: { name: string; qty: string }[];
+  labels?: { name: string; serials: string[] }[];
 }
 
 export interface GdnQuery {

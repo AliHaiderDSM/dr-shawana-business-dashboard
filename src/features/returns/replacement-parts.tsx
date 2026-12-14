@@ -49,6 +49,7 @@ import {
   type SaleReturn,
 } from '@redux/features/returns';
 import { REASON_LABELS } from './constants';
+import { formatLabels, LabelsCell } from './labels-cell';
 import { TruncatedText } from '@/components/shared/truncated-text';
 
 export const REPLACEMENT_STATUS_LABELS: Record<ReplacementStatus, string> = {
@@ -863,6 +864,12 @@ function ReplacementsTable() {
           ))}
         </ul>
       ),
+    },
+    {
+      id: 'labels',
+      header: 'Labels',
+      accessorFn: (r) => formatLabels(r.labels),
+      cell: ({ row }) => <LabelsCell labels={row.original.labels} />,
     },
     {
       id: 'status',
