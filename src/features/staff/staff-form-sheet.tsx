@@ -192,7 +192,7 @@ export function StaffFormSheet({
               control={form.control}
               name="canBookAppointments"
               label="Can book appointments"
-              description="When off, this doctor cannot book new appointments. Front desk and other staff are not affected."
+              description="When off, this doctor cannot book new appointments."
             />
           ) : null}
           {staff ? null : (
