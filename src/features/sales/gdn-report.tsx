@@ -183,9 +183,7 @@ function OrderSheet({ order, onClose }: { order: GdnOrder | null; onClose: () =>
                 <dt className="text-muted-foreground">Status</dt>
                 <dd>
                   <Status order={order} />
-                  {order.returned ? (
-                    <div className="mt-1 text-xs text-muted-foreground">Returned: not counted in totals</div>
-                  ) : null}
+                  {order.returned ? <div className="mt-1 text-xs text-muted-foreground">Returned</div> : null}
                 </dd>
                 <dt className="text-muted-foreground">GDN</dt>
                 <dd className="font-mono text-xs">{order.gdnNo ?? '—'}</dd>
@@ -485,7 +483,6 @@ export function GdnReportPage() {
   const exportExcel = () => {
     if (!data) return;
     const exportOrders = orders.filter((o) => o.status === 'dispatched' && (!day || o.date === day));
-    const exportCounted = exportOrders.filter((o) => !o.returned);
     const xdate = (iso: string | null | undefined) => (iso ? new Date(`${iso}T00:00:00`) : null);
     downloadXlsx(
       [
@@ -534,7 +531,7 @@ export function GdnReportPage() {
                 ? 'Dispatched'
                 : o.status === 'cancelled'
                   ? 'Cancelled'
-                  : 'Waiting') + (o.returned ? ' · returned, not counted' : ''),
+                  : 'Waiting') + (o.returned ? ' · returned' : ''),
             xdate(o.dispatchedOn),
             o.waitingDays,
           ],
@@ -570,18 +567,18 @@ export function GdnReportPage() {
           null,
           null,
           null,
-          pieces(exportCounted),
-          exportCounted.reduce((sum, o) => sum + Number(o.total), 0),
-          exportCounted.reduce((sum, o) => sum + Number(o.received), 0),
-          exportCounted.reduce((sum, o) => sum + Number(o.remaining), 0),
+          pieces(exportOrders),
+          exportOrders.reduce((sum, o) => sum + Number(o.total), 0),
+          exportOrders.reduce((sum, o) => sum + Number(o.received), 0),
+          exportOrders.reduce((sum, o) => sum + Number(o.remaining), 0),
         ],
       ],
       single ? `gdn-report-${from}` : `gdn-report-${from}-to-${to}`,
       'GDN',
     );
   };
-  const counted = rows.filter((o) => !o.returned);
-  const returnedCount = rows.length - counted.length;
+  const counted = rows;
+  const returnedCount = rows.filter((o) => o.returned).length;
   const total = counted.reduce((sum, o) => sum + Number(o.total), 0);
   const received = counted.reduce((sum, o) => sum + Number(o.received), 0);
   const remaining = counted.reduce((sum, o) => sum + Number(o.remaining), 0);
@@ -866,6 +863,7 @@ export function GdnReportPage() {
                 {periodName}
                 {product ? ` · ${product}` : ''} · {s.opening} from earlier days + {s.newOrders} booked ·{' '}
                 {s.dispatched} dispatched · {s.closing} still waiting
+                {returnedCount ? ` · ${returnedCount} returned` : ''}
               </div>
             </div>
           </div>
@@ -1065,12 +1063,9 @@ export function GdnReportPage() {
                           className={cn(
                             'cursor-pointer border-b align-top transition-colors last:border-b-0 hover:bg-muted/40 print:table-row print:break-inside-avoid',
                             o.status === 'cancelled' && 'text-muted-foreground',
-                            o.returned &&
-                              'bg-muted/60 text-muted-foreground [&>td:not(:last-child)]:opacity-60',
                             !onPage(index) && 'hidden',
                           )}
                           style={o.returned ? undefined : tint(o.date, 5)}
-                          title={o.returned ? 'Returned: not counted in the totals' : undefined}
                         >
                           <td
                             className="py-2.5 pr-2 pl-4 text-muted-foreground tabular-nums"
@@ -1137,17 +1132,13 @@ export function GdnReportPage() {
                             </ul>
                           </td>
                           <td className="px-3 py-2.5 text-center whitespace-nowrap tabular-nums">
-                            <div className={cn('font-medium', o.returned && 'line-through')}>
-                              {formatAmount(o.total)}
-                            </div>
+                            <div className="font-medium">{formatAmount(o.total)}</div>
                             <div className="mt-0.5 print:hidden">
                               <StatusBadge tone={pay.tone}>{pay.label}</StatusBadge>
                             </div>
                           </td>
                           <td className="px-3 py-2.5 text-center whitespace-nowrap tabular-nums">
-                            <div className={cn('font-medium', o.returned && 'line-through')}>
-                              {formatAmount(o.received)}
-                            </div>
+                            <div className="font-medium">{formatAmount(o.received)}</div>
                             {Number(o.remaining) > 0 ? (
                               <div className="mt-0.5 text-xs text-destructive">
                                 {formatAmount(o.remaining)} left
@@ -1156,11 +1147,6 @@ export function GdnReportPage() {
                           </td>
                           <td className="px-3 py-2.5 text-center">
                             <Status order={o} />
-                            {o.returned ? (
-                              <div className="mt-1.5 text-xs text-muted-foreground">
-                                Not counted in totals
-                              </div>
-                            ) : null}
                           </td>
                         </tr>
                       );
@@ -1175,7 +1161,7 @@ export function GdnReportPage() {
                         {returnedCount ? (
                           <span className="font-normal text-muted-foreground">
                             {' '}
-                            · {returnedCount} returned, not counted
+                            · {returnedCount} returned
                           </span>
                         ) : null}
                         {product
