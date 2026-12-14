@@ -21,7 +21,6 @@ const HEADER = [
   'Labels',
   'Qty',
   'Unit price',
-  'Gross amount',
   'Discount',
   'Actual amount',
   'Received',
@@ -44,19 +43,13 @@ interface Head {
 interface Line {
   product: string;
   labels: string[];
-  qty: number;
+  qty: number | null;
   unitPrice: number | null;
-  gross: number | null;
   discount: number | null;
   actual: number | null;
 }
 
-interface Total {
-  label: string;
-  qty: number;
-  gross: number | null;
-  discount: number | null;
-  actual: number | null;
+interface Amounts {
   received: number | null;
   remaining: number | null;
   refund: number | null;
@@ -68,7 +61,7 @@ const num = (value: string | number | null | undefined) =>
 
 const day = (iso: string | null | undefined) => (iso ? new Date(`${iso.slice(0, 10)}T00:00:00`) : null);
 
-function block(head: Head, lines: Line[], total: Total): Row[] {
+function block(head: Head, lines: Line[], amounts: Amounts): Row[] {
   const headCells: Row = [
     head.entry,
     head.no,
@@ -80,35 +73,19 @@ function block(head: Head, lines: Line[], total: Total): Row[] {
     head.reason,
   ];
   const blank: Row = headCells.map(() => null);
+  const amountCells: Row = [amounts.received, amounts.remaining, amounts.refund, amounts.status];
+  const noAmounts: Row = amountCells.map(() => null);
   const rows = lines.map((line, index): Row => [
     ...(index === 0 ? headCells : blank),
     line.product,
     line.labels.join(', ') || null,
     line.qty,
     line.unitPrice,
-    line.gross,
     line.discount,
     line.actual,
-    null,
-    null,
-    null,
-    null,
+    ...(index === 0 ? amountCells : noAmounts),
   ]);
-  if (rows.length === 0) rows.push([...headCells, ...Array<CellValue>(11).fill(null)]);
-  rows.push([
-    ...blank,
-    total.label,
-    null,
-    total.qty,
-    null,
-    total.gross,
-    total.discount,
-    total.actual,
-    total.received,
-    total.remaining,
-    total.refund,
-    total.status,
-  ]);
+  if (rows.length === 0) rows.push([...headCells, null, null, null, null, null, null, ...amountCells]);
   return rows;
 }
 
@@ -133,7 +110,6 @@ function saleBlock(sale: SaleReturn['sale'], summary: Summary | undefined): Row[
     labels: l.labels,
     qty: Number(l.qty),
     unitPrice: num(l.unitPrice),
-    gross: num(l.grossAmount),
     discount: num(l.discount),
     actual: num(l.lineTotal),
   }));
@@ -141,19 +117,13 @@ function saleBlock(sale: SaleReturn['sale'], summary: Summary | undefined): Row[
     lines.push({
       product: 'Sale discount',
       labels: [],
-      qty: 0,
+      qty: null,
       unitPrice: null,
-      gross: null,
       discount: num(summary.saleDiscount),
       actual: -Number(summary.saleDiscount),
     });
   }
   return block(saleHead(sale, summary), lines, {
-    label: 'Sale total',
-    qty: num(summary?.totalQty) ?? 0,
-    gross: num(summary?.grossAmount),
-    discount: num(summary?.discountTotal),
-    actual: num(summary?.total),
     received: num(summary?.received),
     remaining: num(summary?.remaining),
     refund: null,
@@ -164,7 +134,7 @@ function saleBlock(sale: SaleReturn['sale'], summary: Summary | undefined): Row[
   });
 }
 
-function netUnit(summary: Summary | undefined, productId: string, name: string | undefined) {
+function netUnit(summary: Summary | undefined, productId: string, name: string) {
   const line =
     summary?.lines.find((l) => l.productId === productId) ?? summary?.lines.find((l) => l.name === name);
   if (!line || !Number(line.qty)) return null;
@@ -176,35 +146,25 @@ function valuedLines(
   items: { productId: string; product?: { name: string } | null; qty: string }[],
   labelsOf: (productId: string, name: string) => string[],
 ): Line[] {
-  const merged = new Map<string, Line & { productId: string }>();
+  const merged = new Map<string, { productId: string; name: string; qty: number }>();
   for (const item of items) {
     const name = item.product?.name ?? 'Product';
-    const line = merged.get(item.productId) ?? {
-      productId: item.productId,
-      product: name,
-      labels: labelsOf(item.productId, name),
-      qty: 0,
-      unitPrice: null,
-      gross: null,
-      discount: null,
-      actual: null,
-    };
+    const line = merged.get(item.productId) ?? { productId: item.productId, name, qty: 0 };
     line.qty += Number(item.qty);
     merged.set(item.productId, line);
   }
-  return [...merged.values()].map(({ productId, ...line }) => {
-    const unit = netUnit(summary, productId, line.product);
-    const value = unit === null ? null : Math.round(unit * line.qty * 100) / 100;
+  return [...merged.values()].map(({ productId, name, qty }) => {
+    const unit = netUnit(summary, productId, name);
     return {
-      ...line,
+      product: name,
+      labels: labelsOf(productId, name),
+      qty,
       unitPrice: unit === null ? null : Math.round(unit * 100) / 100,
-      gross: value,
-      actual: value,
+      discount: null,
+      actual: unit === null ? null : Math.round(unit * qty * 100) / 100,
     };
   });
 }
-
-const sumOf = (lines: Line[], key: 'qty' | 'actual') => lines.reduce((sum, l) => sum + (l[key] ?? 0), 0);
 
 export function exportReturnsExcel(returns: SaleReturn[], filename = 'returns') {
   const rows: Row[] = [];
@@ -225,11 +185,6 @@ export function exportReturnsExcel(returns: SaleReturn[], filename = 'returns') 
         },
         lines,
         {
-          label: 'Return total',
-          qty: sumOf(lines, 'qty'),
-          gross: sumOf(lines, 'actual'),
-          discount: null,
-          actual: sumOf(lines, 'actual'),
           received: null,
           remaining: null,
           refund: num(r.refundAmount),
@@ -246,7 +201,7 @@ export function exportReplacementsExcel(replacements: SaleReplacement[], filenam
   const rows: Row[] = [];
   for (const r of replacements) {
     const summary = r.saleSummary;
-    const sale = r.sale ? { ...r.sale, patient: r.sale.patient } : null;
+    const sale = r.sale as SaleReturn['sale'];
     const lines = valuedLines(summary, r.items, (_productId, name) =>
       (r.labels ?? []).filter((l) => l.name === name).flatMap((l) => l.serials),
     );
@@ -255,10 +210,10 @@ export function exportReplacementsExcel(replacements: SaleReplacement[], filenam
       .flatMap((l) => l.serials);
     if (leftover.length && lines[0]) lines[0].labels = [...lines[0].labels, ...leftover];
     rows.push(
-      ...saleBlock(sale as SaleReturn['sale'], summary),
+      ...saleBlock(sale, summary),
       ...block(
         {
-          ...saleHead(sale as SaleReturn['sale'], summary),
+          ...saleHead(sale, summary),
           entry: 'Replacement',
           no: r.replacementNo,
           date: r.date,
@@ -266,11 +221,6 @@ export function exportReplacementsExcel(replacements: SaleReplacement[], filenam
         },
         lines,
         {
-          label: 'Replacement total',
-          qty: sumOf(lines, 'qty'),
-          gross: sumOf(lines, 'actual'),
-          discount: null,
-          actual: sumOf(lines, 'actual'),
           received: null,
           remaining: null,
           refund: null,
