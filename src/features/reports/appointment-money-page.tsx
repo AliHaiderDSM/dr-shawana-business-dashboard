@@ -363,15 +363,9 @@ function exportRows(
 }
 
 export function AppointmentMoneyPage() {
-  const { me, isSuperAdmin } = useAuth();
-  const canView =
-    isSuperAdmin ||
-    me?.role === 'branch_admin' ||
-    me?.role === 'accountant' ||
-    me?.role === 'payment_approver' ||
-    me?.profile?.canBookAllBranches === true;
+  const { isSuperAdmin } = useAuth();
   const [params, setParams] = useSearchParams();
-  const branches = useBranchOptions(canView);
+  const branches = useBranchOptions(isSuperAdmin);
   const selling = (branches.data ?? []).filter((b) => b.kind === 'branch');
   const today = isoDate();
   const viewParam = params.get('view');
@@ -383,7 +377,7 @@ export function AppointmentMoneyPage() {
   const to = view === 'day' ? date : monthEnd(month);
   const report = useGetAppointmentMoneyQuery(
     view === 'all' ? { all: 'true', branchId } : { from, to, branchId },
-    { skip: !canView },
+    { skip: !isSuperAdmin },
   );
   const [tab, setTab] = useState<Tab>('all');
   const [page, setPage] = useState(1);
@@ -444,7 +438,7 @@ export function AppointmentMoneyPage() {
   const advanceCount = countOf(data?.rows ?? [], 'advance');
   const saleCount = countOf(data?.rows ?? [], 'sale');
 
-  if (!canView) return <Navigate to="/" replace />;
+  if (!isSuperAdmin) return <Navigate to="/" replace />;
 
   return (
     <div className="space-y-6 [-webkit-print-color-adjust:exact] [print-color-adjust:exact] print:space-y-3">

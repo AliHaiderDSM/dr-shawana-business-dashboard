@@ -38,6 +38,7 @@ export interface ReportDef {
   serial?: boolean;
   exportQuery?: Record<string, string>;
   rowView?: 'sale' | 'appointment';
+  allBranchesForAppointmentAccess?: boolean;
 }
 
 const roles =
@@ -171,6 +172,7 @@ export const REPORTS: ReportDef[] = [
     group: 'Clinic',
     allowed: permission('appointmentPayments.view'),
     rowView: 'appointment',
+    allBranchesForAppointmentAccess: true,
     filters: [
       source('doctorId', 'Doctor', 'doctors'),
       STATUS,

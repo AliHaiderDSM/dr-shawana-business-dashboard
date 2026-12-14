@@ -1,4 +1,10 @@
-export type CellValue = string | number | null | undefined;
+export type CellValue = string | number | Date | null | undefined;
+
+function excelSerial(date: Date) {
+  return Math.floor(
+    (Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()) - Date.UTC(1899, 11, 30)) / 86_400_000,
+  );
+}
 
 const NUMERIC = /^-?(0|[1-9]\d{0,14})(\.\d+)?$/;
 const encoder = new TextEncoder();
@@ -89,6 +95,7 @@ function columnName(index: number) {
 function cell(value: CellValue, ref: string, header: boolean) {
   const style = header ? ' s="1"' : '';
   if (value === null || value === undefined || value === '') return `<c r="${ref}"${style}/>`;
+  if (value instanceof Date) return `<c r="${ref}" s="2"><v>${excelSerial(value)}</v></c>`;
   if (typeof value === 'number' || (!header && NUMERIC.test(value)))
     return `<c r="${ref}"${style}><v>${Number(value)}</v></c>`;
   return `<c r="${ref}"${style} t="inlineStr"><is><t xml:space="preserve">${escapeXml(value)}</t></is></c>`;
@@ -98,7 +105,8 @@ function sheetXml(rows: CellValue[][]) {
   const widths = new Map<number, number>();
   for (const row of rows)
     row.forEach((value, i) => {
-      const length = value === null || value === undefined ? 0 : String(value).length;
+      const length =
+        value === null || value === undefined ? 0 : value instanceof Date ? 11 : String(value).length;
       widths.set(i, Math.max(widths.get(i) ?? 8, Math.min(length + 2, 60)));
     });
   const cols = [...widths.entries()]
@@ -122,12 +130,14 @@ function sheetXml(rows: CellValue[][]) {
 const STYLES =
   '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
   '<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">' +
+  '<numFmts count="1"><numFmt numFmtId="164" formatCode="dd/mm/yyyy"/></numFmts>' +
   '<fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font></fonts>' +
   '<fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills>' +
   '<borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders>' +
   '<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>' +
-  '<cellXfs count="2"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>' +
-  '<xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/></cellXfs>' +
+  '<cellXfs count="3"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>' +
+  '<xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/>' +
+  '<xf numFmtId="164" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/></cellXfs>' +
   '</styleSheet>';
 
 export function buildXlsx(rows: CellValue[][], sheetName = 'Sheet1') {

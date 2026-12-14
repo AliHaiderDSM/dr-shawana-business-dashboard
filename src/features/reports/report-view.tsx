@@ -284,9 +284,16 @@ function ReportBody({ report, standalone }: { report: ReportDef; standalone?: bo
   const canViewRow =
     report.rowView &&
     (me?.role === 'super_admin' || me?.role === 'accountant' || me?.role === 'payment_approver');
-  const branches = useBranchOptions(isSuperAdmin);
+  const allBranchesFilter =
+    isSuperAdmin ||
+    (Boolean(report.allBranchesForAppointmentAccess) &&
+      (me?.role === 'branch_admin' ||
+        me?.role === 'accountant' ||
+        me?.role === 'payment_approver' ||
+        me?.profile?.canBookAllBranches === true));
+  const branches = useBranchOptions(allBranchesFilter);
   const superAdminStock = (branches.data ?? []).find((b) => b.kind === 'warehouse')?.id;
-  const sourceBranch = isSuperAdmin ? (list.filters.branchId ?? superAdminStock) : undefined;
+  const sourceBranch = allBranchesFilter ? (list.filters.branchId ?? superAdminStock) : undefined;
   const branchOptions = (branches.data ?? [])
     .filter((b) => b.kind === 'branch')
     .map((b) => ({ value: b.id, label: `${b.name} · ${b.code}` }));
@@ -366,7 +373,7 @@ function ReportBody({ report, standalone }: { report: ReportDef; standalone?: bo
             emptyDescription="Change the dates or filters."
             toolbar={
               <>
-                {isSuperAdmin ? (
+                {allBranchesFilter ? (
                   <FilterSelect
                     list={list}
                     name="branchId"

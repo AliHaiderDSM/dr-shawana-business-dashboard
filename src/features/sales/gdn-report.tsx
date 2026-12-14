@@ -483,11 +483,9 @@ export function GdnReportPage() {
   const onPage = (index: number) => Math.floor(index / pageSize) + 1 === pageNow;
   const exportExcel = () => {
     if (!data) return;
-    const sameDay = (o: GdnOrder) =>
-      rows
-        .filter((x) => x.date === o.date)
-        .map((x) => srOf.get(x.id) ?? 0)
-        .sort((a, b) => a - b);
+    const exportOrders = orders.filter((o) => o.status === 'dispatched' && (!day || o.date === day));
+    const exportCounted = exportOrders.filter((o) => !o.returned);
+    const xdate = (iso: string | null | undefined) => (iso ? new Date(`${iso}T00:00:00`) : null);
     downloadXlsx(
       [
         [`GDN report · ${data.branch.name} · ${periodName}`],
@@ -495,7 +493,6 @@ export function GdnReportPage() {
         [
           'Sr.',
           'Booked on',
-          'Orders that day',
           'Order',
           'GDN',
           'Type',
@@ -512,36 +509,31 @@ export function GdnReportPage() {
           'Dispatched on',
           'Days since booking',
         ],
-        ...rows.map((o) => {
-          const sr = srOf.get(o.id) ?? 0;
-          const group = sameDay(o);
-          return [
-            sr,
-            o.date,
-            group.length,
-            o.invoiceNo,
-            o.gdnNo,
-            o.saleType === 'office' ? 'Office' : 'Online',
-            o.customer.name,
-            o.bookedAt?.name ?? o.bookedAt?.code ?? null,
-            o.items.map((i) => `${i.name} x ${i.qty}`).join(', '),
-            pieces([o]),
-            Number(o.total),
-            Number(o.received),
-            Number(o.remaining),
-            (PAYMENT[o.paymentStatus] ?? { label: o.paymentStatus }).label,
-            o.lastPaidOn,
-            (o.saleType === 'office'
-              ? 'Handed over'
-              : o.status === 'dispatched'
-                ? 'Dispatched'
-                : o.status === 'cancelled'
-                  ? 'Cancelled'
-                  : 'Waiting') + (o.returned ? ' · returned, not counted' : ''),
-            o.dispatchedOn,
-            o.waitingDays,
-          ];
-        }),
+        ...exportOrders.map((o, index) => [
+          index + 1,
+          xdate(o.date),
+          o.invoiceNo,
+          o.gdnNo,
+          o.saleType === 'office' ? 'Office' : 'Online',
+          o.customer.name,
+          o.bookedAt?.name ?? o.bookedAt?.code ?? null,
+          o.items.map((i) => `${i.name} x ${i.qty}`).join(', '),
+          pieces([o]),
+          Number(o.total),
+          Number(o.received),
+          Number(o.remaining),
+          (PAYMENT[o.paymentStatus] ?? { label: o.paymentStatus }).label,
+          xdate(o.lastPaidOn),
+          (o.saleType === 'office'
+            ? 'Handed over'
+            : o.status === 'dispatched'
+              ? 'Dispatched'
+              : o.status === 'cancelled'
+                ? 'Cancelled'
+                : 'Waiting') + (o.returned ? ' · returned, not counted' : ''),
+          xdate(o.dispatchedOn),
+          o.waitingDays,
+        ]),
         [],
         [
           'Total',
@@ -552,11 +544,10 @@ export function GdnReportPage() {
           null,
           null,
           null,
-          null,
-          pieces(rows.filter((o) => !o.returned)),
-          total,
-          received,
-          remaining,
+          pieces(exportCounted),
+          exportCounted.reduce((sum, o) => sum + Number(o.total), 0),
+          exportCounted.reduce((sum, o) => sum + Number(o.received), 0),
+          exportCounted.reduce((sum, o) => sum + Number(o.remaining), 0),
         ],
       ],
       single ? `gdn-report-${from}` : `gdn-report-${from}-to-${to}`,

@@ -36,7 +36,7 @@ export function SidebarNav({ collapsed, onNavigate }: { collapsed?: boolean; onN
   const inWarehouse = useInWarehouse();
   const inDispatch = useInDispatch();
   const hasDispatch = useHasDispatch();
-  const groups = visibleMenu(can, isSuperAdmin, me?.role, inWarehouse, { inDispatch, hasDispatch }, me?.profile?.canBookAllBranches === true);
+  const groups = visibleMenu(can, isSuperAdmin, me?.role, inWarehouse, { inDispatch, hasDispatch });
   const { pathname } = useLocation();
   const activeKey = pathname === '/' ? 'dashboard' : findMenuItem(pathname)?.key;
   const badges = useSidebarBadges(Boolean(me));
