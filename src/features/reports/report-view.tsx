@@ -282,7 +282,8 @@ function ReportBody({ report, standalone }: { report: ReportDef; standalone?: bo
   const [downloading, setDownloading] = useState(false);
   const { isSuperAdmin, me } = useAuth();
   const canViewRow =
-    report.rowView && (me?.role === 'super_admin' || me?.role === 'accountant');
+    report.rowView &&
+    (me?.role === 'super_admin' || me?.role === 'accountant' || me?.role === 'payment_approver');
   const branches = useBranchOptions(isSuperAdmin);
   const superAdminStock = (branches.data ?? []).find((b) => b.kind === 'warehouse')?.id;
   const sourceBranch = isSuperAdmin ? (list.filters.branchId ?? superAdminStock) : undefined;
