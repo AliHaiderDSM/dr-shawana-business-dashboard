@@ -34,6 +34,7 @@ import { useAuth } from '@/lib/auth/auth-context';
 import { branchStore } from '@/lib/auth/session';
 import { cn } from '@/lib/utils';
 import { TraceNumber } from '@/features/trace/trace-page';
+import { formatLabels, LabelsCell, replacementState } from '@/features/returns/labels-cell';
 import {
   formatAmount,
   formatCount,
@@ -175,6 +176,12 @@ export function SalesPage() {
           ))}
         </ul>
       ),
+    },
+    {
+      id: 'labels',
+      header: 'Labels',
+      accessorFn: (s) => formatLabels(s.labels),
+      cell: ({ row }) => <LabelsCell labels={row.original.labels} />,
     },
     {
       id: 'type',
@@ -486,6 +493,20 @@ export function SalesPage() {
         onRetry={() => void query.refetch()}
         searchPlaceholder="Invoice, customer or phone"
         exportFileName="sales"
+        exportRows={(s, own) => [
+          own,
+          ...(s.replacements ?? []).map((r) => ({
+            invoiceNo: r.replacementNo,
+            branch: own.branch ?? null,
+            date: r.date,
+            customer: own.customer ?? null,
+            products: r.products,
+            labels: formatLabels(r.labels) || null,
+            type: 'Replacement',
+            qty: Number(r.totalQty),
+            delivery: replacementState(r.status),
+          })),
+        ]}
         onRowClick={deletedView ? undefined : (s) => open(s)}
         emptyTitle={deletedView ? 'No deleted sales' : 'No sales yet'}
         dense

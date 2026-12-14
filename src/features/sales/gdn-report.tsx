@@ -35,6 +35,7 @@ import { useAuth } from '@/lib/auth/auth-context';
 import { useBranchOptions } from '@/lib/auth/branches';
 import { formatAmount, formatCount, formatDate, formatDateTime, formatMoney, isoDate } from '@/lib/format';
 import { downloadXlsx } from '@/lib/xlsx';
+import { formatLabels, replacementState } from '@/features/returns/labels-cell';
 import { cn } from '@/lib/utils';
 import logo from '@/assets/logo-hd.png';
 import {
@@ -510,31 +511,53 @@ export function GdnReportPage() {
           'Dispatched on',
           'Days since booking',
         ],
-        ...exportOrders.map((o, index) => [
-          index + 1,
-          xdate(o.date),
-          o.invoiceNo,
-          o.gdnNo,
-          o.saleType === 'office' ? 'Office' : 'Online',
-          o.customer.name,
-          o.bookedAt?.name ?? o.bookedAt?.code ?? null,
-          o.items.map((i) => `${i.name} x ${i.qty}`).join(', '),
-          (o.labels ?? []).map((l) => `${l.name}: ${l.serials.join(', ')}`).join('; ') || null,
-          pieces([o]),
-          Number(o.total),
-          Number(o.received),
-          Number(o.remaining),
-          (PAYMENT[o.paymentStatus] ?? { label: o.paymentStatus }).label,
-          xdate(o.lastPaidOn),
-          (o.saleType === 'office'
-            ? 'Handed over'
-            : o.status === 'dispatched'
-              ? 'Dispatched'
-              : o.status === 'cancelled'
-                ? 'Cancelled'
-                : 'Waiting') + (o.returned ? ' · returned, not counted' : ''),
-          xdate(o.dispatchedOn),
-          o.waitingDays,
+        ...exportOrders.flatMap((o, index) => [
+          [
+            index + 1,
+            xdate(o.date),
+            o.invoiceNo,
+            o.gdnNo,
+            o.saleType === 'office' ? 'Office' : 'Online',
+            o.customer.name,
+            o.bookedAt?.name ?? o.bookedAt?.code ?? null,
+            o.items.map((i) => `${i.name} x ${i.qty}`).join(', '),
+            formatLabels(o.labels) || null,
+            pieces([o]),
+            Number(o.total),
+            Number(o.received),
+            Number(o.remaining),
+            (PAYMENT[o.paymentStatus] ?? { label: o.paymentStatus }).label,
+            xdate(o.lastPaidOn),
+            (o.saleType === 'office'
+              ? 'Handed over'
+              : o.status === 'dispatched'
+                ? 'Dispatched'
+                : o.status === 'cancelled'
+                  ? 'Cancelled'
+                  : 'Waiting') + (o.returned ? ' · returned, not counted' : ''),
+            xdate(o.dispatchedOn),
+            o.waitingDays,
+          ],
+          ...(o.replacements ?? []).map((r) => [
+            null,
+            xdate(r.date),
+            r.replacementNo,
+            null,
+            'Replacement',
+            o.customer.name,
+            null,
+            r.products,
+            formatLabels(r.labels) || null,
+            Number(r.totalQty),
+            null,
+            null,
+            null,
+            null,
+            null,
+            replacementState(r.status),
+            xdate(r.sentOn),
+            null,
+          ]),
         ]),
         [],
         [

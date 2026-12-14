@@ -9,6 +9,8 @@ export type SaleListItem = Omit<Sale, 'items' | 'payments'> & {
   refund: string;
   returns: number;
   returnedQty: string;
+  labels?: string[];
+  replacements?: SaleReplacementLine[];
   enteredBy: string | null;
   deletedAt?: string | null;
   deletedByName?: string | null;
@@ -180,6 +182,19 @@ export interface GdnOrder {
   bookedAt: { code: string; name: string | null } | null;
   items: { name: string; qty: string }[];
   labels?: { name: string; serials: string[] }[];
+  replacements?: SaleReplacementLine[];
+}
+
+export interface SaleReplacementLine {
+  id: string;
+  replacementNo: string;
+  date: string;
+  status: string;
+  sentOn: string | null;
+  reason: string;
+  products: string | null;
+  labels: string[];
+  totalQty: string;
 }
 
 export interface GdnQuery {

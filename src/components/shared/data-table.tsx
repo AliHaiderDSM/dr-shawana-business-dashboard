@@ -63,6 +63,7 @@ interface DataTableProps<T> {
   emptyAction?: ReactNode;
   exportFileName?: string;
   onExport?: () => void;
+  exportRows?: (row: T, own: Record<string, CellValue>) => Record<string, CellValue>[];
   columnsMenu?: boolean;
   onRowClick?: (row: T) => void;
   getRowId?: (row: T) => string;
@@ -101,6 +102,7 @@ export function DataTable<T>({
   emptyAction,
   exportFileName,
   onExport,
+  exportRows,
   columnsMenu,
   onRowClick,
   getRowId,
@@ -158,12 +160,16 @@ export function DataTable<T>({
   function exportExcel() {
     const visible = table.getVisibleLeafColumns().filter((c) => c.id !== 'actions' && c.id !== 'pick');
     const header = visible.map((c) => (typeof c.columnDef.header === 'string' ? c.columnDef.header : c.id));
-    const rows = table.getRowModel().rows.map((row) =>
-      visible.map((c) => {
-        const exportValue = (c.columnDef.meta as ColumnMeta | undefined)?.exportValue;
-        return exportCell(exportValue ? exportValue(row.original) : row.getValue(c.id));
-      }),
-    );
+    const rows = table.getRowModel().rows.flatMap((row) => {
+      const own = Object.fromEntries(
+        visible.map((c) => {
+          const exportValue = (c.columnDef.meta as ColumnMeta | undefined)?.exportValue;
+          return [c.id, exportCell(exportValue ? exportValue(row.original) : row.getValue(c.id))];
+        }),
+      );
+      const out = exportRows ? exportRows(row.original, own) : [own];
+      return out.map((cells) => visible.map((c) => cells[c.id] ?? null));
+    });
     downloadXlsx([header, ...rows], exportFileName ?? 'export');
   }
 

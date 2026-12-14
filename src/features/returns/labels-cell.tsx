@@ -3,20 +3,24 @@ export interface ProductLabels {
   serials: string[];
 }
 
-export function formatLabels(labels: ProductLabels[] | null | undefined) {
-  return (labels ?? []).map((l) => `${l.name}: ${l.serials.join(', ')}`).join('; ');
+const REPLACEMENT_STATES: Record<string, string> = {
+  pending_approval: 'Replacement · waiting for approval',
+  approved: 'Replacement · approved, not sent',
+  rejected: 'Replacement · rejected',
+  sent: 'Replacement · sent',
+};
+
+export function replacementState(status: string) {
+  return REPLACEMENT_STATES[status] ?? `Replacement · ${status}`;
 }
 
-export function LabelsCell({ labels }: { labels: ProductLabels[] | null | undefined }) {
-  if (!labels?.length) return <span className="text-muted-foreground">—</span>;
-  return (
-    <ul className="space-y-0.5 text-xs">
-      {labels.map((l) => (
-        <li key={l.name}>
-          {labels.length > 1 ? <span className="text-muted-foreground">{l.name}: </span> : null}
-          <span className="font-mono">{l.serials.join(', ')}</span>
-        </li>
-      ))}
-    </ul>
-  );
+export function formatLabels(labels: ProductLabels[] | string[] | null | undefined) {
+  const list = (labels ?? []).flatMap((l) => (typeof l === 'string' ? [l] : l.serials));
+  return list.join(', ');
+}
+
+export function LabelsCell({ labels }: { labels: ProductLabels[] | string[] | null | undefined }) {
+  const list = formatLabels(labels);
+  if (!list) return <span className="text-muted-foreground">—</span>;
+  return <span className="font-mono text-xs">{list}</span>;
 }

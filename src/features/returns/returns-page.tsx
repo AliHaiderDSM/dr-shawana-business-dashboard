@@ -176,6 +176,26 @@ function ReturnsTab({ onCreate }: { onCreate: () => void }) {
       onRetry={() => void query.refetch()}
       searchPlaceholder="Return no, invoice or patient"
       exportFileName="returns"
+      exportRows={(r, own) => {
+        const sale = r.sale;
+        const summary = sale?.summary;
+        return [
+          {
+            returnNo: `Sale ${sale?.invoiceNo ?? ''}`.trim(),
+            date: sale?.date ? formatDate(sale.date) : null,
+            sale: [sale?.invoiceNo, sale?.patient?.name, sale?.patient?.phone].filter(Boolean).join(' · '),
+            items: summary?.products ?? null,
+            labels: formatLabels(summary?.labels) || null,
+            totalQty: summary ? Number(summary.totalQty) : null,
+            refund: null,
+            status: summary
+              ? `Sale total ${Number(summary.total)} · Received ${Number(summary.received)} · Remaining ${Number(summary.remaining)}`
+              : null,
+          },
+          { ...own, returnNo: `Return ${r.returnNo}` },
+          {},
+        ];
+      }}
       onRowClick={(r) => void navigate(`/returns/${r.id}`)}
       emptyTitle="No returns"
       emptyDescription="Returned deliveries and counter returns appear here."

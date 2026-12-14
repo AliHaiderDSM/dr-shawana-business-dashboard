@@ -27261,6 +27261,21 @@ export interface paths {
                                  * @example 10.000
                                  */
                                 returnedQty: string;
+                                /** @description Labels of the pieces sold on this sale */
+                                labels: string[];
+                                /** @description Replacements of this sale, except rejected ones */
+                                replacements: {
+                                    /** Format: uuid */
+                                    id: string;
+                                    replacementNo: string;
+                                    date: string;
+                                    status: string;
+                                    sentOn: string | null;
+                                    reason: string;
+                                    products: string | null;
+                                    labels: string[];
+                                    totalQty: string;
+                                }[];
                                 /**
                                  * @description Net bill after discount (Actual − Discount); refunds are shown apart and are not taken off
                                  * @example 1250.50
@@ -41088,6 +41103,15 @@ export interface components {
                     name: string;
                     phone: string;
                 } | null;
+                /** @description The original sale: products, labels and amounts (list only) */
+                summary?: {
+                    products: string | null;
+                    labels: string[];
+                    totalQty: string;
+                    total: string;
+                    received: string;
+                    remaining: string;
+                };
             } | null;
             date: string;
             /** @enum {string} */
