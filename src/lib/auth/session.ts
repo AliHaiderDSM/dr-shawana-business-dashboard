@@ -126,6 +126,7 @@ export const branchStore = {
     leftBookingBranch = false;
     return left;
   },
+  otherBranchView: () => (superAdmin ? null : viewBranch()),
   queryValue: () => {
     if (!superAdmin) return null;
     const viewing = viewBranch();

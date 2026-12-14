@@ -141,6 +141,14 @@ function withBookingBranch(href: string, branchId: string): string {
 function withBranch(href: string): string {
   const booking = branchStore.bookingBranch();
   if (booking) return withBookingBranch(href, booking);
+  const otherBranch = branchStore.otherBranchView();
+  if (otherBranch) {
+    const url = new URL(href, window.location.origin);
+    if (!/^\/branch\/(appointments|sales)\//.test(apiPath(url)) || url.searchParams.has('branchId'))
+      return href;
+    url.searchParams.set('branchId', otherBranch);
+    return url.toString();
+  }
   const branchId = branchStore.queryValue();
   if (!branchId) return href;
   const url = new URL(href, window.location.origin);
