@@ -27274,6 +27274,13 @@ export interface paths {
                                     reason: string;
                                     products: string | null;
                                     labels: string[];
+                                    lines: {
+                                        /** Format: uuid */
+                                        productId: string;
+                                        name: string;
+                                        qty: string;
+                                        labels: string[];
+                                    }[];
                                     totalQty: string;
                                 }[];
                                 /**
@@ -34993,8 +35000,8 @@ export interface paths {
                     createdFrom?: string;
                     createdTo?: string;
                     createdBy?: string;
-                    /** @description list: one Products cell per sale; products: posSoft layout with a name, Qty and Price column for every product */
-                    layout?: "list" | "products";
+                    /** @description list: one Products cell per sale; products: posSoft layout with a name, Qty and Price column for every product; lines: one row per product (price, discount, labels) with each replacement below its sale */
+                    layout?: "list" | "products" | "lines";
                 };
                 header?: never;
                 path?: never;

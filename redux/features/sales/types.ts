@@ -183,6 +183,19 @@ export interface GdnOrder {
   items: { name: string; qty: string }[];
   labels?: { name: string; serials: string[] }[];
   replacements?: SaleReplacementLine[];
+  lines?: GdnOrderLine[];
+  saleDiscount?: string;
+}
+
+export interface GdnOrderLine {
+  productId: string;
+  name: string;
+  qty: string;
+  unitPrice: string;
+  grossAmount: string;
+  discount: string;
+  lineTotal: string;
+  labels: string[];
 }
 
 export interface SaleReplacementLine {
@@ -194,6 +207,7 @@ export interface SaleReplacementLine {
   reason: string;
   products: string | null;
   labels: string[];
+  lines?: { productId: string; name: string; qty: string; labels: string[] }[];
   totalQty: string;
 }
 

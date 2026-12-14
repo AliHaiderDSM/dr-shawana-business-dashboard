@@ -130,7 +130,7 @@ export const REPORTS: ReportDef[] = [
     icon: Receipt,
     group: 'Sales',
     allowed: permission('sales.view'),
-    exportQuery: { layout: 'products' },
+    exportQuery: { layout: 'lines' },
     rowView: 'sale',
     filters: [
       { kind: 'text', key: 'customer', label: 'Customer or phone' },

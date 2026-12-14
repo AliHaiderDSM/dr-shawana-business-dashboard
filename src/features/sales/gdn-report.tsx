@@ -34,8 +34,9 @@ import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 import { useAuth } from '@/lib/auth/auth-context';
 import { useBranchOptions } from '@/lib/auth/branches';
 import { formatAmount, formatCount, formatDate, formatDateTime, formatMoney, isoDate } from '@/lib/format';
-import { downloadXlsx } from '@/lib/xlsx';
-import { formatLabels, replacementState } from '@/features/returns/labels-cell';
+import { downloadXlsx, type CellValue } from '@/lib/xlsx';
+import { REASON_LABELS } from '@/features/returns/constants';
+import { replacementState } from '@/features/returns/labels-cell';
 import { cn } from '@/lib/utils';
 import logo from '@/assets/logo-hd.png';
 import {
@@ -484,6 +485,123 @@ export function GdnReportPage() {
     if (!data) return;
     const exportOrders = orders.filter((o) => o.status === 'dispatched' && (!day || o.date === day));
     const xdate = (iso: string | null | undefined) => (iso ? new Date(`${iso}T00:00:00`) : null);
+    const money = (value: string | number | null | undefined) =>
+      value === null || value === undefined ? null : Number(value);
+    const typeOf = (o: GdnOrder) => (o.saleType === 'office' ? 'Office' : 'Online');
+    const stateOf = (o: GdnOrder) =>
+      (o.saleType === 'office'
+        ? 'Handed over'
+        : o.status === 'dispatched'
+          ? 'Dispatched'
+          : o.status === 'cancelled'
+            ? 'Cancelled'
+            : 'Waiting') + (o.returned ? ' · returned' : '');
+    const lineCells = (line: {
+      product: string;
+      labels: string[];
+      qty: number | null;
+      unitPrice: number | null;
+      discount: number | null;
+      actual: number | null;
+    }): CellValue[] => [
+      line.product,
+      line.labels.join(', ') || null,
+      line.qty,
+      line.unitPrice,
+      line.discount,
+      line.actual,
+    ];
+    const stack = (head: CellValue[], lines: CellValue[][], tail: CellValue[]) => {
+      const blankHead = head.map(() => null);
+      const blankTail = tail.map(() => null);
+      const body = lines.length ? lines : [[null, null, null, null, null, null]];
+      return body.map((line, i) => [
+        ...(i === 0 ? head : blankHead),
+        ...line,
+        ...(i === 0 ? tail : blankTail),
+      ]);
+    };
+    const orderRows = (o: GdnOrder, index: number): CellValue[][] => {
+      const lines = (o.lines ?? []).map((l) =>
+        lineCells({
+          product: l.name,
+          labels: l.labels,
+          qty: Number(l.qty),
+          unitPrice: money(l.unitPrice),
+          discount: money(l.discount),
+          actual: money(l.lineTotal),
+        }),
+      );
+      if (Number(o.saleDiscount ?? 0) > 0) {
+        lines.push(
+          lineCells({
+            product: 'Sale discount',
+            labels: [],
+            qty: null,
+            unitPrice: null,
+            discount: money(o.saleDiscount),
+            actual: -Number(o.saleDiscount),
+          }),
+        );
+      }
+      const unitOf = (productId: string, name: string) => {
+        const line =
+          (o.lines ?? []).find((l) => l.productId === productId) ??
+          (o.lines ?? []).find((l) => l.name === name);
+        return line && Number(line.qty) ? Number(line.lineTotal) / Number(line.qty) : null;
+      };
+      const sale = stack(
+        [
+          index + 1,
+          xdate(o.date),
+          'Sale',
+          o.invoiceNo,
+          o.gdnNo,
+          typeOf(o),
+          o.customer.name,
+          o.bookedAt?.name ?? o.bookedAt?.code ?? null,
+          null,
+        ],
+        lines,
+        [
+          money(o.received),
+          money(o.remaining),
+          (PAYMENT[o.paymentStatus] ?? { label: o.paymentStatus }).label,
+          xdate(o.lastPaidOn),
+          stateOf(o),
+          xdate(o.dispatchedOn),
+          o.waitingDays,
+        ],
+      );
+      const replaced = (o.replacements ?? []).flatMap((r) =>
+        stack(
+          [
+            null,
+            xdate(r.date),
+            'Replacement',
+            r.replacementNo,
+            null,
+            typeOf(o),
+            o.customer.name,
+            null,
+            REASON_LABELS[r.reason as keyof typeof REASON_LABELS] ?? r.reason,
+          ],
+          (r.lines ?? []).map((l) => {
+            const unit = unitOf(l.productId, l.name);
+            return lineCells({
+              product: l.name,
+              labels: l.labels,
+              qty: Number(l.qty),
+              unitPrice: unit === null ? null : Math.round(unit * 100) / 100,
+              discount: null,
+              actual: unit === null ? null : Math.round(unit * Number(l.qty) * 100) / 100,
+            });
+          }),
+          [null, null, null, null, replacementState(r.status), xdate(r.sentOn), null],
+        ),
+      );
+      return [...sale, ...replaced, []];
+    };
     downloadXlsx(
       [
         [`GDN report · ${data.branch.name} · ${periodName}`],
@@ -491,15 +609,19 @@ export function GdnReportPage() {
         [
           'Sr.',
           'Booked on',
+          'Entry',
           'Order',
           'GDN',
           'Type',
           'Customer',
           'Booked at',
-          'Items',
+          'Reason',
+          'Product',
           'Labels',
-          'Pieces',
-          'Amount',
+          'Qty',
+          'Unit price',
+          'Discount',
+          'Actual amount',
           'Received',
           'Remaining',
           'Payment',
@@ -508,70 +630,7 @@ export function GdnReportPage() {
           'Dispatched on',
           'Days since booking',
         ],
-        ...exportOrders.flatMap((o, index) => [
-          [
-            index + 1,
-            xdate(o.date),
-            o.invoiceNo,
-            o.gdnNo,
-            o.saleType === 'office' ? 'Office' : 'Online',
-            o.customer.name,
-            o.bookedAt?.name ?? o.bookedAt?.code ?? null,
-            o.items.map((i) => `${i.name} x ${i.qty}`).join(', '),
-            formatLabels(o.labels) || null,
-            pieces([o]),
-            Number(o.total),
-            Number(o.received),
-            Number(o.remaining),
-            (PAYMENT[o.paymentStatus] ?? { label: o.paymentStatus }).label,
-            xdate(o.lastPaidOn),
-            (o.saleType === 'office'
-              ? 'Handed over'
-              : o.status === 'dispatched'
-                ? 'Dispatched'
-                : o.status === 'cancelled'
-                  ? 'Cancelled'
-                  : 'Waiting') + (o.returned ? ' · returned' : ''),
-            xdate(o.dispatchedOn),
-            o.waitingDays,
-          ],
-          ...(o.replacements ?? []).map((r) => [
-            null,
-            xdate(r.date),
-            r.replacementNo,
-            null,
-            'Replacement',
-            o.customer.name,
-            null,
-            r.products,
-            formatLabels(r.labels) || null,
-            Number(r.totalQty),
-            null,
-            null,
-            null,
-            null,
-            null,
-            replacementState(r.status),
-            xdate(r.sentOn),
-            null,
-          ]),
-        ]),
-        [],
-        [
-          'Total',
-          null,
-          null,
-          null,
-          null,
-          null,
-          null,
-          null,
-          null,
-          pieces(exportOrders),
-          exportOrders.reduce((sum, o) => sum + Number(o.total), 0),
-          exportOrders.reduce((sum, o) => sum + Number(o.received), 0),
-          exportOrders.reduce((sum, o) => sum + Number(o.remaining), 0),
-        ],
+        ...exportOrders.flatMap(orderRows),
       ],
       single ? `gdn-report-${from}` : `gdn-report-${from}-to-${to}`,
       'GDN',

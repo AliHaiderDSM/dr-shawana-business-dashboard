@@ -8,7 +8,7 @@ import { reportPath } from '@/features/reports/constants';
 import type { OptionSource } from '@/features/reports/reports-config';
 import { api, fetchFile, unwrap } from '@/lib/api/client';
 import type { Schemas } from '@/lib/api/types';
-import { downloadXlsx, parseCsv } from '@/lib/xlsx';
+import { downloadXlsx, parseCsv, type CellValue } from '@/lib/xlsx';
 import type {
   AppointmentMoneyLedger,
   ProductSalesArgs,
@@ -100,7 +100,17 @@ export async function downloadReportExcel(key: string, title: string, query: Rec
   const blob = await store
     .dispatch(reportsApi.endpoints.downloadReportFile.initiate({ key, query }))
     .unwrap();
-  downloadXlsx(parseCsv(await blob.text()), key, title);
+  downloadXlsx(
+    parseCsv(await blob.text()).map((row, index) => (index === 0 ? row : row.map(excelValue))),
+    key,
+    title,
+  );
+}
+
+function excelValue(value: string): CellValue {
+  if (/^\d{4}-\d{2}-\d{2}$/.test(value)) return new Date(`${value}T00:00:00`);
+  if (/^-?(0|[1-9]\d{0,8})(\.\d+)?$/.test(value)) return Number(value);
+  return value;
 }
 
 export function useSourceOptions(source: OptionSource, branchId?: string) {
