@@ -12,7 +12,7 @@ import {
   Wallet,
   type LucideIcon,
 } from 'lucide-react';
-import { Fragment, useState, type CSSProperties, type ReactNode } from 'react';
+import { Fragment, useMemo, useState, type CSSProperties, type ReactNode } from 'react';
 import { Navigate, useSearchParams } from 'react-router';
 import { EmptyState } from '@/components/shared/empty-state';
 import { ErrorState } from '@/components/shared/error-state';
@@ -369,7 +369,7 @@ export function AppointmentMoneyPage() {
   const selling = (branches.data ?? []).filter((b) => b.kind === 'branch');
   const today = isoDate();
   const viewParam = params.get('view');
-  const view = viewParam === 'month' || viewParam === 'day' ? viewParam : 'all';
+  const view = viewParam === 'all' || viewParam === 'day' ? viewParam : 'month';
   const date = params.get('date') ?? today;
   const month = params.get('month') ?? today.slice(0, 7);
   const branchId = params.get('branch');
@@ -389,8 +389,6 @@ export function AppointmentMoneyPage() {
       else next.add(key);
       return next;
     });
-
-  if (!isSuperAdmin) return <Navigate to="/" replace />;
 
   const set = (changes: Record<string, string | null>) => {
     setPage(1);
@@ -415,16 +413,32 @@ export function AppointmentMoneyPage() {
       : view === 'day'
         ? `Appointment payments · ${formatDate(date, 'EEEE, dd MMMM yyyy')}`
         : `Appointment payments · ${formatDate(`${month}-01`, 'MMMM yyyy')}`;
-  const visits = data?.visits ?? [];
-  const pool = [...(data?.rows ?? []), ...visits];
-  const context = tabContext(data?.rows ?? [], visits, view === 'all' ? null : { from, to });
-  const rows = pool.filter(matchOf(tab, context)).sort((a, b) => b.date.localeCompare(a.date) || b.sr - a.sr);
+  const visits = useMemo(() => data?.visits ?? [], [data]);
+  const pool = useMemo(() => [...(data?.rows ?? []), ...visits], [data, visits]);
+  const context = useMemo(
+    () => tabContext(data?.rows ?? [], visits, view === 'all' ? null : { from, to }),
+    [data, visits, view, from, to],
+  );
+  const tabCounts = useMemo(() => {
+    const counts = new Map<Tab, number>();
+    for (const t of TABS) counts.set(t.key, pool.filter((r) => t.match(r, context)).length);
+    return counts;
+  }, [pool, context]);
+  const rows = useMemo(
+    () =>
+      pool
+        .filter(matchOf(tab, context))
+        .sort((a, b) => b.date.localeCompare(a.date) || b.sr - a.sr),
+    [pool, tab, context],
+  );
   const pages = Math.max(1, Math.ceil(rows.length / PAGE_SIZE));
   const current = Math.min(page, pages);
   const onPage = (index: number) => Math.floor(index / PAGE_SIZE) + 1 === current;
   const sumOf = (group: Group) => totalOf(rows, group);
   const advanceCount = countOf(data?.rows ?? [], 'advance');
   const saleCount = countOf(data?.rows ?? [], 'sale');
+
+  if (!isSuperAdmin) return <Navigate to="/" replace />;
 
   return (
     <div className="space-y-6 [-webkit-print-color-adjust:exact] [print-color-adjust:exact] print:space-y-3">
@@ -439,7 +453,7 @@ export function AppointmentMoneyPage() {
           type="single"
           variant="outline"
           value={view}
-          onValueChange={(v) => v && set({ view: v === 'all' ? null : v })}
+          onValueChange={(v) => v && set({ view: v === 'month' ? null : v })}
           aria-label="Report view"
         >
           {(['all', 'day', 'month'] as const).map((key) => (
@@ -593,7 +607,7 @@ export function AppointmentMoneyPage() {
                   )}
                 >
                   {t.label}{' '}
-                  <span className="tabular-nums">({pool.filter((r) => t.match(r, context)).length})</span>
+                  <span className="tabular-nums">({tabCounts.get(t.key) ?? 0})</span>
                 </button>
               ))}
             </div>

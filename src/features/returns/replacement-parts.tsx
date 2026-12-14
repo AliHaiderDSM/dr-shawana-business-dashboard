@@ -172,7 +172,7 @@ function RequestReplacementDialog({
   saving: boolean;
   onSubmit: (input: {
     date: string;
-    note: string | null;
+    note: string;
     reason: ReplacementReason | null;
     items: { productId: string; qty: string }[];
     files: File[];
@@ -186,7 +186,12 @@ function RequestReplacementDialog({
   const [date, setDate] = useState(isoDate());
   const chosen = lines.map((l) => ({ ...l, qty: qty[l.productId] ?? '' })).filter((l) => Number(l.qty) > 0);
   const tooMany = chosen.find((l) => Number(l.qty) > l.left);
-  const ready = chosen.length > 0 && !tooMany && Boolean(date) && (!withReason || Boolean(reason));
+  const ready =
+    chosen.length > 0 &&
+    !tooMany &&
+    Boolean(date) &&
+    Boolean(note.trim()) &&
+    (!withReason || Boolean(reason));
 
   return (
     <Dialog open onOpenChange={(open) => !open && !saving && onClose()}>
@@ -274,7 +279,9 @@ function RequestReplacementDialog({
             </div>
           </div>
           <div className="space-y-2">
-            <Label htmlFor="replacement-note">Note</Label>
+            <Label htmlFor="replacement-note">
+              Note <span className="text-destructive">*</span>
+            </Label>
             <Textarea
               id="replacement-note"
               rows={2}
@@ -297,7 +304,7 @@ function RequestReplacementDialog({
             onClick={() =>
               void onSubmit({
                 date,
-                note: note.trim() || null,
+                note: note.trim(),
                 reason: reason || null,
                 items: chosen.map((l) => ({ productId: l.productId, qty: l.qty })),
                 files,

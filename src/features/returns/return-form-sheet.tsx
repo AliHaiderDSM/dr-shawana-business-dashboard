@@ -27,7 +27,7 @@ import { useReceivingAccounts } from '@redux/features/appointments';
 import { applyServerErrors } from '@/lib/api/errors';
 import { formatDate, formatMoney, formatQuantity, isoDate } from '@/lib/format';
 import { cn } from '@/lib/utils';
-import { optionalText } from '@/lib/validation';
+import { requiredText } from '@/lib/validation';
 import {
   useCreateReturnMutation,
   useReturnable,
@@ -49,7 +49,7 @@ const schema = z
     saleId: z.string().min(1, 'Choose the sale'),
     date: z.string().min(1, 'Choose a date'),
     reason: z.enum(REASONS, 'Choose a reason'),
-    note: optionalText(5000),
+    note: requiredText(5000, 'Note'),
     qty: z.record(
       z.string(),
       z
@@ -81,7 +81,7 @@ function emptyValues(saleId = ''): Values {
     saleId,
     date: isoDate(),
     reason: undefined as unknown as Values['reason'],
-    note: null,
+    note: '',
     qty: {},
     serials: {},
     withRefund: false,
@@ -363,7 +363,7 @@ export function ReturnFormSheet({
           />
           <TextField control={form.control} name="date" label="Received on" type="date" required />
         </FieldRow>
-        <TextareaField control={form.control} name="note" label="Note" rows={2} />
+        <TextareaField control={form.control} name="note" label="Note" rows={2} required />
 
         <FormSection title="Refund">
           <SwitchField

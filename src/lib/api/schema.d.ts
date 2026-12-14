@@ -40997,7 +40997,7 @@ export interface components {
              * @enum {string}
              */
             reason: "damaged" | "wrong_item" | "customer_refused" | "not_delivered" | "other";
-            note?: string | null;
+            note: string;
             items: {
                 /** Format: uuid */
                 productId: string;
@@ -41962,7 +41962,7 @@ export interface components {
              * @example 2026-09-30
              */
             date?: string;
-            note?: string | null;
+            note: string;
             items: {
                 /** Format: uuid */
                 productId: string;
@@ -41978,7 +41978,7 @@ export interface components {
             date?: string;
             /** @enum {string} */
             reason: "damaged" | "wrong_item" | "other";
-            note?: string | null;
+            note: string;
             items: {
                 /** Format: uuid */
                 productId: string;
