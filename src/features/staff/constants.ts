@@ -1,5 +1,6 @@
 import type { BranchRole } from '@redux/features/staff/types';
 import type { Role } from '@/lib/api/types';
+import { getRegion } from '@/lib/region';
 
 export const ROLE_LABELS: Record<Role, string> = {
   super_admin: 'Super Admin',
@@ -34,9 +35,12 @@ export const BRANCH_ROLES: BranchRole[] = [
   'lab_officer',
 ];
 
+export const staffRoles = (): BranchRole[] => (getRegion().clinic ? BRANCH_ROLES : ['sales']);
+
 export const DISPATCH_ROLES: BranchRole[] = ['branch_admin', 'store_keeper', 'delivery_print', 'dispatcher'];
 
 export function creatableRoles(actor: Role, branchKind?: string | null): BranchRole[] {
+  if (!getRegion().clinic) return actor === 'super_admin' ? staffRoles() : [];
   const base =
     actor === 'super_admin'
       ? BRANCH_ROLES

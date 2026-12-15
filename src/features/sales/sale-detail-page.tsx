@@ -1,3 +1,4 @@
+import { getRegion } from '@/lib/region';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useIdempotencyKey } from '@/lib/api/idempotency';
 import type { ColumnDef } from '@tanstack/react-table';
@@ -73,7 +74,7 @@ function itemColumns(sale: Sale, returns: SaleReturn[]): ColumnDef<Item, unknown
         .filter((i) => i.productId === productId)
         .map((i) => ({ id: `${r.id}-${i.id}`, returnId: r.id, returnNo: r.returnNo, qty: i.qty })),
     );
-  return [
+  const columns: ColumnDef<Item, unknown>[] = [
     {
       id: 'product',
       header: 'Product',
@@ -210,6 +211,7 @@ function itemColumns(sale: Sale, returns: SaleReturn[]): ColumnDef<Item, unknown
       cell: ({ row }) => <span className="font-medium">{formatMoney(row.original.lineTotal)}</span>,
     },
   ];
+  return getRegion().clinic ? columns : columns.filter((c) => c.id !== 'labels');
 }
 
 export function SalePaymentSheet({
@@ -636,6 +638,9 @@ export function SaleDetailPage() {
                   ['Total qty', formatQuantity(s.totalQty)],
                   ['Sub amount', formatMoney(s.subtotal)],
                   [`Discount (${Number(s.discountPercent)}%)`, formatMoney(s.discountAmount)],
+                  ...(Number(s.deliveryCharge)
+                    ? [['Delivery charge', formatMoney(s.deliveryCharge)] as const]
+                    : []),
                   ['Total', formatMoney(s.total)],
                   ['Received', formatMoney(s.received)],
                   Number(s.remaining) < 0

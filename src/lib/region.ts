@@ -6,6 +6,7 @@ export interface Region {
   timeZone: string;
   phoneExample: string;
   clinic: boolean;
+  onlineDeliveryCharge: string;
 }
 
 const PAKISTAN: Region = {
@@ -16,6 +17,7 @@ const PAKISTAN: Region = {
   timeZone: 'Asia/Karachi',
   phoneExample: '923001234567',
   clinic: true,
+  onlineDeliveryCharge: '0.00',
 };
 
 let current: Region = PAKISTAN;
@@ -27,7 +29,11 @@ export function getRegion() {
 
 export function setRegion(next: Region | null | undefined) {
   const region = next ?? PAKISTAN;
-  if (region.code === current.code && region.currency === current.currency && region.locale === current.locale)
+  if (
+    region.code === current.code &&
+    region.currency === current.currency &&
+    region.locale === current.locale
+  )
     return;
   current = region;
   listeners.forEach((listener) => listener());

@@ -1,6 +1,7 @@
 import { Loader2, ScanLine } from 'lucide-react';
 import { useRef, useState } from 'react';
 import { Input } from '@/components/ui/input';
+import { getRegion } from '@/lib/region';
 import { cn } from '@/lib/utils';
 
 interface BarcodeScanInputProps {
@@ -32,6 +33,8 @@ export function BarcodeScanInput({
       ref.current?.focus();
     }
   };
+
+  if (!getRegion().clinic) return null;
 
   return (
     <div className={cn('relative', className)}>

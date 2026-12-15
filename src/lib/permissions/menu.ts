@@ -150,6 +150,8 @@ const USA_KEYS = new Set([
   'reports',
 ]);
 
+const USA_EMPLOYEE_KEYS = new Set(['dashboard', 'sales-new', 'sales', 'stock-in', 'reports']);
+
 export const MENU: MenuGroup[] = [
   {
     label: 'Overview',
@@ -692,9 +694,10 @@ export function visibleMenu(
   const dispatcherOnly = role === 'dispatcher';
   const clinic = getRegion().clinic;
   if (!clinic) {
+    const keys = isSuperAdmin ? USA_KEYS : USA_EMPLOYEE_KEYS;
     return MENU.map((group) => ({
       ...group,
-      items: group.items.filter((item) => USA_KEYS.has(item.key) && item.anyOf.some((p) => can(p))),
+      items: group.items.filter((item) => keys.has(item.key) && item.anyOf.some((p) => can(p))),
     })).filter((group) => group.items.length > 0);
   }
   return MENU.map((group) => ({

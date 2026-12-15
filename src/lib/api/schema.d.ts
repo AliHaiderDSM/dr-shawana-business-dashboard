@@ -27152,6 +27152,8 @@ export interface paths {
                                 /** @example 1250.50 */
                                 discountAmount: string;
                                 /** @example 1250.50 */
+                                deliveryCharge: string;
+                                /** @example 1250.50 */
                                 total: string;
                                 /** @example 1250.50 */
                                 received: string;
@@ -27309,6 +27311,8 @@ export interface paths {
                                      * @example 1250.50
                                      */
                                     discountTotal: string;
+                                    /** @example 1250.50 */
+                                    deliveryCharge: string;
                                     /** @example 1250.50 */
                                     total: string;
                                     /** @example 1250.50 */
@@ -36739,6 +36743,11 @@ export interface components {
                 phoneExample: string;
                 /** @description false: no doctors, appointments or patient app */
                 clinic: boolean;
+                /**
+                 * @description Added to every new online sale
+                 * @example 12.00
+                 */
+                onlineDeliveryCharge: string;
             };
             /**
              * Format: uuid
@@ -41164,6 +41173,7 @@ export interface components {
             totalQty: string;
             grossAmount: string;
             saleDiscount: string;
+            deliveryCharge: string;
             discountTotal: string;
             total: string;
             received: string;
@@ -41521,6 +41531,8 @@ export interface components {
             discountPercent: string;
             /** @example 1250.50 */
             discountAmount: string;
+            /** @example 1250.50 */
+            deliveryCharge: string;
             /** @example 1250.50 */
             total: string;
             /** @example 1250.50 */

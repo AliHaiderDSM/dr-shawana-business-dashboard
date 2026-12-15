@@ -1,3 +1,4 @@
+import { getRegion } from '@/lib/region';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useIdempotencyKey } from '@/lib/api/idempotency';
 import { errorMessage } from '@/components/shared/error-state';
@@ -286,7 +287,11 @@ export function ReturnFormSheet({
         {saleId ? (
           <FormSection
             title="Products coming back"
-            description="Enter only what came back. For labelled products scan or tick the label of each piece."
+            description={
+              getRegion().clinic
+                ? 'Enter only what came back. For labelled products scan or tick the label of each piece.'
+                : 'Enter only what came back.'
+            }
           >
             {items.some((i) => i.trackSerials) ? (
               <BarcodeScanInput onScan={scanPiece} placeholder="Scan the DSM label of a returned piece" />

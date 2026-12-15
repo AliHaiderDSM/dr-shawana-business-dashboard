@@ -1,3 +1,4 @@
+import { getRegion } from '@/lib/region';
 import { CheckCircle2, Eye, Loader2, Printer, ShieldAlert, X } from 'lucide-react';
 import { useState, type ReactNode } from 'react';
 import { useHref } from 'react-router';
@@ -91,6 +92,7 @@ function DispatchDialog({ order, onClose }: { order: OrderRef; onClose: () => vo
   const rows = [...lines.values()];
   const unverified = (sale.data?.payments ?? []).filter((p) => !p.approvedAt).length;
   const scannedFor = (productId: string) => pieces.filter((p) => p.productId === productId);
+  const usesLabels = getRegion().clinic;
   const needsScan = rows.some((r) => tracked.has(r.productId));
   const complete = rows.every((r) => !tracked.has(r.productId) || scannedFor(r.productId).length === r.qty);
   const printHref = useHref(slipPrintPath(order));
@@ -221,8 +223,12 @@ function DispatchDialog({ order, onClose }: { order: OrderRef; onClose: () => vo
                   <tr>
                     <th className="px-4 py-2 text-left font-medium">Product</th>
                     <th className="w-16 px-3 py-2 text-right font-medium">Qty</th>
-                    <th className="w-24 px-3 py-2 text-right font-medium">Scanned</th>
-                    <th className="px-3 py-2 text-left font-medium">DSM labels</th>
+                    {usesLabels ? (
+                      <>
+                        <th className="w-24 px-3 py-2 text-right font-medium">Scanned</th>
+                        <th className="px-3 py-2 text-left font-medium">DSM labels</th>
+                      </>
+                    ) : null}
                     <th className="w-10 px-3 py-2" />
                   </tr>
                 </thead>
@@ -237,48 +243,52 @@ function DispatchDialog({ order, onClose }: { order: OrderRef; onClose: () => vo
                           {row.name}
                         </td>
                         <td className="px-3 py-2 text-right tabular-nums">{formatQuantity(row.qty)}</td>
-                        <td className="px-3 py-2 text-right whitespace-nowrap tabular-nums">
-                          {isTracked ? `${scanned.length} / ${row.qty}` : '—'}
-                        </td>
-                        <td className="px-3 py-2">
-                          {!isTracked ? (
-                            <span className="text-xs text-muted-foreground">
-                              Not labelled · batch that expires first
-                            </span>
-                          ) : scanned.length ? (
-                            <div className="flex flex-wrap gap-1">
-                              {scanned.map((p) => (
-                                <span
-                                  key={p.serial}
-                                  className="inline-flex items-center gap-0.5 rounded-md border bg-muted/50 py-0.5 pr-0.5 pl-1.5 font-mono text-[11px]"
-                                >
-                                  {p.serial}
-                                  <button
-                                    type="button"
-                                    className="rounded p-0.5 text-muted-foreground hover:bg-warning-soft hover:text-warning-soft-foreground"
-                                    aria-label={`Put ${p.serial} under observation`}
-                                    title="Put under observation"
-                                    onClick={() => setReporting({ serial: p.serial })}
-                                  >
-                                    <Eye className="size-3" />
-                                  </button>
-                                  <button
-                                    type="button"
-                                    className="rounded p-0.5 text-muted-foreground hover:bg-muted hover:text-foreground"
-                                    aria-label={`Remove ${p.serial}`}
-                                    onClick={() =>
-                                      setPieces((current) => current.filter((x) => x.serial !== p.serial))
-                                    }
-                                  >
-                                    <X className="size-3" />
-                                  </button>
+                        {usesLabels ? (
+                          <>
+                            <td className="px-3 py-2 text-right whitespace-nowrap tabular-nums">
+                              {isTracked ? `${scanned.length} / ${row.qty}` : '—'}
+                            </td>
+                            <td className="px-3 py-2">
+                              {!isTracked ? (
+                                <span className="text-xs text-muted-foreground">
+                                  Not labelled · batch that expires first
                                 </span>
-                              ))}
-                            </div>
-                          ) : (
-                            <span className="text-xs text-muted-foreground">Scan its labels</span>
-                          )}
-                        </td>
+                              ) : scanned.length ? (
+                                <div className="flex flex-wrap gap-1">
+                                  {scanned.map((p) => (
+                                    <span
+                                      key={p.serial}
+                                      className="inline-flex items-center gap-0.5 rounded-md border bg-muted/50 py-0.5 pr-0.5 pl-1.5 font-mono text-[11px]"
+                                    >
+                                      {p.serial}
+                                      <button
+                                        type="button"
+                                        className="rounded p-0.5 text-muted-foreground hover:bg-warning-soft hover:text-warning-soft-foreground"
+                                        aria-label={`Put ${p.serial} under observation`}
+                                        title="Put under observation"
+                                        onClick={() => setReporting({ serial: p.serial })}
+                                      >
+                                        <Eye className="size-3" />
+                                      </button>
+                                      <button
+                                        type="button"
+                                        className="rounded p-0.5 text-muted-foreground hover:bg-muted hover:text-foreground"
+                                        aria-label={`Remove ${p.serial}`}
+                                        onClick={() =>
+                                          setPieces((current) => current.filter((x) => x.serial !== p.serial))
+                                        }
+                                      >
+                                        <X className="size-3" />
+                                      </button>
+                                    </span>
+                                  ))}
+                                </div>
+                              ) : (
+                                <span className="text-xs text-muted-foreground">Scan its labels</span>
+                              )}
+                            </td>
+                          </>
+                        ) : null}
                         <td className="px-3 py-2">
                           <CheckCircle2
                             className={cn('size-5', done ? 'text-success' : 'text-muted-foreground/40')}

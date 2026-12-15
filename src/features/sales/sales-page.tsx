@@ -1,3 +1,4 @@
+import { getRegion } from '@/lib/region';
 import { productsApi } from '@redux/features/catalog';
 import { useBranchOptions, useInWarehouse } from '@/lib/auth/branches';
 import type { ColumnDef } from '@tanstack/react-table';
@@ -219,6 +220,22 @@ export function SalesPage() {
           <span className="text-muted-foreground">—</span>
         ),
     },
+    ...(getRegion().clinic
+      ? []
+      : [
+          {
+            id: 'deliveryCharge',
+            header: 'Delivery',
+            accessorKey: 'deliveryCharge',
+            meta: { align: 'right' },
+            cell: ({ row }) =>
+              Number(row.original.deliveryCharge) ? (
+                formatAmount(row.original.deliveryCharge)
+              ) : (
+                <span className="text-muted-foreground">—</span>
+              ),
+          } satisfies ColumnDef<SaleListItem>,
+        ]),
     {
       id: 'remaining',
       header: 'Remaining',
@@ -483,7 +500,7 @@ export function SalesPage() {
         </div>
       ) : null}
       <DataTable
-        columns={columns}
+        columns={getRegion().clinic ? columns : columns.filter((c) => c.id !== 'labels')}
         data={query.data?.data}
         meta={query.data?.meta}
         list={list}
@@ -521,6 +538,7 @@ export function SalesPage() {
                 ) : (
                   formatAmount(totals.discountTotal)
                 ),
+                deliveryCharge: formatAmount(totals.deliveryCharge),
                 remaining: Number(totals.remaining) ? (
                   <span className="text-destructive tabular-nums">−{formatAmount(totals.remaining)}</span>
                 ) : (

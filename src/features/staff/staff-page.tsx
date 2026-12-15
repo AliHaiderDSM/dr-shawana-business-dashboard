@@ -33,7 +33,7 @@ import {
   useStaffList,
 } from '@redux/features/staff';
 import type { Staff } from '@redux/features/staff/types';
-import { BRANCH_ROLES, ROLE_LABELS } from './constants';
+import { ROLE_LABELS, staffRoles } from './constants';
 import { StaffFormSheet } from './staff-form-sheet';
 
 interface Credentials {
@@ -355,7 +355,7 @@ export function StaffPage() {
               </SelectTrigger>
               <SelectContent>
                 <SelectItem value="all">All roles</SelectItem>
-                {BRANCH_ROLES.map((role) => (
+                {staffRoles().map((role) => (
                   <SelectItem key={role} value={role}>
                     {ROLE_LABELS[role]}
                   </SelectItem>

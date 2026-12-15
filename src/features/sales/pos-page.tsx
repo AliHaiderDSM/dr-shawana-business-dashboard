@@ -46,6 +46,7 @@ import {
 import { ApiError } from '@/lib/api/client';
 import { applyServerErrors, toastError, toastInvalid } from '@/lib/api/errors';
 import { useAuth } from '@/lib/auth/auth-context';
+import { getRegion } from '@/lib/region';
 import { formatDate, formatMoney, formatQuantity, isoDate } from '@/lib/format';
 import { cn } from '@/lib/utils';
 import { optionalText } from '@/lib/validation';
@@ -172,14 +173,14 @@ function fromSale(sale: Sale | undefined): Values {
   };
 }
 
-function Totals({ values }: { values: Values; saving: boolean }) {
+function Totals({ values, deliveryCharge }: { values: Values; deliveryCharge: number }) {
   const subtotal = values.items.reduce((sum, l) => sum + lineAmounts(l).net, 0);
   const lineOff = values.items.reduce((sum, l) => sum + lineAmounts(l).off, 0);
   const received = values.payments.reduce((sum, p) => sum + (Number(p.amount) || 0), 0);
   const discount = values.autoDiscount
-    ? Math.max(0, subtotal - received)
+    ? Math.min(subtotal, Math.max(0, subtotal + deliveryCharge - received))
     : (subtotal * (Number(values.discountPercent) || 0)) / 100;
-  const total = subtotal - discount;
+  const total = subtotal - discount + deliveryCharge;
   const qty = values.items.reduce((sum, l) => sum + (Number(l.qty) || 0), 0);
   const percent = values.autoDiscount
     ? subtotal > 0
@@ -198,6 +199,7 @@ function Totals({ values }: { values: Values; saving: boolean }) {
     ...(discount > 0
       ? ([[`Overall discount (${percent}%)`, `− ${formatMoney(discount)}`]] as [string, string][])
       : []),
+    ...(deliveryCharge > 0 ? ([['Delivery charge', formatMoney(deliveryCharge)]] as [string, string][]) : []),
   ];
   return (
     <div className="space-y-1.5 rounded-lg bg-muted/50 p-3 text-sm">
@@ -269,7 +271,15 @@ function PosForm({ sale }: { sale?: Sale }) {
   };
   const saleAmount = (values.items ?? []).reduce((sum, l) => sum + lineAmounts(l).net, 0);
   const received = (values.payments ?? []).reduce((sum, p) => sum + (Number(p.amount) || 0), 0);
-  const autoAmount = Math.max(0, Math.round((saleAmount - received) * 100) / 100);
+  const deliveryCharge = sale
+    ? Number(sale.deliveryCharge)
+    : values.saleType === 'online' && saleAmount > 0
+      ? Number(getRegion().onlineDeliveryCharge)
+      : 0;
+  const autoAmount = Math.min(
+    saleAmount,
+    Math.max(0, Math.round((saleAmount + deliveryCharge - received) * 100) / 100),
+  );
   const autoPercent = saleAmount > 0 ? Math.round((autoAmount / saleAmount) * 10000) / 100 : 0;
   const overallApproval = () => {
     const percent = values.autoDiscount ? autoPercent : Number(values.discountPercent) || 0;
@@ -653,7 +663,9 @@ function PosForm({ sale }: { sale?: Sale }) {
                     : values.saleType === 'online'
                       ? hasDispatch
                         ? 'Pick from the Dispatch Department stock.'
-                        : 'The stock is booked now and leaves the inventory when the order is dispatched and scanned.'
+                        : getRegion().clinic
+                          ? 'The stock is booked now and leaves the inventory when the order is dispatched and scanned.'
+                          : `${formatMoney(getRegion().onlineDeliveryCharge)} delivery charge is added. The stock leaves the inventory when the order is dispatched.`
                       : hasDispatch
                         ? 'Switching the sale type clears the cart: online orders use the Dispatch Department stock.'
                         : undefined
@@ -705,7 +717,9 @@ function PosForm({ sale }: { sale?: Sale }) {
             ) : null}
             {lines.fields.length === 0 ? (
               <p className="px-4 py-8 text-center text-sm text-muted-foreground">
-                {itemsError ?? 'Tap products or scan barcodes to add them.'}
+                {(itemsError ?? getRegion().clinic)
+                  ? 'Tap products or scan barcodes to add them.'
+                  : 'Tap products to add them.'}
               </p>
             ) : (
               <ul className="max-h-80 divide-y overflow-y-auto">
@@ -995,7 +1009,7 @@ function PosForm({ sale }: { sale?: Sale }) {
               <p className="text-xs text-muted-foreground">Payments are managed on the sale page.</p>
             )}
 
-            <Totals values={values} saving={saving} />
+            <Totals values={values} deliveryCharge={deliveryCharge} />
             <TextareaField control={form.control} name="note" label="Note" rows={2} />
             <Button type="submit" className="h-11 w-full text-base" disabled={saving}>
               {saving ? <Loader2 className="animate-spin" /> : <Save />}
@@ -1042,7 +1056,9 @@ export function PosPage() {
         description={
           id
             ? 'Change the customer, items or discount. Payments are managed on the sale page.'
-            : 'Tap products or scan barcodes, choose the customer, take payment and print the bill.'
+            : getRegion().clinic
+              ? 'Tap products or scan barcodes, choose the customer, take payment and print the bill.'
+              : 'Tap products, choose the customer, take payment and print the bill.'
         }
       />
       <PosForm key={sale.data?.id ?? 'new'} sale={sale.data} />

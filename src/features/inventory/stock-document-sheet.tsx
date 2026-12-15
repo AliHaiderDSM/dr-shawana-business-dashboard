@@ -7,7 +7,7 @@ import { toast } from 'sonner';
 import { z } from 'zod';
 import { BarcodeScanInput } from '@/components/shared/barcode-scan-input';
 import { ComboboxField } from '@/components/shared/combobox';
-import { currencySymbol } from '@/lib/region';
+import { currencySymbol, getRegion } from '@/lib/region';
 import { FilePicker } from '@/components/shared/file-upload';
 import {
   FieldRow,
@@ -321,6 +321,7 @@ export function StockDocumentSheet({ config, open, onOpenChange, prefill }: Stoc
   const products = productsApi.useOptions({}, open);
   const parties = suppliersApi.useOptions({ type: config.partyType }, open);
   const [files, setFiles] = useState<File[]>([]);
+  const usesLabels = getRegion().clinic;
   const transfer = config.kind === 'out' && (inWarehouse || Boolean(prefill));
   const schema = buildSchema(config, transfer);
   const targets = (branchOptions.data ?? []).filter(
@@ -563,9 +564,11 @@ export function StockDocumentSheet({ config, open, onOpenChange, prefill }: Stoc
         <FormSection
           title="Products"
           description={
-            config.batched
-              ? 'Choose products by hand or scan the product barcode. Labelled products need "Print new labels" or the first label already on the packs.'
-              : 'Scan the DSM label of every labelled piece that goes out.'
+            !usesLabels
+              ? 'Choose the products and enter the quantity.'
+              : config.batched
+                ? 'Choose products by hand or scan the product barcode. Labelled products need "Print new labels" or the first label already on the packs.'
+                : 'Scan the DSM label of every labelled piece that goes out.'
           }
         >
           <BarcodeScanInput onScan={addScanned} autoFocus />
@@ -579,9 +582,11 @@ export function StockDocumentSheet({ config, open, onOpenChange, prefill }: Stoc
                     { header: 'Mfg date', width: '9.5rem' },
                     { header: 'Expiry', width: '9.5rem' },
                     { header: 'Unit cost', width: '7rem' },
-                    { header: 'Labels', width: '11rem' },
+                    ...(usesLabels ? [{ header: 'Labels', width: '11rem' }] : []),
                   ]
-                : [{ header: 'Labels', width: '8rem' }]),
+                : usesLabels
+                  ? [{ header: 'Labels', width: '8rem' }]
+                  : []),
             ]}
             rowKeys={lines.fields.map((f) => f.id)}
             renderRow={(index) => [
@@ -645,28 +650,30 @@ export function StockDocumentSheet({ config, open, onOpenChange, prefill }: Stoc
                       decimals={2}
                       placeholder={currencySymbol()}
                     />,
-                    <LabelsCell key="labels" control={form.control} index={index} />,
+                    ...(usesLabels ? [<LabelsCell key="labels" control={form.control} index={index} />] : []),
                   ]
-                : [
-                    <ScannedCell
-                      key="labels"
-                      serials={items[index]?.serials ?? []}
-                      target={items[index]?.productId ? approvedFor(items[index].productId) : null}
-                      onRemove={(serial) => {
-                        const rest = (items[index]?.serials ?? []).filter((x) => x !== serial);
-                        form.setValue(`items.${index}.serials`, rest, { shouldDirty: true });
-                        form.setValue(`items.${index}.qty`, rest.length ? String(rest.length) : '', {
-                          shouldDirty: true,
-                          shouldValidate: true,
-                        });
-                        toast.success(`${serial} removed`);
-                      }}
-                      onClear={() => {
-                        form.setValue(`items.${index}.serials`, []);
-                        if (scansOnly(items[index]?.productId)) form.setValue(`items.${index}.qty`, '');
-                      }}
-                    />,
-                  ]),
+                : !usesLabels
+                  ? []
+                  : [
+                      <ScannedCell
+                        key="labels"
+                        serials={items[index]?.serials ?? []}
+                        target={items[index]?.productId ? approvedFor(items[index].productId) : null}
+                        onRemove={(serial) => {
+                          const rest = (items[index]?.serials ?? []).filter((x) => x !== serial);
+                          form.setValue(`items.${index}.serials`, rest, { shouldDirty: true });
+                          form.setValue(`items.${index}.qty`, rest.length ? String(rest.length) : '', {
+                            shouldDirty: true,
+                            shouldValidate: true,
+                          });
+                          toast.success(`${serial} removed`);
+                        }}
+                        onClear={() => {
+                          form.setValue(`items.${index}.serials`, []);
+                          if (scansOnly(items[index]?.productId)) form.setValue(`items.${index}.qty`, '');
+                        }}
+                      />,
+                    ]),
             ]}
             onAdd={() => lines.append(emptyLine)}
             onRemove={(index) => lines.remove(index)}

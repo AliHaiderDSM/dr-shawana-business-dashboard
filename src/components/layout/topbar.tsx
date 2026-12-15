@@ -1,3 +1,4 @@
+import { getRegion } from '@/lib/region';
 import {
   Building2,
   Check,
@@ -200,7 +201,7 @@ export function Topbar({ onOpenMenu }: { onOpenMenu: () => void }) {
         {section?.label}
       </div>
       <div className="ml-auto flex items-center gap-2">
-        <LabelSearch />
+        {getRegion().clinic ? <LabelSearch /> : null}
         {isSuperAdmin ? (
           <BranchSwitcher />
         ) : me?.branch ? (

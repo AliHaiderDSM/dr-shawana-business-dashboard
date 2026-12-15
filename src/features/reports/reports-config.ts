@@ -14,6 +14,7 @@ import {
   Wallet,
 } from 'lucide-react';
 import type { Role } from '@/lib/api/types';
+import { getRegion } from '@/lib/region';
 
 export type OptionSource =
   'doctors' | 'products' | 'categories' | 'suppliers' | 'accounts' | 'staff' | 'expenseCategories';
@@ -46,6 +47,8 @@ const roles =
   (...list: Role[]) =>
   (_can: (p: string) => boolean, role: Role | undefined) =>
     role === 'super_admin' || (role !== undefined && list.includes(role));
+const stockReaders = (_can: (p: string) => boolean, role: Role | undefined) =>
+  roles('branch_admin', 'accountant')(_can, role) || (role === 'sales' && !getRegion().clinic);
 const permission = (name: string) => (can: (p: string) => boolean) => can(name);
 
 const SALE_TYPE = {
@@ -200,7 +203,7 @@ export const REPORTS: ReportDef[] = [
     description: 'Products bought in, by supplier and category.',
     icon: Package,
     group: 'Inventory',
-    allowed: roles('branch_admin', 'accountant'),
+    allowed: stockReaders,
     filters: [
       source('supplierId', 'Supplier', 'suppliers'),
       source('categoryId', 'Category', 'categories'),
@@ -213,7 +216,7 @@ export const REPORTS: ReportDef[] = [
     description: 'Opening, in, out and closing stock per product.',
     icon: ClipboardList,
     group: 'Inventory',
-    allowed: roles('branch_admin', 'accountant'),
+    allowed: stockReaders,
     filters: [source('categoryId', 'Category', 'categories'), source('productId', 'Product', 'products')],
   },
   {

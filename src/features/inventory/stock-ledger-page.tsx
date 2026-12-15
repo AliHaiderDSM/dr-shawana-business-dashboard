@@ -1,3 +1,4 @@
+import { getRegion } from '@/lib/region';
 import type { ColumnDef } from '@tanstack/react-table';
 import { ArrowLeft, ArrowUpRight, Layers, Printer, Tags, X } from 'lucide-react';
 import { useState } from 'react';
@@ -309,7 +310,7 @@ export function StockLedgerPage() {
   const batches = useBatches({ productId, pageSize: 100 }, Boolean(productId));
   const [batchNo, setBatchNo] = useState<string | null>(null);
   const movements = batchNo ? data?.movements.filter((m) => m.batchNo === batchNo) : data?.movements;
-  const showLabels = tracked || unlabelled > 0;
+  const showLabels = getRegion().clinic && (tracked || unlabelled > 0);
 
   return (
     <>

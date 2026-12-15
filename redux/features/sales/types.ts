@@ -28,6 +28,7 @@ export interface SaleTotals {
   itemDiscount: string;
   gross: string;
   discountTotal: string;
+  deliveryCharge: string;
   total: string;
   received: string;
   remaining: string;
@@ -125,6 +126,7 @@ export interface BillData {
     subtotal: string;
     discountPercent: string;
     discountAmount: string;
+    deliveryCharge: string;
     total: string;
     received: string;
     remaining: string;

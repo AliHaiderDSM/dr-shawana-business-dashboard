@@ -36,7 +36,12 @@ export function BillSheet({ bill: b }: { bill: BillData }) {
     ['Total Qty', formatQuantity(b.sale.totalQty)],
     ['Sub Amount', formatMoney(b.sale.subtotal)],
     [`Discount (${Number(b.sale.discountPercent)}%)`, formatMoney(b.sale.discountAmount)],
-    ['After Discount Price', formatMoney(b.sale.total)],
+    ...(Number(b.sale.deliveryCharge)
+      ? ([
+          ['Delivery Charge', formatMoney(b.sale.deliveryCharge)],
+          ['Total', formatMoney(b.sale.total)],
+        ] as [string, string][])
+      : ([['After Discount Price', formatMoney(b.sale.total)]] as [string, string][])),
     ['Received', formatMoney(b.sale.received)],
     ['Remaining', formatMoney(b.sale.remaining)],
   ];
