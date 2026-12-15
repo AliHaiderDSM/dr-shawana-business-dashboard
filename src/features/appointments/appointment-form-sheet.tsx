@@ -468,8 +468,9 @@ export function AppointmentFormSheet({
         toast.success(`Appointment #${appointmentNumber(created)} booked`);
         setRecordFiles([]);
         form.reset();
+        const elsewhere = bookingBranchId !== OWN_BRANCH ? `?branch=${created.branchId}` : '';
         handleOpenChange(false);
-        void navigate(`/print/appointment/${created.id}`);
+        void navigate(`/print/appointment/${created.id}${elsewhere}`);
       })
       .catch((error) => applyServerErrors(form, error));
   });

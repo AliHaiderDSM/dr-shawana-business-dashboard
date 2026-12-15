@@ -1,4 +1,6 @@
-import { useParams } from 'react-router';
+import { useState } from 'react';
+import { useParams, useSearchParams } from 'react-router';
+import { branchStore } from '@/lib/auth/session';
 import { patientIdLabel } from '@/components/shared/patient-id';
 import { Letterhead, PrintField, PrintPage, PrintTable } from '@/components/shared/print-document';
 import { useDocumentTitle } from '@/hooks/use-document-title';
@@ -9,6 +11,12 @@ import { appointmentNumber, METHOD_LABELS, MODE_LABELS, timeRange, VISIT_LABELS 
 
 export function AppointmentPrint() {
   const { id = '' } = useParams();
+  const [params] = useSearchParams();
+  useState(() => {
+    const branch = params.get('branch');
+    if (branch) branchStore.setBookingBranch(branch);
+    return branch;
+  });
   const appointment = appointmentsApi.useDetail(id);
   const doctors = doctorsApi.useOptions();
   const patientName = appointment.data?.patient?.name.trim();
