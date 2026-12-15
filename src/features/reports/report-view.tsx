@@ -286,6 +286,7 @@ function ReportBody({ report, standalone }: { report: ReportDef; standalone?: bo
     (me?.role === 'super_admin' || me?.role === 'accountant' || me?.role === 'payment_approver');
   const allBranchesFilter =
     isSuperAdmin ||
+    Boolean(me?.role && report.allBranchesForRoles?.includes(me.role)) ||
     (Boolean(report.allBranchesForAppointmentAccess) &&
       (me?.role === 'branch_admin' ||
         me?.role === 'accountant' ||

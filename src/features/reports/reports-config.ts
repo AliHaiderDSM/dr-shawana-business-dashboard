@@ -39,6 +39,7 @@ export interface ReportDef {
   exportQuery?: Record<string, string>;
   rowView?: 'sale' | 'appointment';
   allBranchesForAppointmentAccess?: boolean;
+  allBranchesForRoles?: Role[];
 }
 
 const roles =
@@ -132,6 +133,7 @@ export const REPORTS: ReportDef[] = [
     allowed: permission('sales.view'),
     exportQuery: { layout: 'lines' },
     rowView: 'sale',
+    allBranchesForRoles: ['payment_approver'],
     filters: [
       { kind: 'text', key: 'customer', label: 'Customer or phone' },
       { kind: 'text', key: 'patientCity', label: 'Customer city' },

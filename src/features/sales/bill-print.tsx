@@ -102,7 +102,6 @@ export function BillSheet({ bill: b }: { bill: BillData }) {
           </div>
         ))}
       </dl>
-      {b.sale.note ? <p className="border-t pt-3">Note: {b.sale.note}</p> : null}
     </div>
   );
 }
