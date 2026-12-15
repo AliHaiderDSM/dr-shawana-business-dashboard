@@ -89,7 +89,10 @@ const schema = z
     payments: z.array(paymentSchema).max(10),
     isRepeat: z.boolean(),
     repeatOfId: z.string(),
-    autoDiscount: z.boolean(),
+    discount: z
+      .string()
+      .trim()
+      .regex(/^(\d{1,10}(\.\d{1,2})?)?$/, 'Use an amount'),
     discountRequestId: z.string(),
   })
   .superRefine((v, ctx) => {
@@ -234,7 +237,8 @@ export function AppointmentFormSheet({
       payments: [],
       isRepeat: Boolean(defaults?.repeatOf),
       repeatOfId: defaults?.repeatOf?.id ?? '',
-      autoDiscount: appointment ? Number(appointment.discountAmount) > 0 : true,
+      discount:
+        appointment && Number(appointment.discountAmount) > 0 ? String(Number(appointment.discountAmount)) : '',
       discountRequestId: '',
     },
     resetOptions: { keepDirtyValues: true },
@@ -305,14 +309,13 @@ export function AppointmentFormSheet({
   const [feeValue, paymentValues] = useWatch({ control: form.control, name: ['fee', 'payments'] });
   const totalFee = Number(feeValue || doctorFee || 0);
   const paidNow = alreadyPaid + (paymentValues ?? []).reduce((sum, p) => sum + (Number(p.amount) || 0), 0);
-  const [autoDiscount, discountRequestId] = useWatch({
+  const [discountValue, discountRequestId] = useWatch({
     control: form.control,
-    name: ['autoDiscount', 'discountRequestId'],
+    name: ['discount', 'discountRequestId'],
   });
-  const discountAmount =
-    !repeatVisit && autoDiscount && paidNow > 0
-      ? Math.max(Math.round((totalFee - paidNow) * 100) / 100, 0)
-      : 0;
+  const discountAmount = repeatVisit
+    ? 0
+    : Math.min(Math.max(Math.round(Number(discountValue || 0) * 100) / 100, 0), Math.max(totalFee, 0));
   const discountPercent = totalFee > 0 ? Math.round((discountAmount / totalFee) * 10000) / 100 : 0;
   const netFee = totalFee - discountAmount;
   const discountRequests = useDiscountRequests(
@@ -374,7 +377,7 @@ export function AppointmentFormSheet({
     };
     if (!shifting && discountApproval.needed && discountApproval.request?.status !== 'approved') {
       toast.error(
-        'A discount above 5% needs the Super Admin. Ask for approval first, or turn off Auto discount.',
+        'A discount above 5% needs the Super Admin. Ask for approval first, or lower the discount.',
       );
       return;
     }
@@ -382,10 +385,9 @@ export function AppointmentFormSheet({
       repeatVisit || shifting
         ? {}
         : {
-            autoDiscount: values.autoDiscount,
+            discountAmount: discountAmount.toFixed(2),
             ...(values.discountRequestId ? { discountRequestId: values.discountRequestId } : {}),
           };
-    const laterPayments = Boolean(appointment) && !shifting && values.payments.length > 0;
     if (appointment) {
       if (shifting) {
         const toMap = [...existingPayments.map((p) => p.id), ...existingRefunds.map((r) => r.id)];
@@ -396,7 +398,7 @@ export function AppointmentFormSheet({
       }
       const body: AppointmentUpdate = {
         ...visit,
-        ...(laterPayments ? {} : discount),
+        ...discount,
         patientId: values.patientId,
         ...(shifting
           ? {
@@ -429,8 +431,6 @@ export function AppointmentFormSheet({
                 throw error;
               }
             }
-            if (laterPayments && !repeatVisit)
-              await update({ id: appointment.id, body: discount as AppointmentUpdate }).unwrap();
           }
           submitKey.renew();
           toast.success(
@@ -869,7 +869,7 @@ export function AppointmentFormSheet({
                   payments.append(
                     emptyPayment(
                       payments.fields.length === 0
-                        ? String(Math.max(totalFee - paidNow, 0) || (editing ? '' : feeValue || doctorFee))
+                        ? String(Math.max(netFee - paidNow, 0) || '')
                         : '',
                     ),
                   )
@@ -886,13 +886,14 @@ export function AppointmentFormSheet({
           <FormSection
             title="Discount"
           >
-            <SwitchField
+            <MoneyField
               control={form.control}
-              name="autoDiscount"
-              label="Auto discount"
-              description="On: fee minus the payments is the discount (once something is paid). Off: the rest stays as remaining."
+              name="discount"
+              label="Discount amount"
+              placeholder="0"
+              description="Enter the discount by hand. Whatever is not paid stays as remaining."
             />
-            <div className="grid grid-cols-3 gap-3 rounded-lg border bg-muted/40 px-4 py-3 text-sm">
+            <div className="grid grid-cols-4 gap-3 rounded-lg border bg-muted/40 px-4 py-3 text-sm">
               <div>
                 <div className="text-xs text-muted-foreground">Fee</div>
                 <div className="font-semibold tabular-nums">{formatMoney(totalFee)}</div>
@@ -906,6 +907,17 @@ export function AppointmentFormSheet({
               <div>
                 <div className="text-xs text-muted-foreground">Net fee</div>
                 <div className="font-semibold tabular-nums">{formatMoney(netFee)}</div>
+              </div>
+              <div>
+                <div className="text-xs text-muted-foreground">Remaining</div>
+                <div
+                  className={cn(
+                    'font-semibold tabular-nums',
+                    netFee - paidNow > 0 ? 'text-destructive' : 'text-success',
+                  )}
+                >
+                  {formatMoney(Math.max(netFee - paidNow, 0))}
+                </div>
               </div>
             </div>
             <DiscountApproval

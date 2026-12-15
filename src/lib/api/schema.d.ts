@@ -38366,8 +38366,11 @@ export interface components {
             };
             /** @default [] */
             payments: components["schemas"]["AppointmentPaymentInput"][];
-            /** @description true: whatever of the fee is not paid by the payments becomes a discount (only once something is paid); false: no discount. Left out on edit: the discount stays. */
-            autoDiscount?: boolean;
+            /**
+             * @description Discount on the fee, entered by hand (capped at the fee). Unpaid fee stays as remaining. Left out on edit: the discount stays.
+             * @example 1250.50
+             */
+            discountAmount?: string;
             /**
              * Format: uuid
              * @description The Super Admin's approved appointment discount request, needed above 5%
@@ -38419,8 +38422,11 @@ export interface components {
                 /** Format: uuid */
                 accountSheetId: string;
             }[];
-            /** @description true: whatever of the fee is not paid by the payments becomes a discount (only once something is paid); false: no discount. Left out on edit: the discount stays. */
-            autoDiscount?: boolean;
+            /**
+             * @description Discount on the fee, entered by hand (capped at the fee). Unpaid fee stays as remaining. Left out on edit: the discount stays.
+             * @example 1250.50
+             */
+            discountAmount?: string;
             /**
              * Format: uuid
              * @description The Super Admin's approved appointment discount request, needed above 5%
