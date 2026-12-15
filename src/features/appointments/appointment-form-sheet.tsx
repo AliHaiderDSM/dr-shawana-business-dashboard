@@ -488,8 +488,8 @@ export function AppointmentFormSheet({
         }
         description={
           chosenBranchName
-            ? `For ${chosenBranchName}: its doctors, time slots and account sheets.`
-            : 'Patient, doctor and time first, then payments, as in posSoft.'
+            && `For ${chosenBranchName}: its doctors, time slots and account sheets.`
+        
         }
         onSubmit={submit}
         submitting={bookState.isLoading || updateState.isLoading || savePaymentState.isLoading}
@@ -636,7 +636,7 @@ export function AppointmentFormSheet({
               control={form.control}
               name="isRepeat"
               label="Repeat visit"
-              description="The patient comes back after a completed appointment, for example to show reports. It gets the same number with .1, .2 and has no fee."
+              description="The patient comes back after a completed appointment."
             />
           ) : null}
           {!editing && patientMode === 'existing' && isRepeatValue ? (
@@ -790,7 +790,7 @@ export function AppointmentFormSheet({
         ) : null}
 
         {canPay && !repeatVisit && !shifting ? (
-          <FormSection title="Payments" description="Add one line per payment received.">
+          <FormSection title="Payments">
             <ReceivingAccountsNotice error={accounts.error} />
             {existingPayments.map((payment) => (
               <div
@@ -884,7 +884,6 @@ export function AppointmentFormSheet({
         {repeatVisit || shifting ? null : (
           <FormSection
             title="Discount"
-            description="Like a sale: what the patient does not pay of the fee becomes a discount. Above 5% needs the Super Admin."
           >
             <SwitchField
               control={form.control}
@@ -917,7 +916,7 @@ export function AppointmentFormSheet({
         )}
 
         {editing ? null : (
-          <FormSection title="Medical record" description="Optional reports the patient brought.">
+          <FormSection title="Medical record">
             <FilePicker files={recordFiles} onChange={setRecordFiles} />
           </FormSection>
         )}
