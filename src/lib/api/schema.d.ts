@@ -38366,6 +38366,13 @@ export interface components {
             };
             /** @default [] */
             payments: components["schemas"]["AppointmentPaymentInput"][];
+            /** @description true: whatever of the fee is not paid by the payments becomes a discount (only once something is paid); false: no discount. Left out on edit: the discount stays. */
+            autoDiscount?: boolean;
+            /**
+             * Format: uuid
+             * @description The Super Admin's approved appointment discount request, needed above 5%
+             */
+            discountRequestId?: string;
             /**
              * Format: uuid
              * @description Book a repeat visit of an earlier completed appointment of the same patient. It is numbered APP#<number>.<repeat>, its fee is 0 and it takes no payments.
@@ -38412,6 +38419,13 @@ export interface components {
                 /** Format: uuid */
                 accountSheetId: string;
             }[];
+            /** @description true: whatever of the fee is not paid by the payments becomes a discount (only once something is paid); false: no discount. Left out on edit: the discount stays. */
+            autoDiscount?: boolean;
+            /**
+             * Format: uuid
+             * @description The Super Admin's approved appointment discount request, needed above 5%
+             */
+            discountRequestId?: string;
         };
         BranchAccountSheet: {
             /** Format: uuid */
@@ -38552,9 +38566,18 @@ export interface components {
             /** @example 1250.50 */
             fee: string;
             /** @example 1250.50 */
+            discountAmount: string;
+            /** @example 28.57 */
+            discountPercent: string;
+            /**
+             * @description Fee minus discount
+             * @example 1250.50
+             */
+            netFee: string;
+            /** @example 1250.50 */
             receivedAmount: string;
             /**
-             * @description Fee minus received, never below zero
+             * @description Net fee minus received, never below zero
              * @example 1250.50
              */
             remainingAmount: string;
@@ -38657,9 +38680,18 @@ export interface components {
             /** @example 1250.50 */
             fee: string;
             /** @example 1250.50 */
+            discountAmount: string;
+            /** @example 28.57 */
+            discountPercent: string;
+            /**
+             * @description Fee minus discount
+             * @example 1250.50
+             */
+            netFee: string;
+            /** @example 1250.50 */
             receivedAmount: string;
             /**
-             * @description Fee minus received, never below zero
+             * @description Net fee minus received, never below zero
              * @example 1250.50
              */
             remainingAmount: string;
@@ -38790,6 +38822,8 @@ export interface components {
             visitType: "new" | "followup";
             /** @example 1250.50 */
             fee: string;
+            /** @example 1250.50 */
+            discountAmount: string;
             /** Format: date-time */
             createdAt: string;
             createdByName: string | null;
@@ -41660,6 +41694,16 @@ export interface components {
             patientId?: string;
             /** @description Name of a new customer that is not saved yet */
             customerName?: string;
+            /**
+             * @description appointment: a discount on an appointment fee (saleAmount is the fee, no productId or bundleId). Default sale.
+             * @enum {string}
+             */
+            purpose?: "sale" | "appointment";
+            /**
+             * Format: uuid
+             * @description The appointment, when already saved
+             */
+            appointmentId?: string;
         };
         DecideDiscountRequest: {
             note?: string | null;
@@ -41686,10 +41730,10 @@ export interface components {
                 role: string;
             } | null;
             /**
-             * @description item: one product or bundle; sale: overall discount
+             * @description item: one product or bundle; sale: overall discount; appointment: appointment fee discount
              * @enum {string}
              */
-            scope: "item" | "sale";
+            scope: "item" | "sale" | "appointment";
             /** Format: uuid */
             productId: string | null;
             /** Format: uuid */
@@ -41717,6 +41761,10 @@ export interface components {
             /** Format: uuid */
             saleId: string | null;
             invoiceNo: string | null;
+            /** Format: uuid */
+            appointmentId: string | null;
+            /** @example APP#120 */
+            appointmentNo: string | null;
             customer: {
                 /** Format: uuid */
                 id: string | null;

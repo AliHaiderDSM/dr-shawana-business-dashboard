@@ -3,8 +3,6 @@ import { useIdempotencyKey } from '@/lib/api/idempotency';
 import {
   AlertTriangle,
   ArrowLeft,
-  BadgeCheck,
-  BadgePercent,
   Loader2,
   Minus,
   Plus,
@@ -54,11 +52,8 @@ import { optionalText } from '@/lib/validation';
 import { salesApi, useCreateSaleMutation, type Sale, type SaleInput } from '@redux/features/sales';
 import { PosCatalog, type CatalogPick } from './pos-catalog';
 import { BillPreviewDialog } from './bill-preview-dialog';
-import {
-  useAskDiscountMutation,
-  useDiscountRequests,
-  type DiscountRequest,
-} from '@redux/features/discount-requests';
+import { useAskDiscountMutation, useDiscountRequests } from '@redux/features/discount-requests';
+import { DiscountApproval } from './discount-approval';
 import { findItemBySerial } from '@redux/features/inventory';
 import { earlierBatchProblem } from '@/features/inventory/constants';
 
@@ -216,56 +211,6 @@ function Totals({ values }: { values: Values; saving: boolean }) {
         <span className="font-medium">Total</span>
         <span className="text-lg font-semibold tabular-nums">{formatMoney(total)}</span>
       </div>
-    
-    </div>
-  );
-}
-
-function DiscountApproval({
-  approval,
-  asking,
-  onAsk,
-}: {
-  approval: { needed: false } | { needed: true; request?: DiscountRequest };
-  asking: boolean;
-  onAsk: () => void;
-}) {
-  if (!approval.needed) return null;
-  const request = approval.request;
-  if (request?.status === 'approved') {
-    return (
-      <div className="mt-1 inline-flex items-center gap-1 text-xs text-success">
-        <BadgeCheck className="size-3.5" />
-        {request.requestNo} approved by {request.decidedBy?.name ?? 'Super Admin'}
-      </div>
-    );
-  }
-  if (request?.status === 'pending') {
-    return (
-      <div className="mt-1 inline-flex items-center gap-1 text-xs text-warning-soft-foreground">
-        <Loader2 className="size-3.5 animate-spin" />
-        {request.requestNo} · waiting for the Super Admin…
-      </div>
-    );
-  }
-  return (
-    <div className="mt-1 flex flex-wrap items-center gap-1.5 text-xs">
-      <span className={cn(request ? 'text-destructive' : 'text-muted-foreground')}>
-        {request
-          ? `Discount ${request.status === 'rejected' ? 'rejected' : request.status}${request.decisionNote ? `: ${request.decisionNote}` : ''}`
-          : 'This discount needs the Super Admin'}
-      </span>
-      <Button
-        type="button"
-        variant="outline"
-        size="sm"
-        className="h-6 px-2 text-xs"
-        disabled={asking}
-        onClick={onAsk}
-      >
-        {asking ? <Loader2 className="animate-spin" /> : <BadgePercent />}
-        {request ? 'Ask again' : 'Ask for approval'}
-      </Button>
     </div>
   );
 }
@@ -731,9 +676,7 @@ function PosForm({ sale }: { sale?: Sale }) {
                 <div className="flex h-9 items-center rounded-md border bg-muted/40 px-3 text-sm tabular-nums">
                   {paidOn ? formatDate(paidOn) : 'Comes from the payment date'}
                 </div>
-                <p className="text-xs text-muted-foreground">
-                  A sale is dated the day its money came in.
-                </p>
+                <p className="text-xs text-muted-foreground">A sale is dated the day its money came in.</p>
               </div>
             )}
           </section>
@@ -983,7 +926,6 @@ function PosForm({ sale }: { sale?: Sale }) {
                 <label className="flex cursor-pointer items-center justify-between gap-3 rounded-lg border p-3">
                   <div>
                     <div className="text-sm font-medium">Auto discount</div>
-                   
                   </div>
                   <FormField
                     control={form.control}

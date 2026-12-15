@@ -299,7 +299,12 @@ export function AppointmentDetailPage() {
               <h2 className="text-sm font-semibold">
                 Payments{' '}
                 <span className="font-normal text-muted-foreground">
+                  · fee {formatMoney(a.fee)}
+                  {Number(a.discountAmount) > 0
+                    ? ` − ${formatMoney(a.discountAmount)} discount (${Number(a.discountPercent)}%)`
+                    : ''}{' '}
                   · {formatMoney(a.receivedAmount)} received
+                  {Number(a.remainingAmount) > 0 ? ` · ${formatMoney(a.remainingAmount)} remaining` : ''}
                 </span>
               </h2>
               {can('appointmentPayments.create') && !a.repeatNo ? (

@@ -65,6 +65,9 @@ import {
   toPaymentBody,
 } from './payment-fields';
 import { useReceivingAccounts } from '@redux/features/appointments';
+import { useAskDiscountMutation, useDiscountRequests } from '@redux/features/discount-requests';
+import { DiscountApproval } from '@/features/sales/discount-approval';
+import { toastError } from '@/lib/api/errors';
 
 const schema = z
   .object({
@@ -86,6 +89,8 @@ const schema = z
     payments: z.array(paymentSchema).max(10),
     isRepeat: z.boolean(),
     repeatOfId: z.string(),
+    autoDiscount: z.boolean(),
+    discountRequestId: z.string(),
   })
   .superRefine((v, ctx) => {
     if (v.timeFrom && v.timeTo && v.timeTo <= v.timeFrom)
@@ -125,6 +130,7 @@ interface AppointmentFormSheetProps {
 }
 
 const OWN_BRANCH = 'own';
+const FREE_DISCOUNT_PERCENT = 5;
 
 function addMinutes(time: string, minutes: number) {
   const [h = 0, m = 0] = time.split(':').map(Number);
@@ -171,7 +177,8 @@ export function AppointmentFormSheet({
   branchName,
 }: AppointmentFormSheetProps) {
   const navigate = useNavigate();
-  const { me, can } = useAuth();
+  const { me, can, isSuperAdmin } = useAuth();
+  const [askDiscount, askDiscountState] = useAskDiscountMutation();
   const isDoctor = me?.role === 'doctor';
   const editing = Boolean(appointment);
   const [book, bookState] = useBookAppointmentMutation();
@@ -227,6 +234,8 @@ export function AppointmentFormSheet({
       payments: [],
       isRepeat: Boolean(defaults?.repeatOf),
       repeatOfId: defaults?.repeatOf?.id ?? '',
+      autoDiscount: appointment ? Number(appointment.discountAmount) > 0 : true,
+      discountRequestId: '',
     },
     resetOptions: { keepDirtyValues: true },
   });
@@ -296,6 +305,54 @@ export function AppointmentFormSheet({
   const [feeValue, paymentValues] = useWatch({ control: form.control, name: ['fee', 'payments'] });
   const totalFee = Number(feeValue || doctorFee || 0);
   const paidNow = alreadyPaid + (paymentValues ?? []).reduce((sum, p) => sum + (Number(p.amount) || 0), 0);
+  const [autoDiscount, discountRequestId] = useWatch({
+    control: form.control,
+    name: ['autoDiscount', 'discountRequestId'],
+  });
+  const discountAmount =
+    !repeatVisit && autoDiscount && paidNow > 0
+      ? Math.max(Math.round((totalFee - paidNow) * 100) / 100, 0)
+      : 0;
+  const discountPercent = totalFee > 0 ? Math.round((discountAmount / totalFee) * 10000) / 100 : 0;
+  const netFee = totalFee - discountAmount;
+  const discountRequests = useDiscountRequests(
+    { ids: discountRequestId ? [discountRequestId] : [] },
+    Boolean(discountRequestId) && !isSuperAdmin,
+  );
+  const discountRequest = discountRequestId
+    ? (discountRequests.data ?? []).find((r) => r.id === discountRequestId)
+    : undefined;
+  const discountApproval = (() => {
+    if (isSuperAdmin || discountAmount <= 0 || discountPercent <= FREE_DISCOUNT_PERCENT)
+      return { needed: false as const };
+    if (appointment && discountAmount <= Number(appointment.discountAmount) + 0.005)
+      return { needed: false as const };
+    const fits =
+      discountRequest?.scope === 'appointment' &&
+      discountAmount <= Number(discountRequest.discountAmount) + 0.005;
+    return { needed: true as const, request: fits ? discountRequest : undefined };
+  })();
+  const askForDiscount = () => {
+    const values = form.getValues();
+    void askDiscount({
+      purpose: 'appointment',
+      saleAmount: totalFee.toFixed(2),
+      discountPercent: String(Math.ceil((discountAmount / totalFee) * 10000) / 100),
+      ...(appointment ? { appointmentId: appointment.id, patientId: appointment.patientId } : {}),
+      ...(!appointment && values.patientMode === 'existing' && values.patientId
+        ? { patientId: values.patientId }
+        : {}),
+      ...(!appointment && values.patientMode === 'new' && values.patient?.name?.trim()
+        ? { customerName: values.patient.name.trim() }
+        : {}),
+    })
+      .unwrap()
+      .then((request) => {
+        form.setValue('discountRequestId', request.id);
+        toast.success('Sent to the Super Admin');
+      })
+      .catch(toastError);
+  };
 
   const feeEditable = !repeatVisit && visitTypeValue === 'followup';
 
@@ -315,12 +372,23 @@ export function AppointmentFormSheet({
       issues: values.issues,
       ...(values.fee && !repeatVisit ? { fee: values.fee } : {}),
     };
+    if (!shifting && discountApproval.needed && discountApproval.request?.status !== 'approved') {
+      toast.error(
+        'A discount above 5% needs the Super Admin. Ask for approval first, or turn off Auto discount.',
+      );
+      return;
+    }
+    const discount =
+      repeatVisit || shifting
+        ? {}
+        : {
+            autoDiscount: values.autoDiscount,
+            ...(values.discountRequestId ? { discountRequestId: values.discountRequestId } : {}),
+          };
+    const laterPayments = Boolean(appointment) && !shifting && values.payments.length > 0;
     if (appointment) {
       if (shifting) {
-        const toMap = [
-          ...existingPayments.map((p) => p.id),
-          ...existingRefunds.map((r) => r.id),
-        ];
+        const toMap = [...existingPayments.map((p) => p.id), ...existingRefunds.map((r) => r.id)];
         if (toMap.some((mapId) => !accountMap[mapId])) {
           toast.error('Choose a new-branch account for every payment and refund');
           return;
@@ -328,6 +396,7 @@ export function AppointmentFormSheet({
       }
       const body: AppointmentUpdate = {
         ...visit,
+        ...(laterPayments ? {} : discount),
         patientId: values.patientId,
         ...(shifting
           ? {
@@ -360,6 +429,8 @@ export function AppointmentFormSheet({
                 throw error;
               }
             }
+            if (laterPayments && !repeatVisit)
+              await update({ id: appointment.id, body: discount as AppointmentUpdate }).unwrap();
           }
           submitKey.renew();
           toast.success(
@@ -378,6 +449,7 @@ export function AppointmentFormSheet({
     const proofs: File[] = [];
     const body: AppointmentInput = {
       ...visit,
+      ...discount,
       ...(values.patientMode === 'existing'
         ? { patientId: values.patientId }
         : { patient: toPatientInput(patientFieldsSchema.parse(values.patient)) }),
@@ -766,8 +838,8 @@ export function AppointmentFormSheet({
             {editing ? (
               <div className="grid grid-cols-3 gap-3 rounded-lg border bg-muted/40 px-4 py-3 text-sm">
                 <div>
-                  <div className="text-xs text-muted-foreground">Fee</div>
-                  <div className="font-semibold tabular-nums">{formatMoney(totalFee)}</div>
+                  <div className="text-xs text-muted-foreground">Net fee</div>
+                  <div className="font-semibold tabular-nums">{formatMoney(netFee)}</div>
                 </div>
                 <div>
                   <div className="text-xs text-muted-foreground">Received</div>
@@ -778,10 +850,10 @@ export function AppointmentFormSheet({
                   <div
                     className={cn(
                       'font-semibold tabular-nums',
-                      totalFee - paidNow > 0 ? 'text-destructive' : 'text-success',
+                      netFee - paidNow > 0 ? 'text-destructive' : 'text-success',
                     )}
                   >
-                    {formatMoney(Math.max(totalFee - paidNow, 0))}
+                    {formatMoney(Math.max(netFee - paidNow, 0))}
                   </div>
                 </div>
               </div>
@@ -808,6 +880,41 @@ export function AppointmentFormSheet({
             ) : null}
           </FormSection>
         ) : null}
+
+        {repeatVisit || shifting ? null : (
+          <FormSection
+            title="Discount"
+            description="Like a sale: what the patient does not pay of the fee becomes a discount. Above 5% needs the Super Admin."
+          >
+            <SwitchField
+              control={form.control}
+              name="autoDiscount"
+              label="Auto discount"
+              description="On: fee minus the payments is the discount (once something is paid). Off: the rest stays as remaining."
+            />
+            <div className="grid grid-cols-3 gap-3 rounded-lg border bg-muted/40 px-4 py-3 text-sm">
+              <div>
+                <div className="text-xs text-muted-foreground">Fee</div>
+                <div className="font-semibold tabular-nums">{formatMoney(totalFee)}</div>
+              </div>
+              <div>
+                <div className="text-xs text-muted-foreground">Discount</div>
+                <div className="font-semibold tabular-nums">
+                  {discountAmount > 0 ? `${formatMoney(discountAmount)} (${discountPercent}%)` : '—'}
+                </div>
+              </div>
+              <div>
+                <div className="text-xs text-muted-foreground">Net fee</div>
+                <div className="font-semibold tabular-nums">{formatMoney(netFee)}</div>
+              </div>
+            </div>
+            <DiscountApproval
+              approval={discountApproval}
+              asking={askDiscountState.isLoading}
+              onAsk={askForDiscount}
+            />
+          </FormSection>
+        )}
 
         {editing ? null : (
           <FormSection title="Medical record" description="Optional reports the patient brought.">

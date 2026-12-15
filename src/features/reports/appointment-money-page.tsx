@@ -329,6 +329,7 @@ function exportRows(
       'Amount',
       'Method',
       'Account',
+      'Discount',
       'Fee',
       'Paid so far',
       'Remaining',
@@ -349,6 +350,7 @@ function exportRows(
       r.kind === 'refund' ? -Number(r.amount) : Number(r.amount),
       r.method,
       r.account,
+      Number(r.appointment.discount ?? 0),
       Number(r.appointment.fee),
       Number(r.paidAfter),
       Number(r.remainingAfter),
@@ -721,6 +723,11 @@ export function AppointmentMoneyPage() {
                               </td>
                               <td className="px-3 py-2.5 text-center tabular-nums">
                                 {amount(r.appointment.fee)}
+                                {Number(r.appointment.discount ?? 0) > 0 ? (
+                                  <div className="text-xs text-muted-foreground">
+                                    after {amount(r.appointment.discount ?? '0')} discount
+                                  </div>
+                                ) : null}
                               </td>
                               <td className="px-3 py-2.5 text-center tabular-nums">{amount(r.paidAfter)}</td>
                               <td className="px-3 py-2.5 text-center tabular-nums">

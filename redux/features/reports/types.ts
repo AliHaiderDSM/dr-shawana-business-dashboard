@@ -132,6 +132,8 @@ export interface AppointmentMoneyEntry {
     bookedOn: string;
     status: string;
     fee: string;
+    grossFee?: string;
+    discount?: string;
     history: AppointmentMoneyMovement[];
   };
   patient: { name: string | null; phone: string | null };

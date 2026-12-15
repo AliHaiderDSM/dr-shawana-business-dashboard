@@ -106,7 +106,16 @@ export const branchAppointmentColumns = <
     header: 'Fee',
     accessorKey: 'fee',
     meta: { align: 'right' },
-    cell: ({ row }) => <span className="tabular-nums">{formatMoney(row.original.fee)}</span>,
+    cell: ({ row }) => (
+      <span className="tabular-nums">
+        {formatMoney(row.original.fee)}
+        {Number(row.original.discountAmount) > 0 ? (
+          <span className="block text-xs text-muted-foreground">
+            −{formatMoney(row.original.discountAmount)} discount
+          </span>
+        ) : null}
+      </span>
+    ),
   },
   {
     id: 'status',

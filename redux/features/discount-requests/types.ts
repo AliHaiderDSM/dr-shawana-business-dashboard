@@ -38,6 +38,8 @@ export interface AskDiscountInput {
   note?: string | null;
   patientId?: string;
   customerName?: string;
+  purpose?: 'sale' | 'appointment';
+  appointmentId?: string;
 }
 
 export interface DecideDiscountArgs {

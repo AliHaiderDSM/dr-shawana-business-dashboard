@@ -224,6 +224,21 @@ export function AppointmentsPage() {
       cell: ({ row }) => <span className="tabular-nums">{formatMoney(row.original.receivedAmount)}</span>,
     },
     {
+      id: 'discountAmount',
+      header: 'Discount',
+      accessorKey: 'discountAmount',
+      meta: { align: 'right' },
+      cell: ({ row }) =>
+        Number(row.original.discountAmount) > 0 ? (
+          <span className="tabular-nums">
+            {formatMoney(row.original.discountAmount)}
+            <span className="block text-xs text-muted-foreground">{Number(row.original.discountPercent)}%</span>
+          </span>
+        ) : (
+          <span className="text-muted-foreground">—</span>
+        ),
+    },
+    {
       id: 'remainingAmount',
       header: 'Remaining',
       accessorKey: 'remainingAmount',

@@ -67,11 +67,13 @@ function DecideDialog({
             {approve ? 'Approve' : 'Reject'} {request.requestNo}
           </DialogTitle>
           <DialogDescription>
-            {request.scope === 'sale'
-              ? `${request.discountPercent}% overall discount on a sale of ${formatMoney(request.unitPrice)}`
-              : `${request.discountPercent}% off ${formatQuantity(request.qty)} × ${request.itemName}`}{' '}
+            {request.scope === 'appointment'
+              ? `${request.discountPercent}% discount on an appointment fee of ${formatMoney(request.unitPrice)}`
+              : request.scope === 'sale'
+                ? `${request.discountPercent}% overall discount on a sale of ${formatMoney(request.unitPrice)}`
+                : `${request.discountPercent}% off ${formatQuantity(request.qty)} × ${request.itemName}`}{' '}
             for {request.branch.name}, asked by {request.requestedBy?.name ?? 'staff'}. It takes{' '}
-            {formatMoney(request.discountAmount)} off the sale.
+            {formatMoney(request.discountAmount)} off the {request.scope === 'appointment' ? 'fee' : 'sale'}.
           </DialogDescription>
         </DialogHeader>
         <div className="space-y-2">
@@ -204,8 +206,10 @@ export function DiscountRequestsPage() {
       accessorFn: (r) => Number(r.qty),
       meta: { align: 'right' },
       cell: ({ row }) =>
-        row.original.scope === 'sale' ? (
-          <span className="text-muted-foreground">Whole sale</span>
+        row.original.scope !== 'item' ? (
+          <span className="text-muted-foreground">
+            {row.original.scope === 'appointment' ? 'Fee' : 'Whole sale'}
+          </span>
         ) : (
           <span className="tabular-nums">{formatQuantity(row.original.qty)}</span>
         ),
@@ -253,6 +257,15 @@ export function DiscountRequestsPage() {
                 onClick={(e) => e.stopPropagation()}
               >
                 {r.invoiceNo}
+              </Link>
+            ) : null}
+            {r.appointmentId && r.appointmentNo ? (
+              <Link
+                to={`/appointments/${r.appointmentId}`}
+                className="block text-xs text-primary hover:underline"
+                onClick={(e) => e.stopPropagation()}
+              >
+                {r.appointmentNo}
               </Link>
             ) : null}
           </div>
