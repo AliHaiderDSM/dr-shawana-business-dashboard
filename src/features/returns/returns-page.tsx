@@ -11,6 +11,7 @@ import { StatusBadge } from '@/components/shared/status-badge';
 import { Button } from '@/components/ui/button';
 import { useListState } from '@/hooks/use-list-state';
 import { productsApi } from '@redux/features/catalog';
+import { getRegion } from '@/lib/region';
 import { useAuth } from '@/lib/auth/auth-context';
 import { formatDate, formatMoney, formatQuantity } from '@/lib/format';
 import { useReturns, type SaleReturn } from '@redux/features/returns';
@@ -167,7 +168,7 @@ function ReturnsTab({ onCreate }: { onCreate: () => void }) {
 
   return (
     <DataTable
-      columns={columns}
+      columns={getRegion().clinic ? columns : columns.filter((c) => c.id !== 'labels')}
       data={query.data?.data}
       meta={query.data?.meta}
       list={list}
@@ -175,7 +176,7 @@ function ReturnsTab({ onCreate }: { onCreate: () => void }) {
       isFetching={query.isFetching}
       error={query.error}
       onRetry={() => void query.refetch()}
-      searchPlaceholder="Return no, invoice or patient"
+      searchPlaceholder={`Return no, invoice or ${getRegion().clinic ? 'patient' : 'customer'}`}
       exportFileName="returns"
       onExport={() => exportReturnsExcel(query.data?.data ?? [])}
       onRowClick={(r) => void navigate(`/returns/${r.id}`)}

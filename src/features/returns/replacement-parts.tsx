@@ -31,6 +31,7 @@ import { useListState } from '@/hooks/use-list-state';
 import { useIdempotencyKey } from '@/lib/api/idempotency';
 import { toastError } from '@/lib/api/errors';
 import { useAuth } from '@/lib/auth/auth-context';
+import { getRegion } from '@/lib/region';
 import { useInWarehouse } from '@/lib/auth/branches';
 import { branchStore } from '@/lib/auth/session';
 import { formatDate, formatQuantity, isoDate } from '@/lib/format';
@@ -75,7 +76,8 @@ export function ReplacementStatusBadge({ status }: { status: ReplacementStatus }
 
 export function useCanReplace() {
   const { me, isSuperAdmin } = useAuth();
-  return isSuperAdmin || me?.role === 'branch_admin' || me?.role === 'dispatcher';
+  if (isSuperAdmin || me?.role === 'branch_admin' || me?.role === 'dispatcher') return true;
+  return me?.role === 'sales' && !getRegion().clinic;
 }
 
 function useCanSend(replacement: SaleReplacement) {
@@ -109,6 +111,7 @@ function LabelScanner({ serials, onChange }: { serials: string[]; onChange: (nex
     }
     onChange([...serials, serial]);
   };
+  if (!getRegion().clinic) return null;
   return (
     <div className="space-y-2">
       <Label>Labels of the new pieces</Label>
@@ -430,7 +433,7 @@ function DecideDialog({
           </DialogTitle>
           <DialogDescription>
             {approve
-              ? 'The branch can then send it. The stock leaves when it is sent.'
+              ? 'It can then be sent. The stock leaves when it is sent.'
               : 'Nothing is sent and the stock is unchanged.'}
           </DialogDescription>
         </DialogHeader>
@@ -817,7 +820,7 @@ function ReplacementsTable() {
     },
     {
       id: 'patient',
-      header: 'Patient',
+      header: getRegion().clinic ? 'Patient' : 'Customer',
       accessorFn: (r) => r.sale?.patient?.name ?? '',
       cell: ({ row }) => (
         <div>
@@ -954,7 +957,7 @@ function ReplacementsTable() {
   return (
     <>
       <DataTable
-        columns={columns}
+        columns={getRegion().clinic ? columns : columns.filter((c) => c.id !== 'labels')}
         data={query.data?.data}
         meta={query.data?.meta}
         list={list}
@@ -962,7 +965,7 @@ function ReplacementsTable() {
         isFetching={query.isFetching}
         error={query.error}
         onRetry={() => void query.refetch()}
-        searchPlaceholder="Replacement, invoice, return or patient"
+        searchPlaceholder={`Replacement, invoice, return or ${getRegion().clinic ? 'patient' : 'customer'}`}
         exportFileName="replacements"
         onExport={() => exportReplacementsExcel(query.data?.data ?? [])}
         onRowClick={openSale}

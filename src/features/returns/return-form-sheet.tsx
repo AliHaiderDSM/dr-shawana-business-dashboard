@@ -270,8 +270,8 @@ export function ReturnFormSheet({
             loading={sales.isFetching && !sales.data}
             onEndReached={sales.loadMore}
             loadingMore={sales.isFetching && Boolean(sales.data?.length)}
-            placeholder="Search invoice no, patient or phone"
-            searchPlaceholder="Invoice, patient or phone…"
+            placeholder={`Search invoice no, ${getRegion().clinic ? 'patient' : 'customer'} or phone`}
+            searchPlaceholder={`Invoice, ${getRegion().clinic ? 'patient' : 'customer'} or phone…`}
             emptyText="No sale found."
             options={(sales.data ?? []).map((sale) => ({
               value: sale.id,

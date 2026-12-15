@@ -50,6 +50,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 import { useReceivingAccounts } from '@redux/features/appointments';
 import { toastError } from '@/lib/api/errors';
+import { getRegion } from '@/lib/region';
 import { useAuth } from '@/lib/auth/auth-context';
 import { formatDate, formatDateTime, formatMoney, formatQuantity, isoDate } from '@/lib/format';
 import {
@@ -112,7 +113,7 @@ const WRITE_OFF: (typeof OUTCOMES)[number] = {
 };
 
 const outcomesFor = (reason: SaleReturn['reason']) =>
-  reason === 'damaged'
+  reason === 'damaged' && getRegion().clinic
     ? OUTCOMES
     : OUTCOMES.map((o) => (o.value === 'damaged' ? WRITE_OFF : o)).filter((o) => o.value !== 'lab');
 
@@ -152,7 +153,7 @@ function InspectDialog({
           </DialogTitle>
           <DialogDescription>
             {proposing
-              ? `${choice?.description ?? ''} This is an online return: it goes to the admin of the branch that made the sale, and the stock changes only after approval.`
+              ? `${choice?.description ?? ''} This is an online return: it goes to ${getRegion().clinic ? 'the admin of the branch that made the sale' : 'the Super Admin'}, and the stock changes only after approval.`
               : `${choice?.description ?? ''} This cannot be changed later.`}
           </DialogDescription>
         </DialogHeader>

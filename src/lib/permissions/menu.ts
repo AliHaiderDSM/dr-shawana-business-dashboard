@@ -140,6 +140,8 @@ const USA_KEYS = new Set([
   'patients',
   'sales-new',
   'sales',
+  'returns',
+  'replacements',
   'categories',
   'products',
   'stock',
@@ -151,7 +153,16 @@ const USA_KEYS = new Set([
   'reports',
 ]);
 
-const USA_EMPLOYEE_KEYS = new Set(['dashboard', 'patients', 'sales-new', 'sales', 'stock-in', 'reports']);
+const USA_EMPLOYEE_KEYS = new Set([
+  'dashboard',
+  'patients',
+  'sales-new',
+  'sales',
+  'returns',
+  'replacements',
+  'stock-in',
+  'reports',
+]);
 
 export const MENU: MenuGroup[] = [
   {
