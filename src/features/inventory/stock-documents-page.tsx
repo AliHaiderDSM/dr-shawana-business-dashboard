@@ -1,4 +1,5 @@
 import { useCanReceiveStock, useInWarehouse } from '@/lib/auth/branches';
+import { getRegion } from '@/lib/region';
 import type { ColumnDef } from '@tanstack/react-table';
 import { ClipboardList, Paperclip, Pencil, Plus, Printer, Trash2 } from 'lucide-react';
 import { StatusBadge } from '@/components/shared/status-badge';
@@ -98,6 +99,7 @@ export function StockDocumentsPage({ kind }: { kind: StockKind }) {
   const [removing, setRemoving] = useState<StockDocument | null>(null);
   const canReceive = useCanReceiveStock();
   const inWarehouseView = useInWarehouse();
+  const clinic = getRegion().clinic;
   const rows = query.data?.data ?? [];
 
   const printSlip = (row: StockDocument) => {
@@ -339,12 +341,12 @@ export function StockDocumentsPage({ kind }: { kind: StockKind }) {
         description={
           kind === 'in' && !canReceive
             ? 'Stock this branch received from the Super Admin stock. Branches do not receive stock directly.'
-            : kind === 'out'
+            : kind === 'out' && clinic
               ? 'Stock sent to branches. Stock goes out only for an approved branch request: open it in Stock Requests and use Send stock.'
               : config.description
         }
         actions={
-          kind === 'out' ? (
+          kind === 'out' && clinic ? (
             <Button asChild variant="outline">
               <Link to="/stock-requests">
                 <ClipboardList />

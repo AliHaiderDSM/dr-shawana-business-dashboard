@@ -133,6 +133,23 @@ const DISPATCHER_KEYS = new Set([
   'labels',
 ]);
 
+const USA_KEYS = new Set([
+  'dashboard',
+  'company',
+  'staff',
+  'sales-new',
+  'sales',
+  'categories',
+  'products',
+  'stock',
+  'stock-in',
+  'stock-out',
+  'inventory-report',
+  'account-sheets',
+  'accounts-balance',
+  'reports',
+]);
+
 export const MENU: MenuGroup[] = [
   {
     label: 'Overview',
@@ -674,9 +691,14 @@ export function visibleMenu(
   const labOnly = role === 'lab_officer';
   const dispatcherOnly = role === 'dispatcher';
   const clinic = getRegion().clinic;
+  if (!clinic) {
+    return MENU.map((group) => ({
+      ...group,
+      items: group.items.filter((item) => USA_KEYS.has(item.key) && item.anyOf.some((p) => can(p))),
+    })).filter((group) => group.items.length > 0);
+  }
   return MENU.map((group) => ({
     ...group,
-    label: !clinic && group.label === 'Patients & Care' ? 'Customers' : group.label,
     items: group.items
       .filter(
         (item) =>

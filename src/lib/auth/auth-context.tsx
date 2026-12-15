@@ -2,7 +2,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState, t
 import { AUTH_EXPIRED_EVENT, endServerSession } from '@/lib/api/client';
 import { unsubscribeBrowser } from '@/lib/web-push';
 import type { Me } from '@/lib/api/types';
-import { setRegion } from '@/lib/region';
+import { getRegion, setRegion } from '@/lib/region';
 import { clearApiCache, clearApiCacheKeepingMe, requestLogin, seedMe, useMe } from '@redux/features/auth';
 import { BRANCH_OPTIONS_STALE_SECONDS, useGetBranchOptionsQuery } from '@redux/features/branches';
 import { useAppDispatch } from '@redux/hooks';
@@ -123,7 +123,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   );
 
   const knownBranch = (branchOptions.data ?? []).some((b) => b.id === branchId);
-  const effectiveBranchId = isSuperAdmin && superAdminStock && !knownBranch ? superAdminStock : branchId;
+  const onlyBranch = getRegion().clinic
+    ? null
+    : ((branchOptions.data ?? []).find((b) => b.kind === 'branch' && b.status === 'active')?.id ?? null);
+  const homeBranch = onlyBranch ?? superAdminStock;
+  const effectiveBranchId = isSuperAdmin && homeBranch && !knownBranch ? homeBranch : branchId;
+  if (onlyBranch && effectiveBranchId !== branchId) branchStore.set(effectiveBranchId);
 
   useEffect(() => {
     if (effectiveBranchId !== branchId) branchStore.set(effectiveBranchId);
@@ -134,7 +139,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const selectedKind = (branchOptions.data ?? []).find((b) => b.id === effectiveBranchId)?.kind;
     const can = (permission: string) => {
       if (!permissions.has(permission)) return false;
-      if (!isSuperAdmin) return true;
+      if (!isSuperAdmin || !getRegion().clinic) return true;
       const [module = '', action] = permission.split('.');
       if (action === 'view' || SUPER_ADMIN_MANAGES.has(module)) return true;
       return selectedKind === 'warehouse' && SUPER_ADMIN_STOCK_MODULES.has(module);

@@ -1,4 +1,5 @@
 import { useBranchOptions } from '@redux/features/branches';
+import { getRegion } from '@/lib/region';
 import { useAuth } from './auth-context';
 
 export { useBranchOptions };
@@ -47,5 +48,6 @@ export function useHasDispatch() {
 export function useCanReceiveStock() {
   const { isSuperAdmin, me } = useAuth();
   const inWarehouse = useInWarehouse();
+  if (!getRegion().clinic) return true;
   return inWarehouse && (isSuperAdmin || me?.role === 'lab_officer' || me?.role === 'warehouse_keeper');
 }
