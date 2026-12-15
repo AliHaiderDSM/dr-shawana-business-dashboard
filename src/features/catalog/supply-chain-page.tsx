@@ -18,6 +18,7 @@ import { useListState } from '@/hooks/use-list-state';
 import { applyServerErrors, toastError } from '@/lib/api/errors';
 import { useAuth } from '@/lib/auth/auth-context';
 import { formatDate } from '@/lib/format';
+import { getRegion } from '@/lib/region';
 import { optionalText, phoneString, requiredText } from '@/lib/validation';
 import { suppliersApi, type Supplier } from '@redux/features/catalog';
 
@@ -82,7 +83,7 @@ function PartySheet({
       >
         <TextField control={form.control} name="name" label="Name" required />
         <FieldRow>
-          <TextField control={form.control} name="phone" label="Phone" placeholder="923001234567" required />
+          <TextField control={form.control} name="phone" label="Phone" placeholder={getRegion().phoneExample} required />
           <SelectField
             control={form.control}
             name="type"

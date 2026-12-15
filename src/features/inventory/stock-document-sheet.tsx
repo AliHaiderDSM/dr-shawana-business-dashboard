@@ -7,6 +7,7 @@ import { toast } from 'sonner';
 import { z } from 'zod';
 import { BarcodeScanInput } from '@/components/shared/barcode-scan-input';
 import { ComboboxField } from '@/components/shared/combobox';
+import { currencySymbol } from '@/lib/region';
 import { FilePicker } from '@/components/shared/file-upload';
 import {
   FieldRow,
@@ -642,7 +643,7 @@ export function StockDocumentSheet({ config, open, onOpenChange, prefill }: Stoc
                       name={`items.${index}.unitCost`}
                       label="Unit cost"
                       decimals={2}
-                      placeholder="Rs"
+                      placeholder={currencySymbol()}
                     />,
                     <LabelsCell key="labels" control={form.control} index={index} />,
                   ]

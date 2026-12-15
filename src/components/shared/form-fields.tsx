@@ -13,6 +13,7 @@ import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Switch } from '@/components/ui/switch';
 import { Textarea } from '@/components/ui/textarea';
+import { currencySymbol } from '@/lib/region';
 import { cn } from '@/lib/utils';
 import { MoneyInput } from './money-input';
 
@@ -145,7 +146,7 @@ export function MoneyField<T extends FieldValues>({
   required,
   className,
   disabled,
-  prefix = 'Rs',
+  prefix = currencySymbol(),
   decimals = 2,
   placeholder = '0.00',
 }: BaseFieldProps<T> & { prefix?: string; decimals?: number; placeholder?: string }) {

@@ -1,5 +1,6 @@
 import { forwardRef, type ComponentProps } from 'react';
 import { Input } from '@/components/ui/input';
+import { currencySymbol } from '@/lib/region';
 import { cn } from '@/lib/utils';
 
 type MoneyInputProps = Omit<ComponentProps<typeof Input>, 'type'> & {
@@ -19,7 +20,7 @@ function patternFor(decimals: number) {
 }
 
 export const MoneyInput = forwardRef<HTMLInputElement, MoneyInputProps>(function MoneyInput(
-  { prefix = 'Rs', decimals = 2, maxValue, className, onChange, ...props },
+  { prefix = currencySymbol(), decimals = 2, maxValue, className, onChange, ...props },
   ref,
 ) {
   const pattern = patternFor(decimals);

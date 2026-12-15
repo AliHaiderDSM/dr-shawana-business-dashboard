@@ -5,6 +5,7 @@ import { Link } from 'react-router';
 import { z } from 'zod';
 import { ComboboxField } from '@/components/shared/combobox';
 import { FieldRow, TextField, TextareaField, type Option } from '@/components/shared/form-fields';
+import { getRegion } from '@/lib/region';
 import { optionalAge, optionalText, patientPhone, requiredText } from '@/lib/validation';
 import { usePhoneCheck, type Patient, type PatientInput } from '@redux/features/patients';
 import { useCities, useCountries } from './geo-api';
@@ -35,7 +36,7 @@ export function patientDefaults(patient?: Patient | null): PatientFieldValues {
     phone: patient?.phone ?? '',
     city: patient?.city ?? '',
     age: patient?.age === null || patient?.age === undefined ? '' : String(patient.age),
-    country: patient?.country ?? 'Pakistan',
+    country: patient?.country ?? getRegion().country,
     address: patient?.address ?? null,
   };
 }
@@ -125,7 +126,8 @@ export function PatientFields({ prefix = '', excludeId, onUseExisting }: Patient
     if (!wanted) return null;
     const match = countries.data?.find((c) => c.name.toLowerCase() === wanted);
     if (match) return match.iso2;
-    return wanted === 'pakistan' ? 'PK' : null;
+    if (wanted === 'pakistan') return 'PK';
+    return wanted === 'united states' ? 'US' : null;
   }, [countries.data, country]);
   const cities = useCities(countryCode, citySearch);
 
@@ -166,7 +168,7 @@ export function PatientFields({ prefix = '', excludeId, onUseExisting }: Patient
           control={form.control}
           name={name('phone')}
           label="Phone"
-          placeholder="923001234567"
+          placeholder={getRegion().phoneExample}
           autoComplete="off"
           required
         />

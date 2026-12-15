@@ -45,6 +45,7 @@ import {
   Smartphone,
 } from 'lucide-react';
 import type { Role } from '@/lib/api/types';
+import { getRegion } from '@/lib/region';
 
 export type BranchScope = 'branch' | 'platform' | 'any';
 
@@ -65,6 +66,7 @@ export interface MenuItem {
   observersOnly?: boolean;
   labOrSuperAdmin?: boolean;
   notInDispatch?: boolean;
+  clinicOnly?: boolean;
   roleLabels?: Partial<Record<Role, string>>;
   badge?:
     | 'stockRequests'
@@ -267,6 +269,7 @@ export const MENU: MenuGroup[] = [
         icon: MessageSquareText,
         anyOf: ['patients.view'],
         scope: 'any',
+        clinicOnly: true,
       },
       {
         key: 'patient-history',
@@ -644,6 +647,7 @@ export const MENU: MenuGroup[] = [
         icon: HandCoins,
         anyOf: ['reports.view'],
         scope: 'any',
+        clinicOnly: true,
         superAdminOnly: true,
       },
       {
@@ -669,8 +673,10 @@ export function visibleMenu(
   const keeperOnly = role === 'warehouse_keeper';
   const labOnly = role === 'lab_officer';
   const dispatcherOnly = role === 'dispatcher';
+  const clinic = getRegion().clinic;
   return MENU.map((group) => ({
     ...group,
+    label: !clinic && group.label === 'Patients & Care' ? 'Customers' : group.label,
     items: group.items
       .filter(
         (item) =>
@@ -688,6 +694,7 @@ export function visibleMenu(
           (!item.superAdminOnly || isSuperAdmin) &&
           (!item.labOrSuperAdmin || isSuperAdmin || role === 'lab_officer') &&
           (!item.doctorOnly || role === 'doctor') &&
+          (!item.clinicOnly || clinic) &&
           (!item.warehouseOnly || inWarehouse) &&
           (!(inWarehouse && group.notInWarehouse) || item.showInWarehouse) &&
           item.anyOf.some((p) => can(p)),

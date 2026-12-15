@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { getRegion } from './region';
 
 export const requiredText = (max: number, label = 'This field') =>
   z.string().trim().min(1, `${label} is required`).max(max, `Use at most ${max} characters`);
@@ -71,8 +72,10 @@ export const patientPhone = z
   .trim()
   .min(1, 'Phone is required')
   .max(30)
-  .refine((v) => /^[0-9+\- ]+$/.test(v), 'Use digits, +, - or spaces')
-  .refine((v) => v.replace(/\D/g, '').length >= 10, 'Enter a full phone number, e.g. 923001234567');
+  .refine((v) => /^[0-9+\-() ]+$/.test(v), 'Use digits, +, -, brackets or spaces')
+  .refine((v) => v.replace(/\D/g, '').length >= 10, {
+    error: () => `Enter a full phone number, e.g. ${getRegion().phoneExample}`,
+  });
 
 export const optionalAge = z
   .string()

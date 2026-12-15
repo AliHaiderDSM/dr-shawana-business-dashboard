@@ -36724,6 +36724,22 @@ export interface components {
                 onlineSales: boolean;
             } | null;
             permissions: string[];
+            /** @description Where this installation runs: currency, time zone and phone format */
+            region: {
+                /** @enum {string} */
+                code: "pk" | "us";
+                country: string;
+                /** @example PKR */
+                currency: string;
+                /** @example en-PK */
+                locale: string;
+                /** @example Asia/Karachi */
+                timeZone: string;
+                /** @example 923001234567 */
+                phoneExample: string;
+                /** @description false: no doctors, appointments or patient app */
+                clinic: boolean;
+            };
             /**
              * Format: uuid
              * @description The Dispatch Department, when one exists: online orders ship from it

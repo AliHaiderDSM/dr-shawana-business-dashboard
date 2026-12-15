@@ -8,6 +8,7 @@ import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 import { useStockBalances } from '@redux/features/inventory';
 import { useAuth } from '@/lib/auth/auth-context';
 import { formatCount, formatMoney, formatQuantity } from '@/lib/format';
+import { getRegion } from '@/lib/region';
 import {
   useBranchCodes,
   useTopProducts,
@@ -184,6 +185,7 @@ export function BranchComparison({
   label: string;
 }) {
   const { setBranchId } = useAuth();
+  const clinic = getRegion().clinic;
   const total = (r: (typeof rows)[number]) => Number(r.salesMonth) + Number(r.appointmentsMonth);
   const sorted = [...rows].sort((a, b) => total(b) - total(a));
   return (
@@ -198,7 +200,7 @@ export function BranchComparison({
             <tr className="border-b bg-muted/50 text-xs text-muted-foreground">
               <th className="px-5 py-2 text-left font-medium">Branch</th>
               <th className="px-5 py-2 text-right font-medium">Sales</th>
-              <th className="px-5 py-2 text-right font-medium">Appointments</th>
+              {clinic ? <th className="px-5 py-2 text-right font-medium">Appointments</th> : null}
               <th className="px-5 py-2 text-right font-medium">Total</th>
               <th className="px-5 py-2" />
             </tr>
@@ -215,7 +217,9 @@ export function BranchComparison({
                   </div>
                 </td>
                 <td className="px-5 py-3 text-right tabular-nums">{formatMoney(row.salesMonth)}</td>
-                <td className="px-5 py-3 text-right tabular-nums">{formatMoney(row.appointmentsMonth)}</td>
+                {clinic ? (
+                  <td className="px-5 py-3 text-right tabular-nums">{formatMoney(row.appointmentsMonth)}</td>
+                ) : null}
                 <td className="px-5 py-3 text-right font-semibold tabular-nums">{formatMoney(total(row))}</td>
                 <td className="px-5 py-3 text-right">
                   <BranchLink code={row.branch} onOpen={setBranchId} />

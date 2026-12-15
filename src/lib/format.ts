@@ -1,48 +1,55 @@
 import { format, formatDistanceToNowStrict, isValid, parseISO } from 'date-fns';
+import { currencySymbol, getRegion, onRegionChange } from './region';
 
-const moneyFormatter = new Intl.NumberFormat('en-PK', {
-  style: 'currency',
-  currency: 'PKR',
-  currencyDisplay: 'narrowSymbol',
-  minimumFractionDigits: 0,
-  maximumFractionDigits: 2,
+function buildFormatters() {
+  const { locale, currency } = getRegion();
+  return {
+    money: new Intl.NumberFormat(locale, {
+      style: 'currency',
+      currency,
+      currencyDisplay: 'narrowSymbol',
+      minimumFractionDigits: 0,
+      maximumFractionDigits: 2,
+    }),
+    amount: new Intl.NumberFormat(locale, { minimumFractionDigits: 0, maximumFractionDigits: 2 }),
+    quantity: new Intl.NumberFormat(locale, { maximumFractionDigits: 3 }),
+    integer: new Intl.NumberFormat(locale),
+    compact: new Intl.NumberFormat(locale, { notation: 'compact', maximumFractionDigits: 1 }),
+  };
+}
+
+let formatters = buildFormatters();
+onRegionChange(() => {
+  formatters = buildFormatters();
 });
-
-const amountFormatter = new Intl.NumberFormat('en-PK', {
-  minimumFractionDigits: 0,
-  maximumFractionDigits: 2,
-});
-
-const quantityFormatter = new Intl.NumberFormat('en-PK', { maximumFractionDigits: 3 });
-const integerFormatter = new Intl.NumberFormat('en-PK');
 
 const toNumber = (value: string | number | null | undefined) =>
   value === null || value === undefined || value === '' ? null : Number(value);
 
 export function formatMoney(value: string | number | null | undefined, fallback = '—') {
   const n = toNumber(value);
-  return n === null || Number.isNaN(n) ? fallback : moneyFormatter.format(n).replace('Rs', 'Rs ');
+  return n === null || Number.isNaN(n) ? fallback : formatters.money.format(n).replace('Rs', 'Rs ');
 }
 
 export function formatAmount(value: string | number | null | undefined, fallback = '—') {
   const n = toNumber(value);
-  return n === null || Number.isNaN(n) ? fallback : amountFormatter.format(n);
+  return n === null || Number.isNaN(n) ? fallback : formatters.amount.format(n);
 }
-
-const compactFormatter = new Intl.NumberFormat('en-PK', { notation: 'compact', maximumFractionDigits: 1 });
 
 export function formatCompactMoney(value: string | number | null | undefined) {
   const n = toNumber(value);
-  return n === null || Number.isNaN(n) ? '—' : `Rs ${compactFormatter.format(n)}`;
+  if (n === null || Number.isNaN(n)) return '—';
+  const symbol = currencySymbol();
+  return symbol.length > 1 ? `${symbol} ${formatters.compact.format(n)}` : `${symbol}${formatters.compact.format(n)}`;
 }
 
 export function formatQuantity(value: string | number | null | undefined, fallback = '—') {
   const n = toNumber(value);
-  return n === null || Number.isNaN(n) ? fallback : quantityFormatter.format(n);
+  return n === null || Number.isNaN(n) ? fallback : formatters.quantity.format(n);
 }
 
 export function formatCount(value: number | null | undefined) {
-  return value === null || value === undefined ? '—' : integerFormatter.format(value);
+  return value === null || value === undefined ? '—' : formatters.integer.format(value);
 }
 
 function toDate(value: string | Date | null | undefined) {

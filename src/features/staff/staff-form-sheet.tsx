@@ -10,6 +10,7 @@ import { Form, FormLabel } from '@/components/ui/form';
 import { applyServerErrors } from '@/lib/api/errors';
 import { useAuth } from '@/lib/auth/auth-context';
 import { useBranchKind, useBranchOptions } from '@/lib/auth/branches';
+import { getRegion } from '@/lib/region';
 import { emailString, optionalText, requiredText, usernameString } from '@/lib/validation';
 import { useSaveStaffMutation } from '@redux/features/staff';
 import type { Staff } from '@redux/features/staff/types';
@@ -126,7 +127,7 @@ export function StaffFormSheet({
             <TextField control={form.control} name="lastName" label="Last name" required />
           </FieldRow>
           <FieldRow>
-            <TextField control={form.control} name="phone" label="Phone" placeholder="923001234567" />
+            <TextField control={form.control} name="phone" label="Phone" placeholder={getRegion().phoneExample} />
             <SelectField
               control={form.control}
               name="gender"

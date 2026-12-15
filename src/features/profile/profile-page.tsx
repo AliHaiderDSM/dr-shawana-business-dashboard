@@ -14,6 +14,7 @@ import { applyServerErrors } from '@/lib/api/errors';
 import { useAuth } from '@/lib/auth/auth-context';
 import { roleLabel } from '@/features/staff/constants';
 import { formatDateTime } from '@/lib/format';
+import { getRegion } from '@/lib/region';
 import { useChangeMyPasswordMutation, useUpdateMyProfileMutation } from '@redux/features/profile';
 
 const GENDER_OPTIONS = [
@@ -87,7 +88,7 @@ function ProfileForm() {
               <TextField control={form.control} name="lastName" label="Last name" required />
             </FieldRow>
             <FieldRow>
-              <TextField control={form.control} name="phone" label="Phone" placeholder="923001234567" />
+              <TextField control={form.control} name="phone" label="Phone" placeholder={getRegion().phoneExample} />
               <SelectField
                 control={form.control}
                 name="gender"

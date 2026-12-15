@@ -2,6 +2,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState, t
 import { AUTH_EXPIRED_EVENT, endServerSession } from '@/lib/api/client';
 import { unsubscribeBrowser } from '@/lib/web-push';
 import type { Me } from '@/lib/api/types';
+import { setRegion } from '@/lib/region';
 import { clearApiCache, clearApiCacheKeepingMe, requestLogin, seedMe, useMe } from '@redux/features/auth';
 import { BRANCH_OPTIONS_STALE_SECONDS, useGetBranchOptionsQuery } from '@redux/features/branches';
 import { useAppDispatch } from '@redux/hooks';
@@ -62,7 +63,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const meQuery = useMe(hasSession);
 
   const me = hasSession ? (meQuery.data ?? null) : null;
-  if (me) lastUserStore.set(me.profile.id);
+  if (me) {
+    lastUserStore.set(me.profile.id);
+    setRegion(me.region);
+  }
   const isSuperAdmin = me?.role === 'super_admin';
   branchStore.setSuperAdmin(isSuperAdmin);
   const branchOptions = useGetBranchOptionsQuery(undefined, {
