@@ -625,7 +625,7 @@ export function SaleDetailPage() {
                   ) : null,
                 },
                 { label: 'Phone', value: s.patient?.phone },
-                { label: 'Patient city', value: s.patientCity },
+                { label: getRegion().clinic ? 'Patient city' : 'Customer city', value: s.patientCity },
                 { label: 'Created', value: formatDateTime(s.createdAt) },
               ]}
             />

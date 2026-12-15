@@ -26,6 +26,7 @@ import { prescriptionsApi, type Prescription } from '@redux/features/prescriptio
 import { SALE_TYPE_LABELS } from '@/features/sales/constants';
 import { useSales, type SaleListItem } from '@redux/features/sales';
 import { useListState } from '@/hooks/use-list-state';
+import { getRegion } from '@/lib/region';
 import { useAuth } from '@/lib/auth/auth-context';
 import { formatCount, formatDate, formatMoney } from '@/lib/format';
 import { patientsApi, usePatientSummary } from '@redux/features/patients';
@@ -183,6 +184,7 @@ export function PatientProfilePage() {
   const patient = patientsApi.useDetail(id);
   const summary = usePatientSummary(id);
   const [editOpen, setEditOpen] = useState(false);
+  const clinic = getRegion().clinic;
   const clinical = can('consultations.view');
   const canEditClinical = can('consultations.create') || can('consultations.update');
 
@@ -191,7 +193,7 @@ export function PatientProfilePage() {
     return <ErrorState error={patient.error} onRetry={() => void patient.refetch()} />;
   const p = patient.data;
   const s = summary.data;
-  const tab = params.get('tab') ?? 'appointments';
+  const tab = clinic ? (params.get('tab') ?? 'appointments') : 'sales';
 
   return (
     <>
@@ -200,7 +202,7 @@ export function PatientProfilePage() {
           <span className="flex items-center gap-3">
             {p.name}
             <PatientId no={p.patientNo} className="text-base" />
-            <BhrtBadge status={p.bhrtStatus} />
+            {clinic ? <BhrtBadge status={p.bhrtStatus} /> : null}
           </span>
         }
         description={[p.phone, p.city, p.age ? `${p.age} years` : null].filter(Boolean).join(' · ')}
@@ -218,7 +220,13 @@ export function PatientProfilePage() {
                 Prescription
               </Button>
             ) : null}
-            {canBookAppointments ? (
+            {!clinic && can('sales.create') ? (
+              <Button onClick={() => void navigate('/sales/new')}>
+                <Receipt />
+                Add sale
+              </Button>
+            ) : null}
+            {canBookAppointments && clinic ? (
               <Button onClick={() => void navigate(`/appointments?new=1&patientId=${p.id}`)}>
                 <CalendarPlus />
                 Book appointment
@@ -228,25 +236,27 @@ export function PatientProfilePage() {
         }
       />
 
-      <div className="mb-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <StatCard
-          label="Appointments"
-          value={s ? formatCount(s.appointments.total) : '…'}
-          hint={
-            s ? `${s.appointments.completed} completed · ${s.appointments.cancelled} cancelled` : undefined
-          }
-        />
-        <StatCard
-          label="Last visit"
-          value={s?.appointments.lastVisit ? formatDate(s.appointments.lastVisit) : '—'}
-        />
-        <StatCard
-          label="Next appointment"
-          value={s?.appointments.nextAppointment ? formatDate(s.appointments.nextAppointment.date) : '—'}
-          hint={s?.appointments.nextAppointment?.doctor?.name}
-        />
-        <StatCard label="Paid for appointments" value={s ? formatMoney(s.payments.totalReceived) : '…'} />
-      </div>
+      {clinic ? (
+        <div className="mb-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+          <StatCard
+            label="Appointments"
+            value={s ? formatCount(s.appointments.total) : '…'}
+            hint={
+              s ? `${s.appointments.completed} completed · ${s.appointments.cancelled} cancelled` : undefined
+            }
+          />
+          <StatCard
+            label="Last visit"
+            value={s?.appointments.lastVisit ? formatDate(s.appointments.lastVisit) : '—'}
+          />
+          <StatCard
+            label="Next appointment"
+            value={s?.appointments.nextAppointment ? formatDate(s.appointments.nextAppointment.date) : '—'}
+            hint={s?.appointments.nextAppointment?.doctor?.name}
+          />
+          <StatCard label="Paid for appointments" value={s ? formatMoney(s.payments.totalReceived) : '…'} />
+        </div>
+      ) : null}
 
       <div className="grid gap-6 xl:grid-cols-[20rem_minmax(0,1fr)]">
         <div className="space-y-6 self-start">
@@ -258,16 +268,22 @@ export function PatientProfilePage() {
                 { label: 'Country', value: p.country },
                 { label: 'Age', value: p.age },
                 { label: 'Date of birth', value: p.dateOfBirth ? formatDate(p.dateOfBirth) : null },
-                { label: 'Weight', value: p.weightKg ? `${Number(p.weightKg)} kg` : null },
-                { label: 'Height', value: p.heightCm ? `${Number(p.heightCm)} cm` : null },
-                { label: 'Patient since', value: formatDate(p.createdAt) },
+                ...(clinic
+                  ? [
+                      { label: 'Weight', value: p.weightKg ? `${Number(p.weightKg)} kg` : null },
+                      { label: 'Height', value: p.heightCm ? `${Number(p.heightCm)} cm` : null },
+                    ]
+                  : []),
+                { label: clinic ? 'Patient since' : 'Customer since', value: formatDate(p.createdAt) },
               ]}
             />
             {p.address ? (
               <p className="mt-4 border-t pt-4 text-sm text-muted-foreground">{p.address}</p>
             ) : null}
           </Panel>
-          <AppAccessPanel patientId={p.id} phone={p.phone} canManage={can('patients.update')} />
+          {clinic ? (
+            <AppAccessPanel patientId={p.id} phone={p.phone} canManage={can('patients.update')} />
+          ) : null}
         </div>
 
         <Tabs
@@ -285,7 +301,7 @@ export function PatientProfilePage() {
           className="min-w-0"
         >
           <TabsList className="flex h-auto w-full flex-wrap justify-start">
-            <TabsTrigger value="appointments">Appointments</TabsTrigger>
+            {clinic ? <TabsTrigger value="appointments">Appointments</TabsTrigger> : null}
             <TabsTrigger value="sales">Sales</TabsTrigger>
             {clinical ? <TabsTrigger value="history">History</TabsTrigger> : null}
             {can('prescriptions.view') ? (

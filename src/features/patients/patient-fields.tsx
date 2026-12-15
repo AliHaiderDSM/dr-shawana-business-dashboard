@@ -92,7 +92,7 @@ export function DuplicatePhoneNotice({
           className="shrink-0 font-medium underline underline-offset-2"
           onClick={() => onUseExisting(existing)}
         >
-          Use this patient
+          {getRegion().clinic ? 'Use this patient' : 'Use this customer'}
         </button>
       ) : (
         <Link

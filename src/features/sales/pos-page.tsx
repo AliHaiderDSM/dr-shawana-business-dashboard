@@ -167,7 +167,7 @@ function fromSale(sale: Sale | undefined): Values {
     note: sale?.note ?? null,
     items: lines,
     pieces,
-    autoDiscount: !sale,
+    autoDiscount: !sale && getRegion().clinic,
     discountPercent: sale ? String(Number(sale.discountPercent)) : '0',
     payments: [],
   };
@@ -259,7 +259,8 @@ function PosForm({ sale }: { sale?: Sale }) {
   const requestById = new Map((discountRequests.data ?? []).map((r) => [r.id, r]));
   const approvalOf = (line: Values['items'][number] | undefined) => {
     const percent = Number(line?.discount) || 0;
-    if (!line || percent <= FREE_DISCOUNT_PERCENT || isSuperAdmin) return { needed: false as const };
+    if (!line || percent <= FREE_DISCOUNT_PERCENT || isSuperAdmin || !getRegion().clinic)
+      return { needed: false as const };
     if (line.approvedDiscount && Number(line.approvedDiscount) === percent) return { needed: false as const };
     const request = line.discountRequestId ? requestById.get(line.discountRequestId) : undefined;
     const fits =
@@ -284,7 +285,8 @@ function PosForm({ sale }: { sale?: Sale }) {
   const overallApproval = () => {
     const percent = values.autoDiscount ? autoPercent : Number(values.discountPercent) || 0;
     const amount = values.autoDiscount ? autoAmount : Math.round(saleAmount * percent) / 100;
-    if (percent <= FREE_DISCOUNT_PERCENT || isSuperAdmin) return { needed: false as const };
+    if (percent <= FREE_DISCOUNT_PERCENT || isSuperAdmin || !getRegion().clinic)
+      return { needed: false as const };
     if (sale && percent <= Number(sale.discountPercent) && amount <= Number(sale.discountAmount) + 0.005)
       return { needed: false as const };
     const request = values.overallRequestId ? requestById.get(values.overallRequestId) : undefined;
@@ -936,7 +938,7 @@ function PosForm({ sale }: { sale?: Sale }) {
                   />
                 )}
               </div>
-              {!editing ? (
+              {!editing && getRegion().clinic ? (
                 <label className="flex cursor-pointer items-center justify-between gap-3 rounded-lg border p-3">
                   <div>
                     <div className="text-sm font-medium">Auto discount</div>

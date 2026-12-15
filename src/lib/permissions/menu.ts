@@ -137,6 +137,7 @@ const USA_KEYS = new Set([
   'dashboard',
   'company',
   'staff',
+  'patients',
   'sales-new',
   'sales',
   'categories',
@@ -150,7 +151,7 @@ const USA_KEYS = new Set([
   'reports',
 ]);
 
-const USA_EMPLOYEE_KEYS = new Set(['dashboard', 'sales-new', 'sales', 'stock-in', 'reports']);
+const USA_EMPLOYEE_KEYS = new Set(['dashboard', 'patients', 'sales-new', 'sales', 'stock-in', 'reports']);
 
 export const MENU: MenuGroup[] = [
   {
@@ -697,6 +698,7 @@ export function visibleMenu(
     const keys = isSuperAdmin ? USA_KEYS : USA_EMPLOYEE_KEYS;
     return MENU.map((group) => ({
       ...group,
+      label: group.label === 'Patients & Care' ? 'Customers' : group.label,
       items: group.items.filter((item) => keys.has(item.key) && item.anyOf.some((p) => can(p))),
     })).filter((group) => group.items.length > 0);
   }

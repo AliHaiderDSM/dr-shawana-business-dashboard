@@ -13,6 +13,7 @@ import { Input } from '@/components/ui/input';
 import { serialColumn } from '@/components/shared/serial-column';
 import { useListState } from '@/hooks/use-list-state';
 import { toastError } from '@/lib/api/errors';
+import { getRegion } from '@/lib/region';
 import { useAuth } from '@/lib/auth/auth-context';
 import { formatDate } from '@/lib/format';
 import { ROLE_LABELS } from '@/features/staff/constants';
@@ -20,6 +21,9 @@ import { patientsApi, type Patient } from '@redux/features/patients';
 import { PatientFormSheet } from './patient-form-sheet';
 
 export function PatientsPage() {
+  const clinic = getRegion().clinic;
+  const person = clinic ? 'patient' : 'customer';
+  const Person = clinic ? 'Patient' : 'Customer';
   const navigate = useNavigate();
   const { can, canBookAppointments } = useAuth();
   const [params, setParams] = useSearchParams();
@@ -51,14 +55,14 @@ export function PatientsPage() {
     }),
     {
       id: 'patientNo',
-      header: 'Patient ID',
+      header: `${Person} ID`,
       accessorKey: 'patientNo',
       meta: { sortKey: 'patientNo' },
       cell: ({ row }) => <span className="font-medium tabular-nums">#{row.original.patientNo}</span>,
     },
     {
       id: 'name',
-      header: 'Patient',
+      header: Person,
       accessorKey: 'name',
       meta: { sortKey: 'name', hideable: false },
       cell: ({ row }) => <span className="font-medium">{row.original.name}</span>,
@@ -163,18 +167,22 @@ export function PatientsPage() {
     <>
       <PageHeader
         title="Customers"
-        description="Patients are shared by every branch. Search by phone first to avoid duplicates."
+        description={
+          clinic
+            ? 'Patients are shared by every branch. Search by phone first to avoid duplicates.'
+            : 'Every customer who bought from you. Search by phone first to avoid duplicates.'
+        }
         actions={
           can('patients.create') ? (
             <Button onClick={() => openSheet(null)}>
               <UserPlus />
-              New patient
+              New {person}
             </Button>
           ) : null
         }
       />
       <DataTable
-        columns={columns}
+        columns={clinic ? columns : columns.filter((c) => c.id !== 'appUpdatedAt')}
         data={query.data?.data}
         meta={query.data?.meta}
         list={list}
@@ -190,22 +198,26 @@ export function PatientsPage() {
             <Input
               value={list.filters.patientNo ?? ''}
               onChange={(e) => list.setFilter('patientNo', e.target.value.replace(/\D/g, '') || undefined)}
-              placeholder="Patient ID"
+              placeholder={`${Person} ID`}
               inputMode="numeric"
               className="h-9 w-40 pl-9 tabular-nums"
-              aria-label="Search by patient ID"
+              aria-label={`Search by ${person} ID`}
             />
           </div>
         }
-        exportFileName="patients"
+        exportFileName={`${person}s`}
         onRowClick={(p) => void navigate(`/patients/${p.id}`)}
-        emptyTitle="No patients yet"
-        emptyDescription="Patients are added here or while booking an appointment."
+        emptyTitle={`No ${person}s yet`}
+        emptyDescription={
+          clinic
+            ? 'Patients are added here or while booking an appointment.'
+            : 'Customers are added here or while adding a sale.'
+        }
         emptyAction={
           can('patients.create') ? (
             <Button size="sm" onClick={() => openSheet(null)}>
               <UserPlus />
-              Add patient
+              Add {person}
             </Button>
           ) : null
         }
@@ -219,15 +231,19 @@ export function PatientsPage() {
       <ConfirmDialog
         open={removing !== null}
         onOpenChange={(o) => !o && setRemoving(null)}
-        title={`Delete ${removing?.name ?? 'patient'}?`}
-        description="The patient is hidden from searches. This is refused while they have appointments or sales."
+        title={`Delete ${removing?.name ?? person}?`}
+        description={
+          clinic
+            ? 'The patient is hidden from searches. This is refused while they have appointments or sales.'
+            : 'The customer is hidden from searches. This is refused while they have sales.'
+        }
         confirmLabel="Delete"
         destructive
         onConfirm={() =>
           removing
             ? remove(removing.id)
                 .unwrap()
-                .then(() => toast.success('Patient deleted'))
+                .then(() => toast.success(`${Person} deleted`))
                 .catch(toastError)
             : undefined
         }
