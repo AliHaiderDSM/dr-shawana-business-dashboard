@@ -23,6 +23,7 @@ import { formatDate, titleCase } from '@/lib/format';
 import { cn } from '@/lib/utils';
 import {
   downloadReportExcel,
+  useGetSaleProductFiltersQuery,
   useReport,
   useSourceOptions,
   type ReportData,
@@ -56,6 +57,29 @@ function SourceFilter({
       allLabel={`All ${filter.label.toLowerCase()}s`}
       className="w-44"
       options={options}
+    />
+  );
+}
+
+function SaleProductSourceFilter({
+  list,
+  filter,
+}: {
+  list: ListState;
+  filter: Extract<ReportFilter, { kind: 'source' }>;
+}) {
+  const filters = useGetSaleProductFiltersQuery(list.filters.branchId ?? null);
+  const values =
+    filter.source === 'products' || filter.source === 'accounts' || filter.source === 'staff'
+      ? filters.data?.[filter.source]
+      : undefined;
+  return (
+    <FilterSelect
+      list={list}
+      name={filter.key}
+      allLabel={`All ${filter.label.toLowerCase()}s`}
+      className="w-44"
+      options={(values ?? []).map((v) => ({ value: v.id, label: v.name }))}
     />
   );
 }
@@ -292,6 +316,7 @@ function ReportBody({ report, standalone }: { report: ReportDef; standalone?: bo
         me?.role === 'accountant' ||
         me?.role === 'payment_approver' ||
         me?.profile?.canBookAllBranches === true));
+  const saleProductFilters = report.key === 'sale-products' && me?.role === 'payment_approver';
   const branches = useBranchOptions(allBranchesFilter);
   const superAdminStock = (branches.data ?? []).find((b) => b.kind === 'warehouse')?.id;
   const sourceBranch = allBranchesFilter ? (list.filters.branchId ?? superAdminStock) : undefined;
@@ -385,7 +410,9 @@ function ReportBody({ report, standalone }: { report: ReportDef; standalone?: bo
                 ) : null}
                 <DateRangeFilter list={list} placeholder="All dates" />
                 {report.filters.map((filter) =>
-                  filter.kind === 'source' ? (
+                  filter.kind === 'source' && saleProductFilters ? (
+                    <SaleProductSourceFilter key={filter.key} list={list} filter={filter} />
+                  ) : filter.kind === 'source' ? (
                     <SourceFilter key={filter.key} list={list} filter={filter} branchId={sourceBranch} />
                   ) : filter.kind === 'text' ? (
                     <TextFilter key={filter.key} list={list} filter={filter} />

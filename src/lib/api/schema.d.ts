@@ -36034,6 +36034,91 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/branch/reports/sale-products/filters": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Products, accounts and staff to filter the sale products report by (Payments & Sales and Super Admin). Without branchId: Super Admin stock products and the staff of every branch. */
+        get: {
+            parameters: {
+                query?: {
+                    branchId?: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Filter values */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: components["schemas"]["SaleProductFilters"];
+                        };
+                    };
+                };
+                /** @description Validation error */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Not authenticated */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Not allowed */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Not found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Conflict */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/admin/reports/appointment-payments": {
         parameters: {
             query?: never;
@@ -42432,6 +42517,23 @@ export interface components {
             summary?: {
                 [key: string]: unknown;
             };
+        };
+        SaleProductFilters: {
+            products: {
+                /** Format: uuid */
+                id: string;
+                name: string;
+            }[];
+            accounts: {
+                /** Format: uuid */
+                id: string;
+                name: string;
+            }[];
+            staff: {
+                /** Format: uuid */
+                id: string;
+                name: string;
+            }[];
         };
         ProfitLossProductSales: {
             product: string;
