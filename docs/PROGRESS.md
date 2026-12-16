@@ -1215,7 +1215,7 @@ Saving a BHRT status now also refreshes the appointment list, so the BHRT column
 ## D2
 
 - Categories, with an image.
-- Products, with an image and an optional first purchase. The detail page shows stock from the ledger, the purchase entries (add, correct and remove) and recent movements.
+- Products, with an image. The detail page shows stock from the ledger, the purchase entries (add, correct and remove) and recent movements.
 - Bundles: product lines with qty and price. The total shown is a preview; the server calculates the real total.
 - Supply chain: suppliers and dispatchers in tabs.
 - Banks, and account sheets (cash or bank).

@@ -151,7 +151,7 @@ export function ProductsPage() {
         exportFileName="products"
         onRowClick={(p) => navigate(`/products/${p.id}`)}
         emptyTitle="No products yet"
-        emptyDescription="Add products with their first purchase to start tracking stock."
+        emptyDescription="Add a product, then receive its stock to start tracking it."
         emptyAction={
           can('products.create') ? (
             <Button size="sm" onClick={() => openSheet(null)}>

@@ -15,11 +15,16 @@ import { ErrorState } from '@/components/shared/error-state';
 import { StatusBadge } from '@/components/shared/status-badge';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
-import { BHRT_STATUS_LABELS, BLOOD_TEST_LABELS, RECORD_TYPE_LABELS } from '@/features/clinical/constants';
+import {
+  BHRT_STATUS_LABELS,
+  BLOOD_TEST_LABELS,
+  RECORD_TYPE_LABELS,
+  bloodValueTexts,
+} from '@/features/clinical/constants';
 import { usePatientTimeline, type PatientTimeline } from '@redux/features/clinical';
 import { SECTIONS } from '@/features/consultations/clinical-fields';
 import { CATEGORY_LABELS } from '@/features/prescriptions/constants';
-import { formatDate, formatQuantity, titleCase } from '@/lib/format';
+import { formatDate, titleCase } from '@/lib/format';
 import { patientRecordFileUrl } from '@redux/features/patients';
 import { appointmentNumber } from '@/features/appointments/constants';
 
@@ -148,7 +153,7 @@ function buildEvents(timeline: PatientTimeline): TimelineEvent[] {
             <span key={r.id}>
               <span className="text-muted-foreground">{BLOOD_TEST_LABELS[r.test]}</span>{' '}
               <span className="font-medium tabular-nums">
-                {formatQuantity(r.value)} {r.unit}
+                {Object.values(bloodValueTexts(r.test, r)).filter(Boolean).join(' · ')}
               </span>
             </span>
           ))}

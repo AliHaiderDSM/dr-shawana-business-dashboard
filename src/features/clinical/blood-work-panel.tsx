@@ -8,7 +8,7 @@ import { z } from 'zod';
 import { ConfirmDialog } from '@/components/shared/confirm-dialog';
 import { TextField } from '@/components/shared/form-fields';
 import { FormSheet } from '@/components/shared/form-sheet';
-import { InlineQuantityField, LineItems } from '@/components/shared/line-items';
+import { InlineTextField, LineItems } from '@/components/shared/line-items';
 import { Panel } from '@/components/shared/panel';
 import { Button } from '@/components/ui/button';
 import { Form } from '@/components/ui/form';
@@ -19,7 +19,7 @@ import { applyServerErrors, toastError } from '@/lib/api/errors';
 import { CHARTJS_CURVE } from '@/lib/chartjs-curve';
 import { prepareReportFiles, REPORT_ACCEPT, ReportFileError } from './prepare-report-files';
 import { useReportSelection } from './report-selection';
-import { formatDate, formatQuantity, isoDate } from '@/lib/format';
+import { formatDate, isoDate } from '@/lib/format';
 import {
   useAddBloodWorkMutation,
   useBloodWork,
@@ -27,8 +27,15 @@ import {
   useRemoveBloodWorkMutation,
   useUpdateBloodWorkMutation,
   type BloodTest,
+  type BloodWorkResponse,
 } from '@redux/features/clinical';
-import { BLOOD_TEST_LABELS, BLOOD_TESTS } from './constants';
+import {
+  BLOOD_TEST_LABELS,
+  BLOOD_TESTS,
+  BLOOD_VALUE_PATTERN,
+  bloodValueTexts,
+  parseBloodValue,
+} from './constants';
 // import { ReportSummaries } from './report-summaries';
 
 const ALL = 'all';
@@ -48,14 +55,18 @@ const schema = z.object({
       value: z
         .string()
         .trim()
-        .regex(/^(\d{1,8}(\.\d{1,3})?)?$/, 'Use a number'),
+        .refine((v) => v === '' || BLOOD_VALUE_PATTERN.test(v), 'Use a number, or a limit like <24'),
     }),
   ),
 });
 
 type Values = z.input<typeof schema>;
 
-type Point = { id: string; date: string; value: string };
+type Prefill = Record<string, { value: string; unit: string }>;
+
+type Point = BloodWorkResponse['tests'][number]['points'][number];
+
+const editableValue = (point: Point) => `${point.qualifier ?? ''}${Number(point.value)}`;
 type BloodData = NonNullable<ReturnType<typeof useBloodWork>['data']>;
 
 function pointsOn(data: BloodData | undefined, date: string) {
@@ -77,7 +88,7 @@ function ResultsSheet({
   consultationId?: string;
   editDate: string | null;
   data: BloodData | undefined;
-  prefill?: Record<string, string>;
+  prefill?: Prefill;
   open: boolean;
   onOpenChange: (open: boolean) => void;
 }) {
@@ -90,7 +101,7 @@ function ResultsSheet({
     defaultValues: {
       testDate: editDate ?? isoDate(),
       values: BLOOD_TESTS.map((test, index) => ({
-        value: existing[index] ? String(Number(existing[index].value)) : (prefill?.[test.test] ?? ''),
+        value: existing[index] ? editableValue(existing[index]) : (prefill?.[test.test]?.value ?? ''),
       })),
     },
   });
@@ -99,7 +110,7 @@ function ResultsSheet({
   const submit = form.handleSubmit(async (values) => {
     const entered = BLOOD_TESTS.map((test, index) => ({
       test,
-      value: values.values[index]?.value ?? '',
+      ...parseBloodValue(values.values[index]?.value ?? ''),
       point: existing[index],
     }));
     if (!editDate && !entered.some((e) => e.value && Number(e.value) > 0)) {
@@ -117,7 +128,8 @@ function ResultsSheet({
             results: toAdd.map((e) => ({
               test: e.test.test,
               value: e.value,
-              unit: e.test.unit,
+              qualifier: e.qualifier,
+              unit: prefill?.[e.test.test]?.unit ?? e.test.unit,
               testDate: values.testDate,
             })),
           },
@@ -126,11 +138,15 @@ function ResultsSheet({
       for (const e of entered) {
         if (!e.point) continue;
         if (!e.value || Number(e.value) === 0) await remove({ patientId, resultId: e.point.id }).unwrap();
-        else if (Number(e.value) !== Number(e.point.value) || values.testDate !== editDate)
+        else if (
+          Number(e.value) !== Number(e.point.value) ||
+          e.qualifier !== e.point.qualifier ||
+          values.testDate !== editDate
+        )
           await update({
             patientId,
             resultId: e.point.id,
-            body: { value: e.value, testDate: values.testDate },
+            body: { value: e.value, qualifier: e.qualifier, testDate: values.testDate },
           }).unwrap();
       }
       toast.success(editDate ? 'Blood work updated' : 'Blood work saved');
@@ -175,7 +191,7 @@ function ResultsSheet({
             <span key="label" className="flex h-9 items-center text-sm font-medium">
               {BLOOD_TESTS[index]?.label}
             </span>,
-            <InlineQuantityField
+            <InlineTextField
               key="value"
               control={form.control}
               name={`values.${index}.value`}
@@ -183,7 +199,9 @@ function ResultsSheet({
               placeholder="—"
             />,
             <span key="unit" className="flex h-9 items-center text-xs text-muted-foreground">
-              {BLOOD_TESTS[index]?.unit}
+              {existing[index]?.unit ??
+                prefill?.[BLOOD_TESTS[index]?.test ?? '']?.unit ??
+                BLOOD_TESTS[index]?.unit}
             </span>,
           ]}
           error={rootError}
@@ -193,21 +211,42 @@ function ResultsSheet({
   );
 }
 
-function ResultCell({ patientId, point, canEdit }: { patientId: string; point: Point; canEdit: boolean }) {
+function ResultCell({
+  patientId,
+  test,
+  point,
+  canEdit,
+}: {
+  patientId: string;
+  test: BloodTest;
+  point: Point;
+  canEdit: boolean;
+}) {
   const [updateResult, update] = useUpdateBloodWorkMutation();
   const [removeResult, remove] = useRemoveBloodWorkMutation();
-  const [value, setValue] = useState(point.value);
+  const [value, setValue] = useState(editableValue(point));
   const [open, setOpen] = useState(false);
-  if (!canEdit) return <span>{formatQuantity(point.value)}</span>;
+  const texts = bloodValueTexts(test, point);
+  const content = (
+    <>
+      <span className="block font-medium whitespace-nowrap">{texts.us}</span>
+      {texts.international ? (
+        <span className="block text-xs whitespace-nowrap text-muted-foreground">{texts.international}</span>
+      ) : null}
+    </>
+  );
+  if (!canEdit) return content;
   return (
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild>
-        <button type="button" className="rounded px-1.5 py-0.5 font-medium hover:bg-muted">
-          {formatQuantity(point.value)}
+        <button type="button" className="rounded px-1.5 py-0.5 hover:bg-muted">
+          {content}
         </button>
       </PopoverTrigger>
       <PopoverContent className="w-60 space-y-3" align="center">
-        <div className="text-xs text-muted-foreground">Result on {formatDate(point.date)}</div>
+        <div className="text-xs text-muted-foreground">
+          Result on {formatDate(point.date)}, in {point.unit}
+        </div>
         <Input
           value={value}
           onChange={(e) => setValue(e.target.value)}
@@ -235,9 +274,9 @@ function ResultCell({ patientId, point, canEdit }: { patientId: string; point: P
           </Button>
           <Button
             size="sm"
-            disabled={update.isLoading || !/^\d{1,8}(\.\d{1,3})?$/.test(value)}
+            disabled={update.isLoading || !BLOOD_VALUE_PATTERN.test(value.trim())}
             onClick={() =>
-              updateResult({ patientId, resultId: point.id, body: { value } })
+              updateResult({ patientId, resultId: point.id, body: parseBloodValue(value) })
                 .unwrap()
                 .then(() => {
                   toast.success('Result updated');
@@ -268,7 +307,7 @@ export function BloodWorkPanel({
   const [sheet, setSheet] = useState<{
     date: string | null;
     key: number;
-    prefill?: Record<string, string>;
+    prefill?: Prefill;
   } | null>(null);
   const [read] = useReadBloodReportMutation();
   const [add] = useAddBloodWorkMutation();
@@ -293,9 +332,7 @@ export function BloodWorkPanel({
       const found = await read({ patientId, files, recordFileIds }).unwrap();
       if (recordFileIds.length) selection?.clear();
       if (found.results.length === 0) {
-        toast.message(
-          'No FSH, estradiol, testosterone, DHEA-S, vitamin D, TSH, ferritin or B12 value was found on these reports.',
-        );
+        toast.message('No hormone, vitamin D, ferritin or B12 value was found on these reports.');
         return true;
       }
       const dated = new Map<string, typeof found.results>();
@@ -309,7 +346,13 @@ export function BloodWorkPanel({
           patientId,
           body: {
             consultationId: consultationId ?? null,
-            results: results.map((r) => ({ test: r.test, value: r.value, unit: r.unit, testDate })),
+            results: results.map((r) => ({
+              test: r.test,
+              value: r.value,
+              unit: r.unit,
+              qualifier: r.qualifier,
+              testDate,
+            })),
           },
         }).unwrap();
       }
@@ -324,7 +367,9 @@ export function BloodWorkPanel({
         setSheet((current) => ({
           date: null,
           key: (current?.key ?? 0) + 1,
-          prefill: Object.fromEntries(undated.map((r) => [r.test, r.value])),
+          prefill: Object.fromEntries(
+            undated.map((r) => [r.test, { value: `${r.qualifier ?? ''}${r.value}`, unit: r.unit }]),
+          ),
         }));
       }
       return true;
@@ -348,7 +393,10 @@ export function BloodWorkPanel({
     const row: Record<string, string | number | null> = { date: formatDate(date, 'dd-MM-yyyy') };
     for (const t of testsWithData) {
       const point = data?.tests.find((r) => r.test === t.test)?.points.find((p) => p.date === date);
-      row[t.test] = point ? Number(point.value) : null;
+      row[t.test] = point?.us ? Number(point.us) : null;
+      row[`${t.test}_text`] = point
+        ? Object.values(bloodValueTexts(t.test, point)).filter(Boolean).join(' · ')
+        : null;
     }
     return row;
   });
@@ -364,7 +412,7 @@ export function BloodWorkPanel({
   return (
     <Panel
       title="Blood work"
-      description="One column per test date. Use ✏️ / 🗑️ on a date, or click a value to correct it."
+      description="One column per test date. Use ✏️ / 🗑️ on a date, or click a value to correct it. Each value shows the US unit first, then the international unit."
       bodyClassName="p-0"
       actions={
         canEdit ? (
@@ -420,7 +468,8 @@ export function BloodWorkPanel({
                 {chartTest === ALL ? 'All results over time' : `${BLOOD_TEST_LABELS[chartTest]} over time`}
               </h3>
               <span className="text-xs text-muted-foreground">
-                Click a test in the legend to show only that test; click it again to show all.
+                Chart values are in US units. Click a test in the legend to show only that test; click it
+                again to show all.
               </span>
             </div>
             {dates.length < 2 ? (
@@ -432,13 +481,16 @@ export function BloodWorkPanel({
                 <div className="grid gap-2 sm:grid-cols-3 lg:grid-cols-5">
                   {shown.map((t) => {
                     const point = data?.tests.find((r) => r.test === t.test)?.points[0];
+                    const texts = point ? bloodValueTexts(t.test, point) : null;
                     return (
                       <div key={t.test} className="rounded-lg border bg-muted/30 px-3 py-2">
                         <div className="text-xs text-muted-foreground">{t.label}</div>
-                        <div className="font-semibold tabular-nums">
-                          {point ? formatQuantity(point.value) : '—'}{' '}
-                          <span className="text-xs font-normal text-muted-foreground">{t.unit}</span>
-                        </div>
+                        <div className="font-semibold tabular-nums">{texts?.us ?? '—'}</div>
+                        {texts?.international ? (
+                          <div className="text-xs text-muted-foreground tabular-nums">
+                            {texts.international}
+                          </div>
+                        ) : null}
                       </div>
                     );
                   })}
@@ -473,9 +525,10 @@ export function BloodWorkPanel({
                         color: 'var(--popover-foreground)',
                         fontSize: 12,
                       }}
-                      formatter={(value, name) => {
+                      formatter={(value, name, item) => {
                         const test = BLOOD_TESTS.find((t) => t.test === name);
-                        return [`${String(value)} ${test?.unit ?? ''}`, test?.label ?? String(name)];
+                        const row = item.payload as Record<string, string | number | null> | undefined;
+                        return [row?.[`${String(name)}_text`] ?? String(value), test?.label ?? String(name)];
                       }}
                     />
                     <Legend
@@ -570,14 +623,24 @@ export function BloodWorkPanel({
                         >
                           {test.label}
                         </button>
-                        <div className="text-xs text-muted-foreground">{row?.unit ?? test.unit}</div>
+                        <div className="text-xs text-muted-foreground">
+                          {test.unit === test.internationalUnit
+                            ? test.unit
+                            : `${test.unit} · ${test.internationalUnit}`}
+                        </div>
                       </td>
                       {dates.map((date) => {
                         const point = row?.points.find((p) => p.date === date);
                         return (
                           <td key={date} className="px-3 py-2 text-center tabular-nums">
                             {point ? (
-                              <ResultCell patientId={patientId} point={point} canEdit={canEdit} />
+                              <ResultCell
+                                key={`${point.id}-${point.value}-${point.qualifier ?? ''}`}
+                                patientId={patientId}
+                                test={test.test}
+                                point={point}
+                                canEdit={canEdit}
+                              />
                             ) : (
                               <span className="text-muted-foreground">—</span>
                             )}
