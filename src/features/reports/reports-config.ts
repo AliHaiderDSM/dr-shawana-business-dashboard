@@ -157,7 +157,7 @@ export const REPORTS: ReportDef[] = [
     icon: Stethoscope,
     group: 'Sales',
     allowed: roles('branch_admin', 'accountant', 'doctor'),
-    filters: [source('doctorId', 'Doctor', 'doctors'), source('productId', 'Product', 'products')],
+    filters: [source('doctorId', 'Doctor', 'doctors'), source('productId', 'Product', 'products'), SALE_TYPE],
   },
   {
     key: 'appointments',

@@ -35584,6 +35584,7 @@ export interface paths {
                     to?: string;
                     doctorId?: string;
                     productId?: string;
+                    saleType?: "office" | "online";
                 };
                 header?: never;
                 path?: never;
