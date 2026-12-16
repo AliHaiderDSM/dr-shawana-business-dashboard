@@ -45,6 +45,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { appointmentNumber, timeLabel } from '@/features/appointments/constants';
 import { useAuth } from '@/lib/auth/auth-context';
 import { formatCompactMoney, formatCount, formatDate, formatMoney, isoDate } from '@/lib/format';
+import { getRegion } from '@/lib/region';
 import { cn } from '@/lib/utils';
 import { useAppointmentList, type Appointment } from '@redux/features/appointments';
 import {
@@ -233,7 +234,7 @@ function KpiRow({ data }: { data: DashboardData }) {
         footer="Products at or below their alert level"
       />,
     );
-  else if (data.pendingDeliveries !== undefined)
+  else if (data.pendingDeliveries !== undefined && !getRegion().directOnlineSales)
     cards.push(
       <KpiCard
         key="deliveries"
@@ -903,7 +904,7 @@ export function DashboardOverview() {
   const insights = [
     data.charts.productSales ? <TopProducts key="top" /> : null,
     data.scope === 'branch' && data.stock ? <StockAlerts key="stock" data={data} /> : null,
-    data.pendingDeliveries !== undefined ? (
+    data.pendingDeliveries !== undefined && !getRegion().directOnlineSales ? (
       <PendingDeliveries key="pending" count={data.pendingDeliveries} />
     ) : null,
   ].filter(Boolean);

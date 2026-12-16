@@ -311,6 +311,8 @@ function PosForm({ sale }: { sale?: Sale }) {
     if (!sale && paidOn && form.getValues('date') !== paidOn) form.setValue('date', paidOn);
   }, [form, sale, paidOn]);
   const patientMode = values.patientMode;
+  const direct = Boolean(getRegion().directOnlineSales);
+  const bookedOnline = values.saleType === 'online' && !direct;
   const saving = createState.isLoading || updateState.isLoading;
   const shortProducts = new Set(shortages.map((s) => s.productId));
 
@@ -451,7 +453,7 @@ function PosForm({ sale }: { sale?: Sale }) {
       };
     });
     const serials = v.pieces.map((p) => p.serial);
-    if (v.saleType === 'online' && serials.length) {
+    if (bookedOnline && serials.length) {
       toast.error(
         'Online orders are scanned when they are dispatched. Remove the scanned labels or choose Office sale.',
       );
@@ -504,7 +506,7 @@ function PosForm({ sale }: { sale?: Sale }) {
       .then((created) => {
         saleKey.renew();
         toast.success(
-          created.saleType === 'online'
+          created.saleType === 'online' && !direct
             ? `Order ${created.invoiceNo} booked · awaiting dispatch`
             : `Sale ${created.invoiceNo} saved`,
         );
@@ -520,7 +522,7 @@ function PosForm({ sale }: { sale?: Sale }) {
       <form onSubmit={submit} noValidate className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_28rem]">
         <section className="min-w-0 rounded-xl border bg-card p-4 shadow-xs">
           <PosCatalog
-            online={values.saleType === 'online'}
+            online={bookedOnline}
             onPick={pick}
             onPiece={addPiece}
             inCart={(kind, refId) => {
@@ -663,12 +665,12 @@ function PosForm({ sale }: { sale?: Sale }) {
                   !onlineAllowed
                     ? 'This branch takes office sales only. The Super Admin turns on online sales per branch.'
                     : values.saleType === 'online'
-                      ? hasDispatch
-                        ? 'Pick from the Dispatch Department stock.'
-                        : getRegion().clinic
-                          ? 'The stock is booked now and leaves the inventory when the order is dispatched and scanned.'
-                          : `${formatMoney(getRegion().onlineDeliveryCharge)} delivery charge is added. The stock leaves the inventory when the order is dispatched.`
-                      : hasDispatch
+                      ? direct
+                        ? `${formatMoney(getRegion().onlineDeliveryCharge)} delivery charge is added. The stock leaves the inventory when the sale is saved.`
+                        : hasDispatch
+                          ? 'Pick from the Dispatch Department stock.'
+                          : 'The stock is booked now and leaves the inventory when the order is dispatched and scanned.'
+                      : hasDispatch && !direct
                         ? 'Switching the sale type clears the cart: online orders use the Dispatch Department stock.'
                         : undefined
                 }
@@ -795,7 +797,7 @@ function PosForm({ sale }: { sale?: Sale }) {
                           size="icon"
                           className="size-7"
                           aria-label="Less"
-                          disabled={line?.tracked && values.saleType !== 'online'}
+                          disabled={line?.tracked && !bookedOnline}
                           onClick={() => step(index, -1)}
                         >
                           <Minus />
@@ -810,7 +812,7 @@ function PosForm({ sale }: { sale?: Sale }) {
                               aria-label={`${field.name} quantity`}
                               className={cn('mx-1 h-7 w-14 px-1 text-center', short && 'border-destructive')}
                               {...qty}
-                              readOnly={line?.tracked && values.saleType !== 'online'}
+                              readOnly={line?.tracked && !bookedOnline}
                             />
                           )}
                         />
@@ -820,7 +822,7 @@ function PosForm({ sale }: { sale?: Sale }) {
                           size="icon"
                           className="size-7"
                           aria-label="More"
-                          disabled={line?.tracked && values.saleType !== 'online'}
+                          disabled={line?.tracked && !bookedOnline}
                           onClick={() => step(index, 1)}
                         >
                           <Plus />
@@ -1002,8 +1004,9 @@ function PosForm({ sale }: { sale?: Sale }) {
                       form.formState.errors.payments ? 'text-destructive' : 'text-muted-foreground',
                     )}
                   >
-                    A sale is saved only with its payment. New payments wait for approval before the sale
-                    shows as paid.
+                    {direct
+                      ? 'A sale is saved only with its payment.'
+                      : 'A sale is saved only with its payment. New payments wait for approval before the sale shows as paid.'}
                   </p>
                 ) : null}
               </div>

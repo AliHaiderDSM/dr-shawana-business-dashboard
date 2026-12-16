@@ -7,6 +7,7 @@ export interface Region {
   phoneExample: string;
   clinic: boolean;
   onlineDeliveryCharge: string;
+  directOnlineSales?: boolean;
 }
 
 const PAKISTAN: Region = {
@@ -18,6 +19,7 @@ const PAKISTAN: Region = {
   phoneExample: '923001234567',
   clinic: true,
   onlineDeliveryCharge: '0.00',
+  directOnlineSales: false,
 };
 
 let current: Region = PAKISTAN;

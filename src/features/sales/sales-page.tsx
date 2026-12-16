@@ -51,7 +51,7 @@ import {
   useSales,
   type SaleListItem,
 } from '@redux/features/sales';
-import { DELIVERY_LABELS, PAYMENT_STATUS_LABELS, SALE_TYPE_LABELS } from './constants';
+import { deliveryLabel, PAYMENT_STATUS_LABELS, SALE_TYPE_LABELS } from './constants';
 import { DeliveryBadge, useOrderActions } from './delivery-actions';
 import { SalePaymentSheet } from './sale-detail-page';
 
@@ -95,6 +95,7 @@ export function SalesPage() {
   const approval = list.filters.paymentStatus === 'awaiting_approval';
   const completed = list.filters.completed === 'true';
   const pending = list.filters.pending === 'true';
+  const direct = Boolean(getRegion().directOnlineSales);
   const [approve] = useApproveSalePaymentsMutation();
   const byBranch = query.data?.meta.byBranch;
   const totals = query.data?.meta.totals;
@@ -321,13 +322,13 @@ export function SalesPage() {
     },
     {
       id: 'delivery',
-      header: 'Delivery',
-      accessorFn: (s) => (s.deliveryStatus ? DELIVERY_LABELS[s.deliveryStatus] : ''),
+      header: direct ? 'Order status' : 'Delivery',
+      accessorFn: (s) => (s.deliveryStatus ? deliveryLabel(s.deliveryStatus) : ''),
       cell: ({ row }) =>
         row.original.deliveryStatus ? (
           <div>
             <DeliveryBadge status={row.original.deliveryStatus} />
-            {row.original.dispatchedOn ? (
+            {row.original.dispatchedOn && !direct ? (
               <div className="mt-0.5 text-xs whitespace-nowrap text-muted-foreground tabular-nums">
                 {formatDate(row.original.dispatchedOn)}
               </div>
@@ -565,37 +566,45 @@ export function SalesPage() {
                 ['approval', 'Awaiting approval', approval],
                 ['awaiting', 'Awaiting dispatch', awaiting],
               ] as const
-            ).map(([key, label, active]) => (
-              <button
-                key={key}
-                type="button"
-                role="tab"
-                aria-selected={active}
-                title={key === 'pending' ? 'Payment or dispatch still pending' : undefined}
-                onClick={() =>
-                  list.setFilters({
-                    completed: key === 'completed' ? 'true' : undefined,
-                    pending: key === 'pending' ? 'true' : undefined,
-                    due: key === 'due' ? 'true' : undefined,
-                    paymentStatus: key === 'approval' ? 'awaiting_approval' : undefined,
-                    deliveryStatus: key === 'awaiting' ? 'pending' : undefined,
-                  })
-                }
-                className={cn(
-                  'h-8 rounded-md px-3 text-sm font-medium whitespace-nowrap transition-colors',
-                  active && 'bg-background shadow-xs',
-                  key === 'approval'
-                    ? 'text-warning-soft-foreground hover:text-warning-soft-foreground'
-                    : key === 'awaiting'
-                      ? 'text-info-soft-foreground hover:text-info-soft-foreground'
-                      : active
-                        ? 'text-foreground'
-                        : 'text-muted-foreground hover:text-foreground',
-                )}
-              >
-                {label}
-              </button>
-            ))}
+            )
+              .filter(([key]) => !direct || (key !== 'approval' && key !== 'awaiting'))
+              .map(([key, label, active]) => (
+                <button
+                  key={key}
+                  type="button"
+                  role="tab"
+                  aria-selected={active}
+                  title={
+                    key === 'pending'
+                      ? direct
+                        ? 'Payment still pending'
+                        : 'Payment or dispatch still pending'
+                      : undefined
+                  }
+                  onClick={() =>
+                    list.setFilters({
+                      completed: key === 'completed' ? 'true' : undefined,
+                      pending: key === 'pending' ? 'true' : undefined,
+                      due: key === 'due' ? 'true' : undefined,
+                      paymentStatus: key === 'approval' ? 'awaiting_approval' : undefined,
+                      deliveryStatus: key === 'awaiting' ? 'pending' : undefined,
+                    })
+                  }
+                  className={cn(
+                    'h-8 rounded-md px-3 text-sm font-medium whitespace-nowrap transition-colors',
+                    active && 'bg-background shadow-xs',
+                    key === 'approval'
+                      ? 'text-warning-soft-foreground hover:text-warning-soft-foreground'
+                      : key === 'awaiting'
+                        ? 'text-info-soft-foreground hover:text-info-soft-foreground'
+                        : active
+                          ? 'text-foreground'
+                          : 'text-muted-foreground hover:text-foreground',
+                  )}
+                >
+                  {label}
+                </button>
+              ))}
           </div>
         }
         toolbar={
@@ -642,7 +651,9 @@ export function SalesPage() {
               allLabel="Any payment"
               className="w-36"
               options={enumOptions(
-                ['paid', 'partial', 'unpaid', 'awaiting_approval'] as const,
+                direct
+                  ? (['paid', 'partial', 'unpaid'] as const)
+                  : (['paid', 'partial', 'unpaid', 'awaiting_approval'] as const),
                 PAYMENT_STATUS_LABELS,
               )}
             />
@@ -659,12 +670,12 @@ export function SalesPage() {
             <FilterSelect
               list={list}
               name="deliveryStatus"
-              allLabel="Any delivery"
+              allLabel={direct ? 'Any order status' : 'Any delivery'}
               className="w-36"
-              options={enumOptions(
-                ['pending', 'dispatched', 'returned', 'cancelled'] as const,
-                DELIVERY_LABELS,
-              )}
+              options={(direct
+                ? (['dispatched', 'returned'] as const)
+                : (['pending', 'dispatched', 'returned', 'cancelled'] as const)
+              ).map((value) => ({ value, label: deliveryLabel(value) }))}
             />
             {staff.data?.data.length ? (
               <FilterSelect

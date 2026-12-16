@@ -29519,7 +29519,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Special discount requests. Branch staff see their branch; the Super Admin sees every branch without ?branchId=. */
+        /** Special discount requests. Branch staff see their branch; Front Desk and Doctor see only their own requests; the Super Admin sees every branch without ?branchId=. */
         get: {
             parameters: {
                 query?: {
@@ -29598,7 +29598,7 @@ export interface paths {
             };
         };
         put?: never;
-        /** Ask the Super Admin to allow a discount on one product or bundle of a sale, or an overall discount on the whole sale (saleAmount, no productId or bundleId) */
+        /** Ask the Super Admin to allow a discount on one product or bundle of a sale, or an overall discount on the whole sale (saleAmount, no productId or bundleId). Front Desk and Doctor can ask for an appointment fee discount only */
         post: {
             parameters: {
                 query?: {
@@ -35038,7 +35038,7 @@ export interface paths {
                     createdFrom?: string;
                     createdTo?: string;
                     createdBy?: string;
-                    /** @description list: one Products cell per sale; products: posSoft layout with a name, Qty and Price column for every product; lines: one row per product (price, discount, labels) with each replacement below its sale */
+                    /** @description list: one Products cell per sale; products: posSoft layout with a name, Qty and Price column for every product; lines: one full row per product (the sale discount, received and remaining are shared over the products), a total row after each sale, and each replacement below its sale */
                     layout?: "list" | "products" | "lines";
                 };
                 header?: never;
@@ -36953,6 +36953,8 @@ export interface components {
                  * @example 12.00
                  */
                 onlineDeliveryCharge: string;
+                /** @description true: an online sale is complete when saved, with no payment approval or dispatch */
+                directOnlineSales: boolean;
             };
             /**
              * Format: uuid

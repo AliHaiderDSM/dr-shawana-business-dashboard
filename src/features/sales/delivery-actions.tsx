@@ -39,7 +39,7 @@ import {
   useSetSaleDeliveryMutation,
   type DeliveryStatus,
 } from '@redux/features/sales';
-import { DELIVERY_LABELS } from './constants';
+import { deliveryLabel } from './constants';
 import { slipPrintPath, slipQuery } from './delivery-report';
 
 const DELIVERY_TONES: Record<DeliveryStatus, Tone> = {
@@ -52,7 +52,7 @@ const DELIVERY_TONES: Record<DeliveryStatus, Tone> = {
 
 export function DeliveryBadge({ status }: { status: DeliveryStatus | null | undefined }) {
   if (!status) return <span className="text-muted-foreground">—</span>;
-  return <StatusBadge tone={DELIVERY_TONES[status]}>{DELIVERY_LABELS[status]}</StatusBadge>;
+  return <StatusBadge tone={DELIVERY_TONES[status]}>{deliveryLabel(status)}</StatusBadge>;
 }
 
 export interface OrderRef {
@@ -519,7 +519,7 @@ export function useOrderActions() {
             ? setDelivery({ id: confirm.order.id, status: confirm.kind })
                 .unwrap()
                 .then(() =>
-                  toast.success(`${confirm.order.invoiceNo}: ${DELIVERY_LABELS[confirm.kind].toLowerCase()}`),
+                  toast.success(`${confirm.order.invoiceNo}: ${deliveryLabel(confirm.kind).toLowerCase()}`),
                 )
                 .catch(toastError)
             : undefined

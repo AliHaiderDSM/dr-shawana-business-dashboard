@@ -605,11 +605,21 @@ export function SaleDetailPage() {
                 ) : null}
               </div>
             </div>
-            <DataTable columns={paymentColumns} data={s.payments} emptyTitle="No payments yet" />
+            <DataTable
+              columns={
+                getRegion().directOnlineSales && waiting.length === 0
+                  ? paymentColumns.filter((c) => c.id !== 'approval')
+                  : paymentColumns
+              }
+              data={s.payments}
+              emptyTitle="No payments yet"
+            />
           </div>
         </div>
         <div className="space-y-6">
-          {online ? <DeliveryTimeline sale={s} /> : null}
+          {online && !(getRegion().directOnlineSales && s.deliveryStatus === 'delivered') ? (
+            <DeliveryTimeline sale={s} />
+          ) : null}
           <Panel title="Customer">
             <DetailList
               items={[
