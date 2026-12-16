@@ -45,12 +45,14 @@ function SourceFilter({
   list,
   filter,
   branchId,
+  everyBranch,
 }: {
   list: ListState;
   filter: Extract<ReportFilter, { kind: 'source' }>;
   branchId?: string;
+  everyBranch: boolean;
 }) {
-  const options = useSourceOptions(filter.source, branchId);
+  const options = useSourceOptions(filter.source, branchId, everyBranch);
   return (
     <FilterSelect
       list={list}
@@ -438,7 +440,13 @@ function ReportBody({ report, standalone }: { report: ReportDef; standalone?: bo
                   ) : filter.kind === 'source' && appointmentPaymentFilters ? (
                     <AppointmentPaymentSourceFilter key={filter.key} list={list} filter={filter} />
                   ) : filter.kind === 'source' ? (
-                    <SourceFilter key={filter.key} list={list} filter={filter} branchId={sourceBranch} />
+                    <SourceFilter
+                      key={filter.key}
+                      list={list}
+                      filter={filter}
+                      branchId={sourceBranch}
+                      everyBranch={isSuperAdmin && !list.filters.branchId}
+                    />
                   ) : filter.kind === 'text' ? (
                     <TextFilter key={filter.key} list={list} filter={filter} />
                   ) : filter.kind === 'date' ? (

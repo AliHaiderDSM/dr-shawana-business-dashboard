@@ -1,6 +1,6 @@
 import { baseApi, fromApi, toApi } from '@redux/api/baseApi';
 import { categoriesApi, productsApi, suppliersApi } from '@redux/features/catalog';
-import { doctorsApi } from '@redux/features/doctors';
+import { doctorsApi, useAllBranchesDoctorOptions } from '@redux/features/doctors';
 import { accountSheetsApi, expenseCategoriesApi } from '@redux/features/finance';
 import { useStaffList } from '@redux/features/staff';
 import { store } from '@redux/store';
@@ -137,9 +137,10 @@ function excelValue(value: string): CellValue {
   return value;
 }
 
-export function useSourceOptions(source: OptionSource, branchId?: string) {
+export function useSourceOptions(source: OptionSource, branchId?: string, everyBranch = false) {
   const scope = branchId ? { branchId } : {};
-  const doctors = doctorsApi.useOptions(scope, source === 'doctors');
+  const doctors = doctorsApi.useOptions(scope, source === 'doctors' && !everyBranch);
+  const allDoctors = useAllBranchesDoctorOptions(source === 'doctors' && everyBranch);
   const products = productsApi.useOptions(scope, source === 'products');
   const categories = categoriesApi.useOptions(scope, source === 'categories');
   const suppliers = suppliersApi.useOptions(scope, source === 'suppliers');
@@ -148,6 +149,11 @@ export function useSourceOptions(source: OptionSource, branchId?: string) {
   const staff = useStaffList({ pageSize: 100, ...scope }, source === 'staff');
   switch (source) {
     case 'doctors':
+      if (everyBranch)
+        return (allDoctors.data ?? []).map((d) => ({
+          value: d.id,
+          label: d.branchCode ? `${d.name} · ${d.branchCode}` : d.name,
+        }));
       return (doctors.data ?? []).map((d) => ({ value: d.id, label: d.name }));
     case 'products':
       return (products.data ?? []).map((p) => ({ value: p.id, label: p.name }));
