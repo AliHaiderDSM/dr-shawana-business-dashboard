@@ -23,6 +23,7 @@ import { formatDate, titleCase } from '@/lib/format';
 import { cn } from '@/lib/utils';
 import {
   downloadReportExcel,
+  useGetAppointmentPaymentFiltersQuery,
   useGetSaleProductFiltersQuery,
   useReport,
   useSourceOptions,
@@ -73,6 +74,27 @@ function SaleProductSourceFilter({
     filter.source === 'products' || filter.source === 'accounts' || filter.source === 'staff'
       ? filters.data?.[filter.source]
       : undefined;
+  return (
+    <FilterSelect
+      list={list}
+      name={filter.key}
+      allLabel={`All ${filter.label.toLowerCase()}s`}
+      className="w-44"
+      options={(values ?? []).map((v) => ({ value: v.id, label: v.name }))}
+    />
+  );
+}
+
+function AppointmentPaymentSourceFilter({
+  list,
+  filter,
+}: {
+  list: ListState;
+  filter: Extract<ReportFilter, { kind: 'source' }>;
+}) {
+  const filters = useGetAppointmentPaymentFiltersQuery(list.filters.branchId ?? null);
+  const values =
+    filter.source === 'doctors' || filter.source === 'accounts' ? filters.data?.[filter.source] : undefined;
   return (
     <FilterSelect
       list={list}
@@ -317,6 +339,7 @@ function ReportBody({ report, standalone }: { report: ReportDef; standalone?: bo
         me?.role === 'payment_approver' ||
         me?.profile?.canBookAllBranches === true));
   const saleProductFilters = report.key === 'sale-products' && me?.role === 'payment_approver';
+  const appointmentPaymentFilters = report.key === 'appointment-payments' && me?.role === 'payment_approver';
   const branches = useBranchOptions(allBranchesFilter);
   const superAdminStock = (branches.data ?? []).find((b) => b.kind === 'warehouse')?.id;
   const sourceBranch = allBranchesFilter ? (list.filters.branchId ?? superAdminStock) : undefined;
@@ -412,6 +435,8 @@ function ReportBody({ report, standalone }: { report: ReportDef; standalone?: bo
                 {report.filters.map((filter) =>
                   filter.kind === 'source' && saleProductFilters ? (
                     <SaleProductSourceFilter key={filter.key} list={list} filter={filter} />
+                  ) : filter.kind === 'source' && appointmentPaymentFilters ? (
+                    <AppointmentPaymentSourceFilter key={filter.key} list={list} filter={filter} />
                   ) : filter.kind === 'source' ? (
                     <SourceFilter key={filter.key} list={list} filter={filter} branchId={sourceBranch} />
                   ) : filter.kind === 'text' ? (

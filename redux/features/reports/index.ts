@@ -43,6 +43,17 @@ export const reportsApi = baseApi.injectEndpoints({
         ),
       providesTags: ['reports', 'staff'],
     }),
+    getAppointmentPaymentFilters: build.query<Schemas['AppointmentPaymentFilters'], string | null>({
+      queryFn: (branchId) =>
+        fromApi<Schemas['AppointmentPaymentFilters']>(() =>
+          unwrap(
+            api.GET('/branch/reports/appointment-payments/filters', {
+              params: { query: branchId ? { branchId } : {} },
+            }),
+          ).then((r) => r.data),
+        ),
+      providesTags: ['reports', 'staff'],
+    }),
     getProfitLoss: build.query<ProfitLossData, ProfitLossArgs>({
       queryFn: ({ year, month, branchId, product }) =>
         fromApi<ProfitLossData>(() =>
@@ -98,6 +109,7 @@ export const reportsApi = baseApi.injectEndpoints({
 export const {
   useGetReportQuery,
   useGetSaleProductFiltersQuery,
+  useGetAppointmentPaymentFiltersQuery,
   useDownloadReportFileMutation,
   useGetProfitLossQuery,
   useGetProfitLossProductSalesQuery,
