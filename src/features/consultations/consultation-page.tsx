@@ -179,14 +179,26 @@ function PatientHeader({
 }
 
 const NOT_CARRIED: Partial<Record<SectionKey, string[]>> = { clinical_assessment: ['plan'] };
+const KEPT_FROM_ANY_VISIT: Partial<Record<SectionKey, string[]>> = {
+  basic_info: ['education', 'occupation'],
+};
+
+const hasText = (value: unknown) => typeof value === 'string' && value.trim() !== '';
 
 function startFrom(key: SectionKey, saved: unknown, earlier: PreviousEntry[], isFollowup = false) {
   const last = saved && !isFollowup ? null : (earlier[0] ?? null);
   if (!last) return { from: null, data: {} as FormValues };
   const skip = new Set(NOT_CARRIED[key] ?? []);
+  const kept = (KEPT_FROM_ANY_VISIT[key] ?? []).flatMap((field) => {
+    const visit = earlier.find((e) => hasText(e.data[field]));
+    return visit ? [[field, visit.data[field]] as const] : [];
+  });
   return {
     from: saved ? null : last,
-    data: Object.fromEntries(Object.entries(last.data).filter(([k]) => !skip.has(k))) as FormValues,
+    data: Object.fromEntries([
+      ...Object.entries(last.data).filter(([k]) => !skip.has(k)),
+      ...kept,
+    ]) as FormValues,
   };
 }
 
