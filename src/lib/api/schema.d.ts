@@ -15651,6 +15651,97 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/patient/auth/otp": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Sends a 6-digit login code on WhatsApp to the phone number saved for the patient. It works once, for 5 minutes. 404 when the number is not registered. One code a minute and five an hour for a patient. */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": components["schemas"]["PatientOtp"];
+                };
+            };
+            responses: {
+                /** @description Code sent */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: {
+                                phoneEnding: string;
+                                expiresInSeconds: number;
+                                resendInSeconds: number;
+                            };
+                        };
+                    };
+                };
+                /** @description Validation error */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Not authenticated */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Not allowed */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Not found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Conflict */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/patient/auth/login": {
         parameters: {
             query?: never;
@@ -15660,7 +15751,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Patient login with the phone number and the 6-digit code from the clinic. A code works once, for 24 hours, and stops after 5 wrong tries. The session then stays open while the app is used (60 days from the last use). */
+        /** Patient login with the phone number and the 6-digit code from WhatsApp (5 minutes) or from the clinic (24 hours). A code works once and stops after 5 wrong tries. The session then stays open while the app is used (60 days from the last use). */
         post: {
             parameters: {
                 query?: never;
@@ -15834,7 +15925,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Forgot password: the phone number, a new 6-digit code from the clinic and a new password. Signs the patient out on other phones and opens a session here. */
+        /** Forgot password: the phone number, a new 6-digit code from WhatsApp or the clinic and a new password. Signs the patient out on other phones and opens a session here. */
         post: {
             parameters: {
                 query?: never;
@@ -39234,6 +39325,9 @@ export interface components {
                     contentType: string;
                 }[];
             }[];
+        };
+        PatientOtp: {
+            phone: string;
         };
         PatientLogin: {
             phone: string;
