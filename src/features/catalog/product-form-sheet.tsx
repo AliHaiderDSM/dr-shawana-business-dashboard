@@ -8,6 +8,7 @@ import { FieldRow, FormSection, MoneyField, SelectField, TextField } from '@/com
 import { FormSheet } from '@/components/shared/form-sheet';
 import { Form } from '@/components/ui/form';
 import { toastError, applyServerErrors } from '@/lib/api/errors';
+import { getRegion } from '@/lib/region';
 import { optionalText, quantityString, requiredText } from '@/lib/validation';
 import { categoriesApi, productsApi, type Product } from '@redux/features/catalog';
 
@@ -70,7 +71,7 @@ export function ProductFormSheet({ open, onOpenChange, product, onSaved }: Produ
       batchNo: product?.batchNo ?? null,
       sizeGrams: product?.sizeGrams ?? '',
       sizeUnit: product?.sizeUnit ?? 'g',
-      unit: product?.unit ?? 'pcs',
+      unit: getRegion().clinic ? (product?.unit ?? 'pcs') : 'pcs',
       lowStockThreshold: product?.lowStockThreshold ?? '10',
       salePrice: product?.salePrice ?? '',
       status: (product?.status as 'active' | 'inactive') ?? 'active',
@@ -137,7 +138,9 @@ export function ProductFormSheet({ open, onOpenChange, product, onSaved }: Produ
               label="SKU"
               description="Optional, unique in this branch."
             />
-            <TextField control={form.control} name="unit" label="Unit" placeholder="pcs" required />
+            {getRegion().clinic ? (
+              <TextField control={form.control} name="unit" label="Unit" placeholder="pcs" required />
+            ) : null}
           </FieldRow>
           <FieldRow>
             <MoneyField
