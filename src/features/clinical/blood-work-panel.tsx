@@ -69,10 +69,17 @@ type Point = BloodWorkResponse['tests'][number]['points'][number];
 const editableValue = (point: Point) => `${point.qualifier ?? ''}${Number(point.value)}`;
 type BloodData = NonNullable<ReturnType<typeof useBloodWork>['data']>;
 
-function pointsOn(data: BloodData | undefined, date: string) {
+function ownPointsOn(data: BloodData | undefined, date: string) {
   return BLOOD_TESTS.map((t) =>
-    data?.tests.find((row) => row.test === t.test)?.points.find((p) => p.date === date),
+    data?.tests.find((row) => row.test === t.test)?.points.find((p) => p.date === date && p.ownBranch),
   );
+}
+
+function branchesOn(data: BloodData | undefined, date: string) {
+  const names = (data?.tests ?? []).flatMap((row) =>
+    row.points.filter((p) => p.date === date).map((p) => p.branch.name),
+  );
+  return [...new Set(names)].join(', ');
 }
 
 function ResultsSheet({
@@ -95,7 +102,7 @@ function ResultsSheet({
   const [add] = useAddBloodWorkMutation();
   const [update] = useUpdateBloodWorkMutation();
   const [remove] = useRemoveBloodWorkMutation();
-  const existing = editDate ? pointsOn(data, editDate) : [];
+  const existing = editDate ? ownPointsOn(data, editDate) : [];
   const form = useForm<Values, unknown, z.output<typeof schema>>({
     resolver: zodResolver(schema),
     defaultValues: {
@@ -235,7 +242,7 @@ function ResultCell({
       ) : null}
     </>
   );
-  if (!canEdit) return content;
+  if (!canEdit || !point.ownBranch) return content;
   return (
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild>
@@ -412,7 +419,7 @@ export function BloodWorkPanel({
   return (
     <Panel
       title="Blood work"
-      description="One column per test date. Use ✏️ / 🗑️ on a date, or click a value to correct it. Each value shows the US unit first, then the international unit."
+      description="One column per test date, from every branch. Only the branch that added a result can change it."
       bodyClassName="p-0"
       actions={
         canEdit ? (
@@ -581,7 +588,7 @@ export function BloodWorkPanel({
                     <th key={date} className="px-3 py-2 text-center font-medium whitespace-nowrap">
                       <div className="flex items-center justify-center gap-1">
                         <span className="text-foreground">{formatDate(date, 'dd-MM-yyyy')}</span>
-                        {canEdit ? (
+                        {canEdit && ownPointsOn(data, date).some(Boolean) ? (
                           <>
                             <Button
                               type="button"
@@ -606,6 +613,7 @@ export function BloodWorkPanel({
                           </>
                         ) : null}
                       </div>
+                      <div className="font-normal">{branchesOn(data, date)}</div>
                     </th>
                   ))}
                 </tr>
@@ -672,13 +680,13 @@ export function BloodWorkPanel({
         open={removingDate !== null}
         onOpenChange={(open) => !open && setRemovingDate(null)}
         title={`Delete all results of ${removingDate ? formatDate(removingDate) : ''}?`}
-        description="Every blood test value of this date is removed."
+        description="Every blood test value this branch added for this date is removed."
         confirmLabel="Delete"
         destructive
         onConfirm={async () => {
           if (!removingDate) return;
           try {
-            for (const point of pointsOn(data, removingDate))
+            for (const point of ownPointsOn(data, removingDate))
               if (point) await remove({ patientId, resultId: point.id }).unwrap();
             toast.success('Results deleted');
           } catch (error) {

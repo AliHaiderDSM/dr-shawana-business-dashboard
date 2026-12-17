@@ -24086,7 +24086,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Blood work of the patient in this branch, as rows and as chart series */
+        /** Blood work of the patient in every branch, as rows and as chart series */
         get: {
             parameters: {
                 query?: {
@@ -24640,7 +24640,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Medical records and imaging files of the patient in this branch */
+        /** Medical records and imaging files of the patient in every branch */
         get: {
             parameters: {
                 query?: {
@@ -24662,7 +24662,7 @@ export interface paths {
                     };
                     content: {
                         "application/json": {
-                            data: components["schemas"]["MedicalRecord"][];
+                            data: components["schemas"]["PatientMedicalRecord"][];
                         };
                     };
                 };
@@ -40941,6 +40941,14 @@ export interface components {
                      * @example 10.000
                      */
                     international: string | null;
+                    branch: {
+                        /** Format: uuid */
+                        id: string;
+                        code: string;
+                        name: string;
+                    };
+                    /** @description false: it belongs to another branch, so it can be viewed but not changed */
+                    ownBranch: boolean;
                 }[];
             }[];
         };
@@ -40987,6 +40995,16 @@ export interface components {
             createdBy: string | null;
             /** Format: date-time */
             createdAt: string;
+        };
+        PatientMedicalRecord: components["schemas"]["MedicalRecord"] & {
+            branch: {
+                /** Format: uuid */
+                id: string;
+                code: string;
+                name: string;
+            };
+            /** @description false: it belongs to another branch, so it can be viewed but not changed */
+            ownBranch: boolean;
         };
         TreatmentPlan: {
             /** Format: uuid */

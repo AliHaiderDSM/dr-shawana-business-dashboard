@@ -7,6 +7,7 @@ export type BloodWorkResult = Schemas['BloodWork']['results'][number];
 export type BloodTest = BloodWorkResult['test'];
 export type BhrtEntry = Schemas['BhrtStatusEntry'];
 export type MedicalRecord = Schemas['MedicalRecord'];
+export type PatientMedicalRecord = Schemas['PatientMedicalRecord'];
 export type MedicalRecordType = MedicalRecord['type'];
 
 export interface TimelineConsultation extends ConsultationSummary {

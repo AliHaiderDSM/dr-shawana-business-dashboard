@@ -1,5 +1,5 @@
 import { zodResolver } from '@hookform/resolvers/zod';
-import { FilePlus2, Sparkles, Trash2, Upload, X } from 'lucide-react';
+import { Building2, FilePlus2, Sparkles, Trash2, Upload, X } from 'lucide-react';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { toast } from 'sonner';
@@ -25,7 +25,7 @@ import {
   useMedicalRecords,
   useRemoveMedicalRecordFileMutation,
   useRemoveMedicalRecordMutation,
-  type MedicalRecord,
+  type PatientMedicalRecord,
 } from '@redux/features/clinical';
 import { RECORD_TYPE_LABELS } from './constants';
 import { useAutoScan } from './auto-scan';
@@ -127,7 +127,7 @@ function RecordCard({
   canEdit,
 }: {
   patientId: string;
-  record: MedicalRecord;
+  record: PatientMedicalRecord;
   canEdit: boolean;
 }) {
   const [addRecordFiles, addFiles] = useAddMedicalRecordFilesMutation();
@@ -144,6 +144,11 @@ function RecordCard({
           {RECORD_TYPE_LABELS[record.type]}
         </StatusBadge>
         <span className="font-medium">{formatDate(record.date)}</span>
+        <span className="inline-flex items-center gap-1 text-xs text-muted-foreground">
+          <Building2 className="size-3.5" />
+          {record.branch.name}
+          {record.ownBranch ? '' : ' · view only'}
+        </span>
         {record.appointmentId ? (
           <span className="text-xs text-muted-foreground">· from an appointment</span>
         ) : null}
@@ -227,14 +232,14 @@ export function MedicalRecordsPanel({
   const records = useMedicalRecords(patientId);
   const [remove] = useRemoveMedicalRecordMutation();
   const [open, setOpen] = useState(false);
-  const [removing, setRemoving] = useState<MedicalRecord | null>(null);
+  const [removing, setRemoving] = useState<PatientMedicalRecord | null>(null);
   const selection = useReportSelection();
   const chosen = canEdit ? (selection?.selected.length ?? 0) : 0;
 
   return (
     <Panel
       title="Medical records"
-      description="Newest first."
+      description="From every branch, newest first. Only the branch that holds a record can change it."
       actions={
         canEdit ? (
           <Button size="sm" variant="outline" onClick={() => setOpen(true)}>
@@ -277,8 +282,12 @@ export function MedicalRecordsPanel({
                   <div className="grid gap-3 lg:grid-cols-2">
                     {items.map((record) => (
                       <div key={record.id} className="relative">
-                        <RecordCard patientId={patientId} record={record} canEdit={canEdit} />
-                        {canEdit ? (
+                        <RecordCard
+                          patientId={patientId}
+                          record={record}
+                          canEdit={canEdit && record.ownBranch}
+                        />
+                        {canEdit && record.ownBranch ? (
                           <Button
                             variant="ghost"
                             size="icon"
