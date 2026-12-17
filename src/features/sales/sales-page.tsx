@@ -35,7 +35,7 @@ import { useAuth } from '@/lib/auth/auth-context';
 import { branchStore } from '@/lib/auth/session';
 import { cn } from '@/lib/utils';
 import { TraceNumber } from '@/features/trace/trace-page';
-import { formatLabels, LabelsCell, replacementState } from '@/features/returns/labels-cell';
+import { formatLabels, replacementState } from '@/features/returns/labels-cell';
 import {
   formatAmount,
   formatCount,
@@ -196,7 +196,7 @@ export function SalesPage() {
       id: 'labels',
       header: 'Labels',
       accessorFn: (s) => formatLabels(s.labels),
-      cell: ({ row }) => <LabelsCell labels={row.original.labels} />,
+      meta: { exportOnly: true },
     },
     {
       id: 'type',

@@ -43,7 +43,10 @@ export interface ColumnMeta {
   className?: string;
   exportValue?: (row: unknown) => string | number | null | undefined;
   hideable?: boolean;
+  exportOnly?: boolean;
 }
+
+const isExportOnly = (meta: unknown) => Boolean((meta as ColumnMeta | undefined)?.exportOnly);
 
 interface DataTableProps<T> {
   columns: ColumnDef<T, unknown>[];
@@ -148,17 +151,31 @@ export function DataTable<T>({
     getCoreRowModel: getCoreRowModel(),
     manualPagination: true,
     manualSorting: true,
-    state: { columnVisibility },
+    state: {
+      columnVisibility: {
+        ...columnVisibility,
+        ...Object.fromEntries(columns.filter((c) => c.id && isExportOnly(c.meta)).map((c) => [c.id, false])),
+      },
+    },
     onColumnVisibilityChange: setColumnVisibility,
     getRowId: getRowId ? (row) => getRowId(row) : undefined,
   });
 
   const hideable = table
     .getAllLeafColumns()
-    .filter((c) => (c.columnDef.meta as ColumnMeta | undefined)?.hideable !== false && c.id !== 'actions');
+    .filter(
+      (c) =>
+        (c.columnDef.meta as ColumnMeta | undefined)?.hideable !== false &&
+        !isExportOnly(c.columnDef.meta) &&
+        c.id !== 'actions',
+    );
 
   function exportExcel() {
-    const visible = table.getVisibleLeafColumns().filter((c) => c.id !== 'actions' && c.id !== 'pick');
+    const visible = table
+      .getAllLeafColumns()
+      .filter(
+        (c) => (c.getIsVisible() || isExportOnly(c.columnDef.meta)) && c.id !== 'actions' && c.id !== 'pick',
+      );
     const header = visible.map((c) => (typeof c.columnDef.header === 'string' ? c.columnDef.header : c.id));
     const rows = table.getRowModel().rows.flatMap((row) => {
       const own = Object.fromEntries(
