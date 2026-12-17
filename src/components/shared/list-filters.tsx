@@ -36,7 +36,14 @@ export function FilterSelect({ list, name, allLabel, options, className }: Filte
   );
 }
 
-export function FilterCombobox({ list, name, allLabel, options, className }: FilterSelectProps) {
+export function FilterCombobox({
+  list,
+  name,
+  allLabel,
+  options,
+  className,
+  contentClassName,
+}: FilterSelectProps & { contentClassName?: string }) {
   return (
     <Combobox
       value={list.filters[name] ?? null}
@@ -45,6 +52,7 @@ export function FilterCombobox({ list, name, allLabel, options, className }: Fil
       placeholder={allLabel}
       clearable
       className={cn('h-9 w-40', className)}
+      contentClassName={contentClassName}
       aria-label={allLabel}
     />
   );

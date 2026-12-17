@@ -35,6 +35,8 @@ const OVERVIEW_PATHS = [
   '/branch/dashboard/top-products',
   '/branch/inventory/expiry-alerts',
   '/branch/sales',
+  '/branch/sales/batches',
+  '/branch/sales/cities',
   '/branch/sales/delivery-slips',
   '/branch/stock-requests',
   '/branch/incoming-stock',

@@ -36,6 +36,7 @@ export interface ComboboxProps {
   clearable?: boolean;
   footer?: (close: () => void) => ReactNode;
   className?: string;
+  contentClassName?: string;
   listClassName?: string;
   onEndReached?: () => void;
   loadingMore?: boolean;
@@ -58,6 +59,7 @@ export function Combobox({
   clearable,
   footer,
   className,
+  contentClassName,
   listClassName,
   onEndReached,
   loadingMore,
@@ -111,7 +113,10 @@ export function Combobox({
           <ChevronsUpDown className="opacity-50" />
         </Button>
       </PopoverTrigger>
-      <PopoverContent className="w-(--radix-popover-trigger-width) min-w-64 p-0" align="start">
+      <PopoverContent
+        className={cn('w-(--radix-popover-trigger-width) min-w-64 p-0', contentClassName)}
+        align="start"
+      >
         <Command shouldFilter={!serverSearch}>
           <CommandInput
             placeholder={searchPlaceholder}

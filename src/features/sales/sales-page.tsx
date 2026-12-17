@@ -657,7 +657,8 @@ export function SalesPage() {
                 list={list}
                 name="batchNo"
                 allLabel="All batches"
-                className="w-44"
+                className="w-56"
+                contentClassName="w-lg max-w-[calc(100vw-2rem)] [&_[cmdk-item]>span:first-of-type]:shrink-0"
                 options={batchOptions}
               />
             ) : null}
