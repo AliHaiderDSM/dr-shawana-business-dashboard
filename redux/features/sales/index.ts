@@ -20,6 +20,7 @@ import type {
   OnlineCatalogQuery,
   RemoveSalePaymentArgs,
   Sale,
+  SaleBatchOption,
   SaleInput,
   SalePaymentProofArgs,
   SalesListResult,
@@ -223,9 +224,13 @@ export const salesEndpointsApi = baseApi.injectEndpoints({
         ),
       providesTags: ['sales'],
     }),
-    getSaleCities: build.query<string[], void>({
+    getSaleBatches: build.query<SaleBatchOption[], void>({
       queryFn: () =>
-        fromApi<string[]>(() => unwrap(api.GET('/branch/sales/cities')).then((r) => r.data)),
+        fromApi<SaleBatchOption[]>(() => unwrap(api.GET('/branch/sales/batches')).then((r) => r.data)),
+      providesTags: ['sales'],
+    }),
+    getSaleCities: build.query<string[], void>({
+      queryFn: () => fromApi<string[]>(() => unwrap(api.GET('/branch/sales/cities')).then((r) => r.data)),
       providesTags: ['sales'],
     }),
   }),
@@ -252,11 +257,16 @@ export const {
   useGetDeliverySlipsQuery,
   useGetGdnReportQuery,
   useGetGdnStockQuery,
+  useGetSaleBatchesQuery,
   useGetSaleCitiesQuery,
 } = salesEndpointsApi;
 
 export function useSales(query: Record<string, unknown>) {
   return useGetSalesQuery(query);
+}
+
+export function useSaleBatches() {
+  return useGetSaleBatchesQuery();
 }
 
 export function useSaleCities() {

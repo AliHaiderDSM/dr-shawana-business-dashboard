@@ -16,6 +16,7 @@ export type SaleListItem = Omit<Sale, 'items' | 'payments'> & {
   deletedByName?: string | null;
   netAmount: string;
 };
+export type SaleBatchOption = Schemas['SaleBatchOption'];
 export type SaleInput = Schemas['CreateSale'];
 export type SaleUpdate = Schemas['UpdateSale'];
 export type SalePayment = Sale['payments'][number];

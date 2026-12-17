@@ -47,6 +47,7 @@ import {
 import {
   salesApi,
   useApproveSalePaymentsMutation,
+  useSaleBatches,
   useSaleCities,
   useSales,
   type SaleListItem,
@@ -86,6 +87,7 @@ export function SalesPage() {
   if (!canSeeDeleted) delete salesQuery.deleted;
   const query = useSales(salesQuery);
   const cities = useSaleCities();
+  const batches = useSaleBatches();
   const staff = useStaffList({ pageSize: 100 }, can('staff.view'));
   const [remove] = salesApi.useRemove();
   const orders = useOrderActions();
@@ -104,6 +106,15 @@ export function SalesPage() {
 
   const totalCount = query.data?.meta.total ?? 0;
   const firstIndex = (list.page - 1) * list.pageSize;
+
+  const batchOptions = (batches.data ?? []).map((b) => ({
+    value: b.batchNo,
+    label: b.batchNo,
+    hint: b.products.join(', '),
+  }));
+  const pickedBatch = list.filters.batchNo;
+  if (pickedBatch && !batchOptions.some((b) => b.value === pickedBatch))
+    batchOptions.unshift({ value: pickedBatch, label: pickedBatch, hint: '' });
 
   const columns: ColumnDef<SaleListItem, unknown>[] = [
     {
@@ -641,6 +652,15 @@ export function SalesPage() {
               className="w-48"
               options={(products.data ?? []).map((p) => ({ value: p.id, label: p.name }))}
             />
+            {batches.data?.length || list.filters.batchNo ? (
+              <FilterCombobox
+                list={list}
+                name="batchNo"
+                allLabel="All batches"
+                className="w-44"
+                options={batchOptions}
+              />
+            ) : null}
             <FilterSelect
               list={list}
               name="saleType"

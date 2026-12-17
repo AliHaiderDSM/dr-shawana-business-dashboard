@@ -27293,6 +27293,8 @@ export interface paths {
                     sort?: "date" | "-date" | "createdAt" | "-createdAt" | "invoiceSeq" | "-invoiceSeq";
                     patientId?: string;
                     productId?: string;
+                    /** @description Only sales whose stock was taken from this batch number. With productId, that product must be the one taken from the batch. Sales without a recorded batch never match. */
+                    batchNo?: string;
                     createdBy?: string;
                     saleType?: "office" | "online";
                     city?: string;
@@ -27725,6 +27727,91 @@ export interface paths {
                     content: {
                         "application/json": {
                             data: string[];
+                        };
+                    };
+                };
+                /** @description Validation error */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Not authenticated */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Not allowed */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Not found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Conflict */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/branch/sales/batches": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Batch numbers that sales were taken from, with their products, for the batch filter */
+        get: {
+            parameters: {
+                query?: {
+                    branchId?: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Batches */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: components["schemas"]["SaleBatchOption"][];
                         };
                     };
                 };
@@ -41915,6 +42002,10 @@ export interface components {
         ApproveSalePayments: {
             /** @description Leave out to approve every payment of the sale that is waiting */
             paymentIds?: string[];
+        };
+        SaleBatchOption: {
+            batchNo: string;
+            products: string[];
         };
         SalePayment: {
             /** Format: uuid */
