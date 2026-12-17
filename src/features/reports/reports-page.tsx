@@ -3,18 +3,13 @@ import { Link } from 'react-router';
 import { EmptyState } from '@/components/shared/empty-state';
 import { PageHeader } from '@/components/shared/page-header';
 import { useAuth } from '@/lib/auth/auth-context';
-import { getRegion } from '@/lib/region';
-import { REPORT_ICON, REPORTS, type ReportDef } from './reports-config';
+import { REPORT_ICON, REPORTS, usedInRegion, type ReportDef } from './reports-config';
 
 const GROUPS: ReportDef['group'][] = ['Sales', 'Clinic', 'Inventory', 'Finance'];
 
 export function ReportsPage() {
   const { can, me, isSuperAdmin } = useAuth();
-  const clinic = getRegion().clinic;
-  const available = REPORTS.filter(
-    (r) =>
-      r.allowed(can, me?.role) && (clinic || (r.group !== 'Clinic' && r.key !== 'doctor-sales')),
-  );
+  const available = REPORTS.filter((r) => r.allowed(can, me?.role) && usedInRegion(r));
 
   return (
     <>

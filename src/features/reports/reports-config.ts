@@ -115,6 +115,11 @@ const source = (key: string, label: string, from: OptionSource): ReportFilter =>
   source: from,
 });
 
+const CLINIC_ONLY_REPORTS = new Set<string>(['doctor-sales', 'branch-stock']);
+
+export const usedInRegion = (report: ReportDef) =>
+  getRegion().clinic || (report.group !== 'Clinic' && !CLINIC_ONLY_REPORTS.has(report.key));
+
 export const REPORTS: ReportDef[] = [
   {
     key: 'delivery-report',
@@ -275,5 +280,5 @@ export const REPORTS: ReportDef[] = [
 export const REPORT_ICON = BarChart3;
 
 export function findReport(key: string | undefined) {
-  return REPORTS.find((r) => r.key === key);
+  return REPORTS.find((r) => r.key === key && usedInRegion(r));
 }
