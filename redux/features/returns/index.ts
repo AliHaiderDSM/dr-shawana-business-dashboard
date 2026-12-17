@@ -263,8 +263,8 @@ export function useReplacements(query: Record<string, unknown>, skip = false) {
   return useGetReplacementsQuery(query, { skip });
 }
 
-export function useReturns(query: Record<string, unknown>) {
-  return useGetReturnsQuery(query);
+export function useReturns(query: Record<string, unknown>, options?: { skip?: boolean }) {
+  return useGetReturnsQuery(query, options);
 }
 
 export function useReturn(id: string | undefined) {

@@ -12,6 +12,7 @@ import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '
 import { categoriesApi, productsApi, suppliersApi } from '@redux/features/catalog';
 import { useInWarehouse } from '@/lib/auth/branches';
 import { useListState } from '@/hooks/use-list-state';
+import { getRegion } from '@/lib/region';
 import { formatDate, formatQuantity, isoDate } from '@/lib/format';
 import { cn } from '@/lib/utils';
 import { Link, useNavigate } from 'react-router';
@@ -32,6 +33,15 @@ const QUANTITY_COLUMNS: { key: QuantityKey; label: string }[] = [
   { key: 'returned', label: 'Returned' },
   { key: 'adjusted', label: 'Written off' },
   { key: 'replaced', label: 'Replaced' },
+  { key: 'closing', label: 'Total stock' },
+];
+
+const ONE_BRANCH_COLUMNS: { key: QuantityKey; label: string }[] = [
+  { key: 'stockIn', label: 'Stock in' },
+  { key: 'stockOut', label: 'Stock out' },
+  { key: 'officeSold', label: 'Office sale' },
+  { key: 'onlineSold', label: 'Online sale' },
+  { key: 'sold', label: 'Total sold' },
   { key: 'closing', label: 'Total stock' },
 ];
 
@@ -89,7 +99,17 @@ const SHOW: { value: string; label: string; keep: (r: InventoryReport['rows'][nu
   { value: 'outOfStock', label: 'Out of stock', keep: (r) => Number(r.closing) <= 0 },
 ];
 
-const OUTGOING = new Set<QuantityKey>(['stockOut', 'sold', 'branchSold', 'replaced', 'branchWrittenOff']);
+const CLINIC_ONLY_SHOW = new Set(['returned', 'writtenOff', 'replaced']);
+
+const OUTGOING = new Set<QuantityKey>([
+  'stockOut',
+  'sold',
+  'officeSold',
+  'onlineSold',
+  'branchSold',
+  'replaced',
+  'branchWrittenOff',
+]);
 
 function signedValue(outgoing: boolean, value: string | number) {
   const n = Number(value) || 0;
@@ -318,7 +338,9 @@ export function InventoryReportPage() {
   const targetBranch = branches.find((b) => b.id === list.filters.toBranchId);
   const ownStock = inWarehouse && list.filters.toBranchId === OWN_STOCK;
   const perBranch = Boolean(report.data?.perBranch);
-  const show = SHOW.find((o) => o.value === list.filters.show);
+  const clinic = getRegion().clinic;
+  const showOptions = SHOW.filter((o) => clinic || !CLINIC_ONLY_SHOW.has(o.value));
+  const show = showOptions.find((o) => o.value === list.filters.show);
   const bookedOnly = show?.value === 'booked';
   const baseColumns = ownStock
     ? OWN_STOCK_COLUMNS
@@ -326,7 +348,9 @@ export function InventoryReportPage() {
       ? BRANCH_COLUMNS
       : perBranch
         ? SUPER_ADMIN_COLUMNS
-        : QUANTITY_COLUMNS;
+        : clinic
+          ? QUANTITY_COLUMNS
+          : ONE_BRANCH_COLUMNS;
   const columns = columnsFor(bookedOnly ? [BOOKED_COLUMN, ...baseColumns] : baseColumns, { from, to });
   const month = list.filters.from?.slice(0, 7) ?? '';
   const history = (productId: string) => void navigate(`/stock/${productId}${rangeQuery({ from, to })}`);
@@ -421,7 +445,7 @@ export function InventoryReportPage() {
                 name="show"
                 allLabel="Show: every product"
                 className="w-56"
-                options={SHOW.map(({ value, label }) => ({ value, label }))}
+                options={showOptions.map(({ value, label }) => ({ value, label }))}
               />
               {inWarehouse ? (
                 <FilterSelect

@@ -37907,6 +37907,16 @@ export interface components {
                 stockOut: string;
                 /** @example 10.000 */
                 sold: string;
+                /**
+                 * @description Sold in office sales, after sale edits
+                 * @example 10.000
+                 */
+                officeSold: string;
+                /**
+                 * @description Sold in online sales, after sale edits
+                 * @example 10.000
+                 */
+                onlineSold: string;
                 /** @example 10.000 */
                 returned: string;
                 /**
@@ -37982,6 +37992,16 @@ export interface components {
                 stockOut: string;
                 /** @example 10.000 */
                 sold: string;
+                /**
+                 * @description Sold in office sales, after sale edits
+                 * @example 10.000
+                 */
+                officeSold: string;
+                /**
+                 * @description Sold in online sales, after sale edits
+                 * @example 10.000
+                 */
+                onlineSold: string;
                 /** @example 10.000 */
                 returned: string;
                 /**

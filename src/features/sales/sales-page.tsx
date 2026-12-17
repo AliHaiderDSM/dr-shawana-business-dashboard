@@ -57,6 +57,8 @@ import { SalePaymentSheet } from './sale-detail-page';
 
 const OWN_ONLY = new Set(['front_desk', 'team_manager', 'sales']);
 
+const CLINIC_ONLY_COLUMNS = new Set(['labels', 'refund']);
+
 const returnLabel = (s: SaleListItem) =>
   Number(s.returnedQty) >= Number(s.totalQty) ? 'Returned' : `${formatQuantity(s.returnedQty)} returned`;
 
@@ -411,6 +413,7 @@ export function SalesPage() {
                     label: 'Mark returned',
                     icon: Undo2,
                     hidden:
+                      !getRegion().clinic ||
                       !online ||
                       (s.deliveryStatus !== 'dispatched' && s.deliveryStatus !== 'delivered') ||
                       !can('sales.update'),
@@ -501,7 +504,7 @@ export function SalesPage() {
         </div>
       ) : null}
       <DataTable
-        columns={getRegion().clinic ? columns : columns.filter((c) => c.id !== 'labels')}
+        columns={getRegion().clinic ? columns : columns.filter((c) => !CLINIC_ONLY_COLUMNS.has(c.id ?? ''))}
         data={query.data?.data}
         meta={query.data?.meta}
         list={list}
@@ -667,16 +670,18 @@ export function SalesPage() {
                 { value: 'online', label: 'Online' },
               ]}
             />
-            <FilterSelect
-              list={list}
-              name="deliveryStatus"
-              allLabel={direct ? 'Any order status' : 'Any delivery'}
-              className="w-36"
-              options={(direct
-                ? (['dispatched', 'returned'] as const)
-                : (['pending', 'dispatched', 'returned', 'cancelled'] as const)
-              ).map((value) => ({ value, label: deliveryLabel(value) }))}
-            />
+            {direct ? null : (
+              <FilterSelect
+                list={list}
+                name="deliveryStatus"
+                allLabel="Any delivery"
+                className="w-36"
+                options={(['pending', 'dispatched', 'returned', 'cancelled'] as const).map((value) => ({
+                  value,
+                  label: deliveryLabel(value),
+                }))}
+              />
+            )}
             {staff.data?.data.length ? (
               <FilterSelect
                 list={list}

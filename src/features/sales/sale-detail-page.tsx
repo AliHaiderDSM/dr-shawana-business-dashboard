@@ -211,7 +211,7 @@ function itemColumns(sale: Sale, returns: SaleReturn[]): ColumnDef<Item, unknown
       cell: ({ row }) => <span className="font-medium">{formatMoney(row.original.lineTotal)}</span>,
     },
   ];
-  return getRegion().clinic ? columns : columns.filter((c) => c.id !== 'labels');
+  return getRegion().clinic ? columns : columns.filter((c) => c.id !== 'labels' && c.id !== 'returned');
 }
 
 export function SalePaymentSheet({
@@ -342,7 +342,7 @@ export function SaleDetailPage() {
   const inDispatch = useInDispatch();
   const canChange = useCanChangeSale();
   const sale = salesApi.useDetail(id);
-  const returns = useReturns({ saleId: id, pageSize: 50 });
+  const returns = useReturns({ saleId: id, pageSize: 50 }, { skip: !getRegion().clinic });
   const [removePayment] = useRemoveSalePaymentMutation();
   const [removeProof, removeProofState] = useRemoveSalePaymentProofMutation();
   const orders = useOrderActions();
@@ -547,7 +547,8 @@ export function SaleDetailPage() {
                 Dispatch
               </Button>
             ) : null}
-            {online &&
+            {getRegion().clinic &&
+            online &&
             (s.deliveryStatus === 'dispatched' || s.deliveryStatus === 'delivered') &&
             can('sales.update') ? (
               <Button variant="outline" onClick={() => orders.returned(s)}>
