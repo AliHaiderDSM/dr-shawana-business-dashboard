@@ -342,7 +342,10 @@ export function SaleDetailPage() {
   const inDispatch = useInDispatch();
   const canChange = useCanChangeSale();
   const sale = salesApi.useDetail(id);
-  const returns = useReturns({ saleId: id, pageSize: 50 }, { skip: !getRegion().clinic });
+  const returns = useReturns(
+    { saleId: id, pageSize: 50 },
+    { skip: !getRegion().clinic || !can('returns.view') },
+  );
   const [removePayment] = useRemoveSalePaymentMutation();
   const [removeProof, removeProofState] = useRemoveSalePaymentProofMutation();
   const orders = useOrderActions();

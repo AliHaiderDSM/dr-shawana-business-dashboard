@@ -1,5 +1,13 @@
 import type { ColumnDef } from '@tanstack/react-table';
-import { CalendarCheck, CalendarClock, CircleCheck, LayoutList, Trash2 } from 'lucide-react';
+import {
+  CalendarCheck,
+  CalendarClock,
+  CalendarPlus,
+  CircleCheck,
+  Hash,
+  LayoutList,
+  Trash2,
+} from 'lucide-react';
 import { useNavigate } from 'react-router';
 import { DataTable } from '@/components/shared/data-table';
 import { DateRangeFilter, enumOptions, FilterSelect } from '@/components/shared/list-filters';
@@ -8,15 +16,18 @@ import { PatientId } from '@/components/shared/patient-id';
 import { serialColumn } from '@/components/shared/serial-column';
 import { StatCard } from '@/components/shared/stat-card';
 import { StatusBadge } from '@/components/shared/status-badge';
+import { Input } from '@/components/ui/input';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 import { useAllBranchesDoctorOptions } from '@redux/features/doctors';
 import { useBranchOptions } from '@redux/features/branches';
+import { BHRT_LABELS } from '@/features/patients/constants';
 import { useListState, type ListState } from '@/hooks/use-list-state';
 import { useAuth } from '@/lib/auth/auth-context';
 import { formatDate, formatDateTime, formatMoney } from '@/lib/format';
 import {
   useAllBranchesAppointments,
   useAllBranchesAppointmentsSummary,
+  useGetAllBranchesEntryNamesQuery,
   type AllBranchesAppointment,
 } from '@redux/features/appointments';
 import { appointmentNumber, MODE_LABELS, STATUS_LABELS, timeLabel, VISIT_LABELS } from './constants';
@@ -160,6 +171,7 @@ export function AllAppointmentsPage() {
   const summary = useAllBranchesAppointmentsSummary(list.query);
   const branches = useBranchOptions(true);
   const doctors = useAllBranchesDoctorOptions();
+  const entryNames = useGetAllBranchesEntryNamesQuery();
 
   const openAppointment = (a: AllBranchesAppointment) => {
     if (a.branch) setBranchId(a.branch.id);
@@ -236,7 +248,29 @@ export function AllAppointmentsPage() {
               className="w-44"
               options={(branches.data ?? []).map((b) => ({ value: b.id, label: `${b.code} · ${b.name}` }))}
             />
-            <DateRangeFilter list={list} />
+            <div className="relative">
+              <Hash className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
+              <Input
+                value={list.filters.patientNo ?? ''}
+                onChange={(e) => list.setFilter('patientNo', e.target.value.replace(/\D/g, '') || undefined)}
+                placeholder="Patient ID"
+                inputMode="numeric"
+                className="h-9 w-32 pl-9 tabular-nums"
+                aria-label="Search by patient ID"
+              />
+            </div>
+            <DateRangeFilter list={list} placeholder="Appointment date" />
+            <div className="relative">
+              <CalendarPlus className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
+              <Input
+                type="date"
+                value={list.filters.createdOn ?? ''}
+                onChange={(e) => list.setFilter('createdOn', e.target.value || undefined)}
+                className="h-9 w-44 pl-9 tabular-nums"
+                aria-label="Booked on (entry date)"
+                title="Booked on — the date the appointment was entered"
+              />
+            </div>
             <FilterSelect
               list={list}
               name="doctorId"
@@ -246,6 +280,13 @@ export function AllAppointmentsPage() {
                 value: d.id,
                 label: d.branchCode ? `${d.name} (${d.branchCode})` : d.name,
               }))}
+            />
+            <FilterSelect
+              list={list}
+              name="enteredBy"
+              allLabel="Any entry by"
+              className="w-44"
+              options={(entryNames.data ?? []).map((name) => ({ value: name, label: name }))}
             />
             <FilterSelect
               list={list}
@@ -267,6 +308,23 @@ export function AllAppointmentsPage() {
               allLabel="All types"
               className="w-32"
               options={enumOptions(['new', 'followup'] as const, VISIT_LABELS)}
+            />
+            <FilterSelect
+              list={list}
+              name="repeat"
+              allLabel="All appointments"
+              className="w-44"
+              options={[
+                { value: 'false', label: 'Main appointments' },
+                { value: 'true', label: 'Repeat visits' },
+              ]}
+            />
+            <FilterSelect
+              list={list}
+              name="bhrtStatus"
+              allLabel="Any BHRT"
+              className="w-36"
+              options={enumOptions(['on', 'off', 'recommended', 'none'] as const, BHRT_LABELS)}
             />
           </>
         }

@@ -444,7 +444,7 @@ export function SalesPage() {
     <>
       <PageHeader
         title="Sales"
-        description="Every sale in this branch. Totals cover all matching sales, not just this page."
+        description={`Every sale in ${inWarehouse ? 'every' : 'this'} branch. Totals cover all matching sales, not just this page.`}
         actions={
           <>
             {canSeeDeleted ? (

@@ -71,6 +71,11 @@ export const appointmentsQueryApi = baseApi.injectEndpoints({
         ),
       providesTags: ['appointments'],
     }),
+    getAllBranchesEntryNames: build.query<string[], void>({
+      queryFn: () =>
+        fromApi<string[]>(() => unwrap(api.GET('/admin/appointments/entry-names')).then((r) => r.data)),
+      providesTags: ['appointments'],
+    }),
     getBookingDoctors: build.query<BookingDoctor[], void>({
       queryFn: () =>
         fromApi<BookingDoctor[]>(() =>
@@ -277,6 +282,7 @@ export const {
   useGetBookingDoctorsQuery,
   useGetBranchAccountsQuery,
   useGetEntryNamesQuery,
+  useGetAllBranchesEntryNamesQuery,
   useGetAllBranchesAppointmentsSummaryQuery,
   useGetAppointmentCalendarQuery,
   useGetAppointmentSummaryQuery,
