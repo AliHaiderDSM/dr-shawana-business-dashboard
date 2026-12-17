@@ -42,15 +42,15 @@ type Values = z.input<typeof schema>;
 const RECORD_GROUPS = [
   {
     type: 'medical_record',
-    title: 'Medical records (lab / blood reports)',
+    title: RECORD_TYPE_LABELS.medical_record,
     hint: 'Blood test values from these reports go to the Blood work table and chart.',
-    empty: 'No lab or medical reports yet.',
+    empty: 'No blood or lab reports yet.',
   },
   {
     type: 'imaging',
-    title: 'Imaging',
+    title: RECORD_TYPE_LABELS.imaging,
     hint: 'Scans are kept here only; they do not feed the blood work chart.',
-    empty: 'No imaging yet.',
+    empty: 'No ultrasound or X-ray files yet.',
   },
 ] as const;
 
@@ -106,8 +106,8 @@ function RecordSheet({
           name="type"
           label="Record type"
           options={[
-            { value: 'medical_record', label: 'Medical record (lab / blood report)' },
-            { value: 'imaging', label: 'Imaging (scan)' },
+            { value: 'medical_record', label: RECORD_TYPE_LABELS.medical_record },
+            { value: 'imaging', label: RECORD_TYPE_LABELS.imaging },
           ]}
         />
         <TextField control={form.control} name="date" label="Date" type="date" required />
@@ -233,7 +233,7 @@ export function MedicalRecordsPanel({
 
   return (
     <Panel
-      title="Medical and imaging records"
+      title="Medical records"
       description="Newest first."
       actions={
         canEdit ? (

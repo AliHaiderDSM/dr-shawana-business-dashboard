@@ -434,8 +434,8 @@ export function BloodWorkPanel({
               disabled={reading}
               title={
                 chosen.length
-                  ? 'Read the reports ticked under Medical and imaging records. AI reads the values into the table and chart.'
-                  : 'Tick saved reports under Medical and imaging records first, or click to upload up to 5 lab reports from this device (PDF, JPG, PNG, WebP or HEIC; 4.3 MB in total). AI reads the values into the table and chart.'
+                  ? 'Read the reports ticked under Medical records. AI reads the values into the table and chart.'
+                  : 'Tick saved reports under Medical records first, or click to upload up to 5 lab reports from this device (PDF, JPG, PNG, WebP or HEIC; 4.3 MB in total). AI reads the values into the table and chart.'
               }
               onClick={() => (chosen.length ? void readReport([], chosen) : fileInput.current?.click())}
             >

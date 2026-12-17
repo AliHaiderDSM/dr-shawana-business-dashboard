@@ -32,8 +32,8 @@ export const BHRT_STATUS_LABELS: Record<BhrtEntry['status'], string> = {
 };
 
 export const RECORD_TYPE_LABELS: Record<MedicalRecordType, string> = {
-  medical_record: 'Medical record',
-  imaging: 'Imaging',
+  medical_record: 'Blood / Lab Report',
+  imaging: 'Ultrasound / X-ray',
 };
 
 interface RecordedBloodValue {

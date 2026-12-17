@@ -308,9 +308,14 @@ export function IntakeForms({
       )}
       <Card title="Upload medical records" description="Reports, lab results and scans for your doctor">
         <div className="space-y-6">
-          <UploadBlock token={token} type="medical_record" label="Medical records" onUploaded={onChanged} />
+          <UploadBlock
+            token={token}
+            type="medical_record"
+            label="Blood / Lab Report"
+            onUploaded={onChanged}
+          />
           <div className="border-t" />
-          <UploadBlock token={token} type="imaging" label="Imaging" onUploaded={onChanged} />
+          <UploadBlock token={token} type="imaging" label="Ultrasound / X-ray" onUploaded={onChanged} />
         </div>
       </Card>
     </div>
