@@ -916,17 +916,47 @@ function DoctorTooltip({ active, payload }: { active?: boolean; payload?: { payl
   );
 }
 
-function DoctorRevenue({ groups }: { groups: DoctorGroups }) {
+function BranchStat({ label, value }: { label: string; value: string }) {
+  return (
+    <div className="min-w-0 rounded-lg border bg-muted/40 px-3 py-2">
+      <div className="text-[11px] text-muted-foreground">{label}</div>
+      <div className="truncate text-sm font-semibold tabular-nums">{value}</div>
+    </div>
+  );
+}
+
+function DoctorRevenue({
+  groups,
+  byBranch,
+}: {
+  groups: DoctorGroups;
+  byBranch?: NonNullable<DashboardData['byBranch']>;
+}) {
   return (
     <div className="grid gap-6 lg:grid-cols-2">
       {groups.map((g) => {
         const points = g.doctors.map((d) => ({ ...d, amount: Number(d.revenue) }));
+        const branch = byBranch?.find((b) => b.branch === g.branch);
+        const appointmentsCount = g.doctors.reduce((sum, d) => sum + d.appointments, 0);
+        const patientSales = g.doctors.reduce((sum, d) => sum + Number(d.patientSales), 0);
         return (
           <ChartCard
             key={g.branch}
             title={g.name}
             description={`${formatMoney(points.reduce((sum, p) => sum + p.amount, 0))} from ${points.length} ${points.length === 1 ? 'doctor' : 'doctors'}`}
           >
+            <div className="mb-4 grid grid-cols-2 gap-2 sm:grid-cols-4">
+              <BranchStat
+                label="Sales"
+                value={formatMoney(branch ? Number(branch.salesMonth) : patientSales)}
+              />
+              <BranchStat
+                label="Appointment pay"
+                value={formatMoney(branch ? Number(branch.appointmentsMonth) : 0)}
+              />
+              <BranchStat label="Appointments" value={formatCount(appointmentsCount)} />
+              <BranchStat label="Doctors" value={formatCount(points.length)} />
+            </div>
             <div style={{ height: Math.max(120, points.length * 44 + 32) }}>
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart
@@ -1172,11 +1202,11 @@ export function DashboardOverview() {
               <div>
                 <h3 className="text-sm font-semibold">By doctor</h3>
                 <p className="mt-0.5 text-xs text-muted-foreground">
-                  {periodLabel(data)}, appointment payments per doctor. Hover a bar for the commission on
-                  sales to their patients.
+                  {periodLabel(data)}, each branch's sales and appointments, with appointment payments per
+                  doctor. Hover a bar for the commission on sales to their patients.
                 </p>
               </div>
-              <DoctorRevenue groups={data.doctorsByBranch} />
+              <DoctorRevenue groups={data.doctorsByBranch} byBranch={data.byBranch} />
             </div>
           ) : null}
         </section>
