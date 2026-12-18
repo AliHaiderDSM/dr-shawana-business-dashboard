@@ -976,9 +976,7 @@ function DoctorRevenue({
   return (
     <div className="grid gap-6 lg:grid-cols-2">
       {groups.map((g) => {
-        const active = g.doctors.filter(
-          (d) => Number(d.revenue) > 0 || d.appointments > 0 || Number(d.patientSales) > 0,
-        );
+        const active = g.doctors.filter((d) => Number(d.revenue) > 0);
         const points = active.map((d) => ({ ...d, amount: Number(d.revenue) }));
         const branch = byBranch?.find((b) => b.branch === g.branch);
         const appointmentsCount = g.doctors.reduce((sum, d) => sum + d.appointments, 0);
