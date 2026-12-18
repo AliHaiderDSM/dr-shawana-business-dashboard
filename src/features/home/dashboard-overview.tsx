@@ -703,17 +703,76 @@ function RevenueSplit({ data }: { data: DashboardData }) {
   );
 }
 
-function BranchRevenue({ rows, label }: { rows: NonNullable<DashboardData['byBranch']>; label: string }) {
-  const points = rows.map((r) => ({
+type DoctorGroups = NonNullable<DashboardData['doctorsByBranch']>;
+type BranchPoint = { branch: string; name: string; sales: number; appointments: number };
+
+function BranchTooltip({
+  active,
+  label,
+  points,
+  doctorsByCode,
+}: {
+  active?: boolean;
+  label?: string | number;
+  points: BranchPoint[];
+  doctorsByCode: Map<string, DoctorGroups[number]>;
+}) {
+  if (!active) return null;
+  const point = points.find((p) => p.branch === label);
+  if (!point) return null;
+  const doctors = (doctorsByCode.get(point.branch)?.doctors ?? []).filter(
+    (d) => Number(d.revenue) !== 0 || Number(d.commission) !== 0,
+  );
+  return (
+    <div style={TOOLTIP_STYLE} className="min-w-56 space-y-1 px-3 py-2">
+      <div className="font-semibold">{point.name}</div>
+      <div className="flex justify-between gap-6">
+        <span className="text-muted-foreground">Office sales</span>
+        <span className="tabular-nums">{formatMoney(point.sales)}</span>
+      </div>
+      <div className="flex justify-between gap-6">
+        <span className="text-muted-foreground">Appointments</span>
+        <span className="tabular-nums">{formatMoney(point.appointments)}</span>
+      </div>
+      {doctors.length ? (
+        <div className="space-y-0.5 border-t pt-1">
+          <div className="text-muted-foreground">Doctor revenue · commission</div>
+          {doctors.map((d) => (
+            <div key={d.doctorId} className="flex justify-between gap-6">
+              <span>{d.doctor}</span>
+              <span className="tabular-nums">
+                {formatMoney(d.revenue)}
+                <span className="text-muted-foreground"> · {formatMoney(d.commission)}</span>
+              </span>
+            </div>
+          ))}
+        </div>
+      ) : null}
+    </div>
+  );
+}
+
+function BranchRevenue({
+  rows,
+  groups,
+  label,
+}: {
+  rows: NonNullable<DashboardData['byBranch']>;
+  groups?: DoctorGroups;
+  label: string;
+}) {
+  const points: BranchPoint[] = rows.map((r) => ({
     branch: r.branch,
     name: r.name,
     sales: Number(r.officeSalesMonth),
     appointments: Number(r.appointmentsMonth),
   }));
+  const doctorsByCode = new Map((groups ?? []).map((g) => [g.branch, g]));
+  const hasDoctors = (groups ?? []).some((g) => g.doctors.length > 0);
   return (
     <ChartCard
       title="Revenue by branch"
-      description={`${label}, office sales and appointment payments`}
+      description={`${label}, office sales and appointment payments${hasDoctors ? '. Hover a branch for its doctors and commission.' : ''}`}
       className="xl:col-span-2"
     >
       <div className="h-64">
@@ -735,10 +794,8 @@ function BranchRevenue({ rows, label }: { rows: NonNullable<DashboardData['byBra
               domain={[0, (max: number) => Math.max(max, 1000)]}
             />
             <Tooltip
-              contentStyle={TOOLTIP_STYLE}
               cursor={{ fill: 'var(--muted)', opacity: 0.5 }}
-              labelFormatter={(code) => points.find((p) => p.branch === code)?.name ?? String(code)}
-              formatter={(value, name) => [formatMoney(Number(value)), String(name)]}
+              content={<BranchTooltip points={points} doctorsByCode={doctorsByCode} />}
             />
             <Legend
               verticalAlign="top"
@@ -762,6 +819,30 @@ function BranchRevenue({ rows, label }: { rows: NonNullable<DashboardData['byBra
             />
           </BarChart>
         </ResponsiveContainer>
+      </div>
+    </ChartCard>
+  );
+}
+
+function OnlineSales({
+  online,
+  label,
+}: {
+  online: NonNullable<DashboardData['onlineSales']>;
+  label: string;
+}) {
+  return (
+    <ChartCard title="Online sales" description={`${label}, every online order`}>
+      <div className="flex h-64 flex-col items-center justify-center gap-3 text-center">
+        <span className="rounded-full bg-info-soft px-3 py-1 text-xs font-medium text-info-soft-foreground">
+          {online.name}
+        </span>
+        <span className="text-3xl font-semibold tracking-tight tabular-nums">
+          {formatMoney(online.amount)}
+        </span>
+        <span className="max-w-60 text-xs text-muted-foreground">
+          Every online order is booked and shipped by {online.name}.
+        </span>
       </div>
     </ChartCard>
   );
@@ -811,98 +892,6 @@ function OnlineSalesByBranch({
         </ResponsiveContainer>
       </div>
     </ChartCard>
-  );
-}
-
-type DoctorPoint = NonNullable<DashboardData['doctorsByBranch']>[number]['doctors'][number];
-
-function DoctorTooltip({ active, payload }: { active?: boolean; payload?: { payload: DoctorPoint }[] }) {
-  const d = active ? payload?.[0]?.payload : undefined;
-  if (!d) return null;
-  return (
-    <div style={TOOLTIP_STYLE} className="space-y-1 px-3 py-2">
-      <div className="font-semibold">{d.doctor}</div>
-      <div className="flex justify-between gap-6">
-        <span className="text-muted-foreground">Appointment revenue</span>
-        <span className="tabular-nums">{formatMoney(d.revenue)}</span>
-      </div>
-      <div className="flex justify-between gap-6">
-        <span className="text-muted-foreground">Appointments</span>
-        <span className="tabular-nums">{formatCount(d.appointments)}</span>
-      </div>
-      <div className="flex justify-between gap-6 border-t pt-1">
-        <span className="text-muted-foreground">Commission ({Number(d.commissionPercent)}%)</span>
-        <span className="font-semibold tabular-nums">{formatMoney(d.commission)}</span>
-      </div>
-      <div className="text-muted-foreground">on {formatMoney(d.patientSales)} sales to their patients</div>
-    </div>
-  );
-}
-
-function DoctorRevenue({
-  groups,
-  label,
-}: {
-  groups: NonNullable<DashboardData['doctorsByBranch']>;
-  label: string;
-}) {
-  return (
-    <section className="space-y-3">
-      <div>
-        <h2 className="text-sm font-semibold">Doctor revenue by branch</h2>
-        <p className="mt-0.5 text-xs text-muted-foreground">
-          {label}, appointment payments per doctor. Hover a bar for the commission on sales to their patients.
-        </p>
-      </div>
-      <div className="grid gap-6 lg:grid-cols-2">
-        {groups.map((g) => {
-          const points = g.doctors.map((d) => ({ ...d, amount: Number(d.revenue) }));
-          return (
-            <ChartCard
-              key={g.branch}
-              title={g.name}
-              description={`${formatMoney(points.reduce((sum, p) => sum + p.amount, 0))} from ${points.length} ${points.length === 1 ? 'doctor' : 'doctors'}`}
-            >
-              <div style={{ height: Math.max(120, points.length * 44 + 32) }}>
-                <ResponsiveContainer width="100%" height="100%">
-                  <BarChart
-                    data={points}
-                    layout="vertical"
-                    margin={{ top: 0, right: 16, bottom: 0, left: 4 }}
-                    barCategoryGap="24%"
-                  >
-                    <CartesianGrid stroke="var(--chart-grid)" horizontal={false} />
-                    <XAxis
-                      type="number"
-                      tick={AXIS_TICK}
-                      tickLine={false}
-                      axisLine={false}
-                      tickFormatter={(v: number) => formatCompactMoney(v)}
-                      domain={[0, (max: number) => Math.max(max, 1000)]}
-                    />
-                    <YAxis
-                      type="category"
-                      dataKey="doctor"
-                      tick={AXIS_TICK}
-                      tickLine={false}
-                      axisLine={false}
-                      width={130}
-                    />
-                    <Tooltip content={<DoctorTooltip />} cursor={{ fill: 'var(--muted)', opacity: 0.5 }} />
-                    <Bar
-                      dataKey="amount"
-                      fill={SERIES.appointments.color}
-                      radius={[0, 4, 4, 0]}
-                      maxBarSize={28}
-                    />
-                  </BarChart>
-                </ResponsiveContainer>
-              </div>
-            </ChartCard>
-          );
-        })}
-      </div>
-    </section>
   );
 }
 
@@ -1095,13 +1084,14 @@ export function DashboardOverview() {
       ) : null}
       {hasCharts && data.byBranch?.length ? (
         <div className="grid gap-6 xl:grid-cols-3">
-          <BranchRevenue rows={data.byBranch} label={periodLabel(data)} />
-          <OnlineSalesByBranch rows={data.byBranch} label={periodLabel(data)} />
+          <BranchRevenue rows={data.byBranch} groups={data.doctorsByBranch} label={periodLabel(data)} />
+          {data.onlineSales ? (
+            <OnlineSales online={data.onlineSales} label={periodLabel(data)} />
+          ) : (
+            <OnlineSalesByBranch rows={data.byBranch} label={periodLabel(data)} />
+          )}
           <BranchComparison rows={data.byBranch} label={periodLabel(data)} />
         </div>
-      ) : null}
-      {data.doctorsByBranch?.length ? (
-        <DoctorRevenue groups={data.doctorsByBranch} label={periodLabel(data)} />
       ) : null}
     </div>
   );

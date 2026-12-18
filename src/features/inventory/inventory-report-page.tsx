@@ -270,23 +270,15 @@ function BranchSplitSheet({
                           {b.batches.length > 0 ? (
                             <tr>
                               <td colSpan={parts.length + 1} className="px-3 pb-2">
-                                <div className="flex flex-wrap items-center gap-1.5 text-xs">
-                                  <span className="text-muted-foreground">Batches:</span>
+                                <div className="flex flex-col gap-1 text-xs text-muted-foreground">
                                   {b.batches.map((x) => (
-                                    <span
+                                    <div
                                       key={`${x.batchNo ?? ''}|${x.expiryDate ?? ''}`}
-                                      className="inline-flex items-center gap-1.5 rounded-md border bg-muted/30 px-2 py-0.5"
+                                      className="flex items-center gap-2"
                                     >
-                                      <span className="font-mono font-medium">{x.batchNo ?? 'No batch'}</span>
-                                      {x.expiryDate ? (
-                                        <span className="text-muted-foreground">
-                                          exp {formatDate(x.expiryDate)}
-                                        </span>
-                                      ) : null}
-                                      <span className="font-semibold tabular-nums">
-                                        {formatQuantity(x.qty)}
-                                      </span>
-                                    </span>
+                                      <span className="font-mono">{x.batchNo ?? 'No batch'}</span>
+                                      <span className="tabular-nums">{formatQuantity(x.qty)}</span>
+                                    </div>
                                   ))}
                                 </div>
                               </td>

@@ -36,6 +36,7 @@ export interface DashboardData {
     onlineSalesMonth: string;
     appointmentsMonth: string;
   }[];
+  onlineSales?: { name: string; amount: string };
   doctorsByBranch?: {
     branch: string;
     name: string;
