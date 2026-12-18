@@ -23283,6 +23283,8 @@ export interface paths {
                                 branchId: string;
                                 /** @enum {string} */
                                 status: "open" | "completed";
+                                /** @enum {string|null} */
+                                category: "serious" | "moderate" | "mild" | "follow_up" | null;
                                 /** Format: uuid */
                                 appointmentId: string;
                                 appointment: {
@@ -23683,6 +23685,97 @@ export interface paths {
             requestBody?: {
                 content: {
                     "application/json": components["schemas"]["ConsultationStatusChange"];
+                };
+            };
+            responses: {
+                /** @description Updated */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: components["schemas"]["Consultation"];
+                        };
+                    };
+                };
+                /** @description Validation error */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Not authenticated */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Not allowed */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Not found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Conflict */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/branch/consultations/{id}/category": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Set the consultation category (serious, moderate, mild, follow_up) or clear it */
+        post: {
+            parameters: {
+                query?: {
+                    branchId?: string;
+                };
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": components["schemas"]["ConsultationCategoryChange"];
                 };
             };
             responses: {
@@ -24177,6 +24270,185 @@ export interface paths {
                     content: {
                         "application/json": {
                             data: components["schemas"]["ConsultationHistory"];
+                        };
+                    };
+                };
+                /** @description Validation error */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Not authenticated */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Not allowed */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Not found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Conflict */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/patient-activity": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Super admin: search patients across every branch for the activity view */
+        get: {
+            parameters: {
+                query?: {
+                    search?: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Patients */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: {
+                                /** Format: uuid */
+                                id: string;
+                                patientNo: number;
+                                name: string;
+                                phone: string;
+                                city: string;
+                            }[];
+                        };
+                    };
+                };
+                /** @description Validation error */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Not authenticated */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Not allowed */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Not found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Conflict */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/patient-activity/{patientId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Super admin: a patient appointments and sales across every branch, with the visit category */
+        get: {
+            parameters: {
+                query?: {
+                    category?: "serious" | "moderate" | "mild" | "follow_up";
+                };
+                header?: never;
+                path: {
+                    patientId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Activity */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: components["schemas"]["PatientActivity"];
                         };
                     };
                 };
@@ -40222,6 +40494,10 @@ export interface components {
             /** @enum {string} */
             status: "open" | "completed";
         };
+        ConsultationCategoryChange: {
+            /** @enum {string|null} */
+            category: "serious" | "moderate" | "mild" | "follow_up" | null;
+        };
         Consultation: {
             /** Format: uuid */
             id: string;
@@ -40229,6 +40505,8 @@ export interface components {
             branchId: string;
             /** @enum {string} */
             status: "open" | "completed";
+            /** @enum {string|null} */
+            category: "serious" | "moderate" | "mild" | "follow_up" | null;
             /** Format: uuid */
             appointmentId: string;
             appointment: {
@@ -41044,6 +41322,8 @@ export interface components {
             branchId: string;
             /** @enum {string} */
             status: "open" | "completed";
+            /** @enum {string|null} */
+            category: "serious" | "moderate" | "mild" | "follow_up" | null;
             /** Format: uuid */
             appointmentId: string;
             appointment: {
@@ -41154,6 +41434,53 @@ export interface components {
                     [key: string]: number;
                 };
             } | null;
+        };
+        PatientActivity: {
+            patient: components["schemas"]["Patient"];
+            appointments: {
+                /** Format: uuid */
+                id: string;
+                appointmentNo: number;
+                repeatNo: number | null;
+                /** Format: date */
+                date: string;
+                timeFrom: string;
+                status: string;
+                visitType: string;
+                mode: string;
+                branchName: string;
+                branchCode: string;
+                doctor: string | null;
+                /** Format: uuid */
+                consultationId: string | null;
+                /** @enum {string|null} */
+                category: "serious" | "moderate" | "mild" | "follow_up" | null;
+            }[];
+            sales: {
+                /** Format: uuid */
+                id: string;
+                invoiceNo: string;
+                saleType: string;
+                /** Format: date */
+                date: string;
+                total: string;
+                paymentStatus: string;
+                received: string;
+                remaining: string;
+                branchName: string;
+                branchCode: string;
+            }[];
+            summary: {
+                appointments: number;
+                sales: number;
+                salesTotal: string;
+                categoryCounts: {
+                    serious?: number;
+                    moderate?: number;
+                    mild?: number;
+                    follow_up?: number;
+                };
+            };
         };
         AddBloodWork: {
             /** Format: uuid */

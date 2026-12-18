@@ -44,6 +44,14 @@ export interface SetConsultationStatusArg {
   status: Consultation['status'];
 }
 
+export type ConsultationCategory = NonNullable<Consultation['category']>;
+
+export interface SetConsultationCategoryArg {
+  consultation: Pick<Consultation, 'id' | 'appointmentId'>;
+  category: Consultation['category'];
+}
+
 export type StartedConsultation = ClinicPostResponse<'/branch/appointments/{id}/consultation'>['data'];
 export type SavedConsultationSection = ClinicPutResponse<'/branch/consultations/{id}/sections/{key}'>['data'];
 export type ChangedConsultationStatus = ClinicPostResponse<'/branch/consultations/{id}/status'>['data'];
+export type ChangedConsultationCategory = ClinicPostResponse<'/branch/consultations/{id}/category'>['data'];

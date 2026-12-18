@@ -46,9 +46,11 @@ import {
   useAppointmentConsultation,
   useConsultationHistory,
   useConsultationPrevious,
+  useSetConsultationCategoryMutation,
   useSetConsultationStatusMutation,
   useStartConsultationMutation,
   type Consultation,
+  type ConsultationCategory,
   type SectionKey,
 } from '@redux/features/consultations';
 import { SECTIONS, type FormValues } from './clinical-fields';
@@ -101,6 +103,47 @@ function useHeaderHeight() {
   return ref;
 }
 
+const CATEGORY_OPTIONS: { value: ConsultationCategory; label: string; tone: string }[] = [
+  { value: 'serious', label: 'Serious', tone: 'border-destructive bg-destructive-soft text-destructive' },
+  { value: 'moderate', label: 'Moderate', tone: 'border-warning bg-warning-soft text-warning' },
+  { value: 'mild', label: 'Mild', tone: 'border-info bg-info-soft text-info' },
+  { value: 'follow_up', label: 'Follow up', tone: 'border-primary bg-primary-soft text-primary' },
+];
+
+function CategoryPicker({ consultation }: { consultation: Consultation }) {
+  const [setCategory, state] = useSetConsultationCategoryMutation();
+  const current = consultation.category;
+  return (
+    <div className="flex flex-wrap items-center gap-1.5">
+      <span className="text-xs font-medium text-muted-foreground">Visit category</span>
+      {CATEGORY_OPTIONS.map((option) => {
+        const active = current === option.value;
+        return (
+          <button
+            key={option.value}
+            type="button"
+            disabled={state.isLoading}
+            onClick={() =>
+              setCategory({ consultation, category: active ? null : option.value })
+                .unwrap()
+                .then(() => toast.success(active ? 'Category cleared' : `Marked ${option.label.toLowerCase()}`))
+                .catch(toastError)
+            }
+            className={cn(
+              'rounded-full border px-2.5 py-0.5 text-xs font-medium transition-colors disabled:opacity-60',
+              active
+                ? option.tone
+                : 'border-border bg-background text-muted-foreground hover:bg-accent',
+            )}
+          >
+            {option.label}
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
 function PatientHeader({
   consultation,
   appointment,
@@ -151,6 +194,7 @@ function PatientHeader({
               : ''}{' '}
             · {consultation.doctor?.name}
           </div>
+          {can('consultations.update') ? <CategoryPicker consultation={consultation} /> : null}
         </div>
         {can('consultations.update') ? (
           <Button

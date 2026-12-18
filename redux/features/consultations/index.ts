@@ -4,6 +4,7 @@ import { store } from '@redux/store';
 import { api, ApiError, unwrap } from '@/lib/api/client';
 import type {
   AppointmentConsultation,
+  ChangedConsultationCategory,
   ChangedConsultationStatus,
   ConsultationDetail,
   ConsultationHistoryResponse,
@@ -14,6 +15,7 @@ import type {
   ReferralLetter,
   SaveConsultationSectionArg,
   SavedConsultationSection,
+  SetConsultationCategoryArg,
   SetConsultationStatusArg,
   StartedConsultation,
 } from './types';
@@ -118,6 +120,28 @@ export const consultationsApi = baseApi.injectEndpoints({
       },
       invalidatesTags: (_r, error) => (error ? [] : [LIST_TAG]),
     }),
+    setConsultationCategory: build.mutation<ChangedConsultationCategory, SetConsultationCategoryArg>({
+      queryFn: async ({ consultation, category }, { dispatch }) => {
+        const outcome = await toApi<ChangedConsultationCategory>(() =>
+          unwrap(
+            api.POST('/branch/consultations/{id}/category', {
+              params: { path: { id: consultation.id } },
+              body: { category },
+            }),
+          ).then((r) => r.data),
+        );
+        if ('data' in outcome)
+          void dispatch(
+            consultationsApi.util.upsertQueryData(
+              'getAppointmentConsultation',
+              consultation.appointmentId,
+              outcome.data,
+            ),
+          );
+        return outcome;
+      },
+      invalidatesTags: (_r, error) => (error ? [] : [LIST_TAG]),
+    }),
     getConsultation: build.query<ConsultationDetail, string>({
       queryFn: (id) =>
         fromApi<ConsultationDetail>(() =>
@@ -193,6 +217,7 @@ export const {
   useStartConsultationMutation,
   useSaveConsultationSectionMutation,
   useSetConsultationStatusMutation,
+  useSetConsultationCategoryMutation,
   useGetConsultationQuery,
   useGetConsultationListQuery,
   useGetMrsHistoryQuery,
