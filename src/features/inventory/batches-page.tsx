@@ -74,7 +74,20 @@ export function BatchStatusBadge({ status }: { status: BatchStatus }) {
   return <StatusBadge tone={STATUS[status].tone}>{STATUS[status].label}</StatusBadge>;
 }
 
-export const batchColumns = (showProduct: boolean): ColumnDef<ProductBatch, unknown>[] => [
+export const batchColumns = (
+  showProduct: boolean,
+  showBranch = false,
+): ColumnDef<ProductBatch, unknown>[] => [
+  ...(showBranch
+    ? [
+        {
+          id: 'branch',
+          header: 'Branch',
+          accessorKey: 'branchName',
+          cell: ({ row }) => <span className="whitespace-nowrap">{row.original.branchName}</span>,
+        } satisfies ColumnDef<ProductBatch, unknown>,
+      ]
+    : []),
   ...(showProduct
     ? [
         {
@@ -139,6 +152,8 @@ export const batchColumns = (showProduct: boolean): ColumnDef<ProductBatch, unkn
 
 export function BatchesPage() {
   const navigate = useNavigate();
+  const { me } = useAuth();
+  const allBranches = me?.role === 'warehouse_keeper';
   const list = useListState();
   const query = useBatches(list.query);
   const products = productsApi.useOptions();
@@ -148,11 +163,15 @@ export function BatchesPage() {
     <>
       <PageHeader
         title="Batches"
-        description="Every batch received, with its expiry and what is left. Sales take the batch that expires first."
+        description={
+          allBranches
+            ? 'Every batch in every branch, with its expiry and what is left. Sales take the batch that expires first.'
+            : 'Every batch received, with its expiry and what is left. Sales take the batch that expires first.'
+        }
         actions={<PrintButton />}
       />
       <DataTable
-        columns={batchColumns(true)}
+        columns={batchColumns(true, allBranches)}
         data={query.data?.data}
         meta={query.data?.meta}
         list={list}
@@ -160,7 +179,7 @@ export function BatchesPage() {
         isFetching={query.isFetching}
         error={query.error}
         onRetry={() => void query.refetch()}
-        searchPlaceholder="Batch number or product"
+        searchPlaceholder={allBranches ? 'Batch number, product or branch' : 'Batch number or product'}
         exportFileName="batches"
         onRowClick={(r) => void navigate(`/inventory/batches/${r.id}`)}
         rowClassName={(r) =>
@@ -346,8 +365,10 @@ function referenceLink(m: ProductBatchDetail['movements'][number]) {
 export function BatchDetailPage() {
   const { id = '' } = useParams();
   const { can, me } = useAuth();
-  const canReport = can('stock.update') || me?.role === 'dispatcher';
   const query = useBatch(id);
+  const canReport =
+    (can('stock.update') || me?.role === 'dispatcher') &&
+    (me?.role !== 'warehouse_keeper' || query.data?.branchId === me.profile.branchId);
   const [writingOff, setWritingOff] = useState(false);
 
   if (query.isLoading) return <DetailSkeleton />;
@@ -370,7 +391,7 @@ export function BatchDetailPage() {
             <BatchStatusBadge status={b.status} />
           </span>
         }
-        description={b.productName}
+        description={me?.role === 'warehouse_keeper' ? `${b.productName} · ${b.branchName}` : b.productName}
         actions={
           <>
             <PrintButton />

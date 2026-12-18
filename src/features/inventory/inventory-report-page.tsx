@@ -1,7 +1,7 @@
 import type { ColumnDef } from '@tanstack/react-table';
 import { endOfMonth, startOfMonth } from 'date-fns';
 import { History } from 'lucide-react';
-import { useState } from 'react';
+import { Fragment, useState } from 'react';
 import { DataTable } from '@/components/shared/data-table';
 import { DateRangeFilter, FilterSelect } from '@/components/shared/list-filters';
 import { PageHeader } from '@/components/shared/page-header';
@@ -219,8 +219,8 @@ function BranchSplitSheet({
             <SheetHeader>
               <SheetTitle>{row.name}</SheetTitle>
               <SheetDescription>
-                Which branch got this product, what each one sold and got back, and what it holds now. Stock
-                that goes out shows with a minus.
+                Which branch got this product, what each one sold and got back, and what it holds now, with
+                the batches it holds. Stock that goes out shows with a minus.
               </SheetDescription>
             </SheetHeader>
             <div className="space-y-4 px-4 pb-6">
@@ -252,20 +252,47 @@ function BranchSplitSheet({
                         ))}
                       </tr>
                     </thead>
-                    <tbody className="divide-y">
+                    <tbody>
                       {branches.map((b) => (
-                        <tr key={b.branchId}>
-                          <td className="px-3 py-2 font-medium">{b.branchName}</td>
-                          {parts.map((p) => (
-                            <td key={p.part} className="px-3 py-2 text-right">
-                              <SignedQuantity
-                                value={b[p.part]}
-                                outgoing={p.outgoing}
-                                className={cn(p.part === 'inBranch' && 'font-semibold')}
-                              />
-                            </td>
-                          ))}
-                        </tr>
+                        <Fragment key={b.branchId}>
+                          <tr className={cn('border-t', b.batches.length > 0 && '[&>td]:pb-1')}>
+                            <td className="px-3 py-2 font-medium">{b.branchName}</td>
+                            {parts.map((p) => (
+                              <td key={p.part} className="px-3 py-2 text-right">
+                                <SignedQuantity
+                                  value={b[p.part]}
+                                  outgoing={p.outgoing}
+                                  className={cn(p.part === 'inBranch' && 'font-semibold')}
+                                />
+                              </td>
+                            ))}
+                          </tr>
+                          {b.batches.length > 0 ? (
+                            <tr>
+                              <td colSpan={parts.length + 1} className="px-3 pb-2">
+                                <div className="flex flex-wrap items-center gap-1.5 text-xs">
+                                  <span className="text-muted-foreground">Batches:</span>
+                                  {b.batches.map((x) => (
+                                    <span
+                                      key={`${x.batchNo ?? ''}|${x.expiryDate ?? ''}`}
+                                      className="inline-flex items-center gap-1.5 rounded-md border bg-muted/30 px-2 py-0.5"
+                                    >
+                                      <span className="font-mono font-medium">{x.batchNo ?? 'No batch'}</span>
+                                      {x.expiryDate ? (
+                                        <span className="text-muted-foreground">
+                                          exp {formatDate(x.expiryDate)}
+                                        </span>
+                                      ) : null}
+                                      <span className="font-semibold tabular-nums">
+                                        {formatQuantity(x.qty)}
+                                      </span>
+                                    </span>
+                                  ))}
+                                </div>
+                              </td>
+                            </tr>
+                          ) : null}
+                        </Fragment>
                       ))}
                     </tbody>
                     <tfoot className="border-t bg-muted/40 font-semibold">

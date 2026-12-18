@@ -38301,6 +38301,14 @@ export interface components {
                     inBranch: string;
                     /** @example 10.000 */
                     booked: string;
+                    /** @description Batches the branch holds at the end of the period, earliest expiry first */
+                    batches: {
+                        batchNo: string | null;
+                        /** Format: date */
+                        expiryDate: string | null;
+                        /** @example 10.000 */
+                        qty: string;
+                    }[];
                 }[];
             }[];
             totals: {
@@ -40866,7 +40874,7 @@ export interface components {
             /** @default [] */
             complaints: ("vasomotor" | "gsm" | "musculoskeletal_disorder" | "hsdd" | "mood" | "sleep_disorder" | "cognitive" | "weight_metabolic" | "hair_loss" | "acne" | "other")[];
             /** @default [] */
-            clinicalStatus: ("improved" | "not_improved" | "no_change_improved" | "no_change_not_improved" | "stable" | "worsened" | "no_change")[];
+            clinicalStatus: ("improved" | "not_improved" | "unchanged_improved" | "unchanged_not_improved" | "stable" | "worsened" | "no_change")[];
             /** @default [] */
             bloodLevels: ("increased" | "not_increased" | "same_no_effect" | "same_increased_results")[];
             /** @default [] */
@@ -41702,6 +41710,9 @@ export interface components {
             /** Format: uuid */
             id: string;
             /** Format: uuid */
+            branchId: string;
+            branchName: string;
+            /** Format: uuid */
             productId: string;
             productName: string;
             unit: string;
@@ -41727,6 +41738,9 @@ export interface components {
         ProductBatchDetail: {
             /** Format: uuid */
             id: string;
+            /** Format: uuid */
+            branchId: string;
+            branchName: string;
             /** Format: uuid */
             productId: string;
             productName: string;
