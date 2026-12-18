@@ -21551,6 +21551,95 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/doctor/consultations/{consultationId}/educational-resources": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Set the educational resources (Yes/No) of the doctor’s own consultation (other plan fields stay) */
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    consultationId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": components["schemas"]["DoctorEducationalResources"];
+                };
+            };
+            responses: {
+                /** @description Saved */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data?: unknown;
+                        };
+                    };
+                };
+                /** @description Validation error */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Not authenticated */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Not allowed */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Not found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Conflict */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/doctor/prescriptions/{prescriptionId}/plan": {
         parameters: {
             query?: never;
@@ -40086,6 +40175,21 @@ export interface components {
         DoctorPlanOfTreatment: {
             /** @description Plan of treatment as HTML (bold, italic, lists), the same as the dashboard */
             planTreatment: string | null;
+        };
+        /** @description Educational resources (Yes/No) saved to the consultation plans section, same as the dashboard; only the fields sent are changed */
+        DoctorEducationalResources: {
+            /** @enum {string|null} */
+            glpDietPlan?: "yes" | "no" | null;
+            /** @enum {string|null} */
+            generalDietPlan?: "yes" | "no" | null;
+            /** @enum {string|null} */
+            liverDetox?: "yes" | "no" | null;
+            /** @enum {string|null} */
+            skinCareRoutine?: "yes" | "no" | null;
+            /** @enum {string|null} */
+            hairCareRoutine?: "yes" | "no" | null;
+            /** @enum {string|null} */
+            pcos?: "yes" | "no" | null;
         };
         DoctorPushToken: {
             token: string;
