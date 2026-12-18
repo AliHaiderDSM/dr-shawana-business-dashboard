@@ -28,7 +28,27 @@ export interface DashboardData {
     appointmentAmount?: string[];
     productSales?: { product: string; qty: string[] }[];
   };
-  byBranch?: { branch: string; name: string; salesMonth: string; appointmentsMonth: string }[];
+  byBranch?: {
+    branch: string;
+    name: string;
+    salesMonth: string;
+    officeSalesMonth: string;
+    onlineSalesMonth: string;
+    appointmentsMonth: string;
+  }[];
+  doctorsByBranch?: {
+    branch: string;
+    name: string;
+    doctors: {
+      doctorId: string;
+      doctor: string;
+      commissionPercent: string;
+      revenue: string;
+      appointments: number;
+      patientSales: string;
+      commission: string;
+    }[];
+  }[];
 }
 
 export interface DailyRevenueData {

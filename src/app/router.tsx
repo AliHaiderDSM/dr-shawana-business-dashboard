@@ -9,7 +9,7 @@ import {
 } from '@/components/layout/app-shell';
 import { LoginPage } from '@/features/auth/login-page';
 import { HomePage } from '@/features/home/home-page';
-import { ComingSoonPage, NotFoundPage } from '@/features/system/system-pages';
+import { ComingSoonPage, NotFoundPage, RouteErrorPage } from '@/features/system/system-pages';
 import { MENU } from '@/lib/permissions/menu';
 import { printRoutes, screenRoutes, type ScreenRoute } from './screens';
 
@@ -28,6 +28,7 @@ const PublicPrescriptionPage = lazy(() =>
 const toRoute = (route: ScreenRoute): RouteObject => ({
   path: route.path,
   element: guard(route.element, route.anyOf, route.scope),
+  errorElement: <RouteErrorPage />,
 });
 
 const pendingRoutes: RouteObject[] = MENU.flatMap((group) => group.items)
@@ -38,7 +39,7 @@ const pendingRoutes: RouteObject[] = MENU.flatMap((group) => group.items)
   }));
 
 const childRoutes: RouteObject[] = [
-  { index: true, element: <HomePage /> },
+  { index: true, element: <HomePage />, errorElement: <RouteErrorPage /> },
   ...screenRoutes.map(toRoute),
   ...pendingRoutes,
   { path: '*', element: <NotFoundPage /> },
@@ -80,6 +81,7 @@ export const router = createBrowserRouter([
         <AppShell />
       </RequireAuth>
     ),
+    errorElement: <RouteErrorPage />,
     children: childRoutes,
   },
 ]);
