@@ -102,7 +102,7 @@ export function PatientActivityPage() {
         description="Look up any patient by ID, phone or name to see their appointments and sales across every branch, and filter visits by the category the doctor set at the start of the consultation."
         actions={
           <Combobox
-            className="w-72"
+            className="w-full sm:w-96"
             value={patientId || null}
             onChange={(value) => choose(value)}
             selectedLabel={patient ? `${patient.name} · ${patient.phone}` : null}
