@@ -15288,6 +15288,160 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/branch/occupations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The common occupation list, shared by every branch (A to Z) */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Occupations */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: components["schemas"]["Occupation"][];
+                        };
+                    };
+                };
+                /** @description Validation error */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Not authenticated */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Not allowed */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Not found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Conflict */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        /** Add an occupation to the common list. A name already on the list (any case) is returned as it is. */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": components["schemas"]["CreateOccupation"];
+                };
+            };
+            responses: {
+                /** @description Occupation */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: components["schemas"]["Occupation"];
+                        };
+                    };
+                };
+                /** @description Validation error */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Not authenticated */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Not allowed */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Not found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Conflict */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/branch/appointments/{id}/patient-link": {
         parameters: {
             query?: never;
@@ -39418,6 +39572,14 @@ export interface components {
             patientCount: number;
             patients: components["schemas"]["TaggedPatient"][];
         };
+        CreateOccupation: {
+            name: string;
+        };
+        Occupation: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+        };
         PatientLink: {
             token: string;
             /** Format: date-time */
@@ -40182,6 +40344,8 @@ export interface components {
             education: string | null;
             /** @default null */
             occupation: string | null;
+            /** @default null */
+            husbandOccupation: string | null;
         };
         Section_follow_up: {
             /**
@@ -40702,7 +40866,9 @@ export interface components {
             /** @default [] */
             complaints: ("vasomotor" | "gsm" | "musculoskeletal_disorder" | "hsdd" | "mood" | "sleep_disorder" | "cognitive" | "weight_metabolic" | "hair_loss" | "acne" | "other")[];
             /** @default [] */
-            clinicalStatus: ("improved" | "stable" | "worsened" | "no_change")[];
+            clinicalStatus: ("improved" | "not_improved" | "no_change_improved" | "no_change_not_improved" | "stable" | "worsened" | "no_change")[];
+            /** @default [] */
+            bloodLevels: ("increased" | "not_increased" | "same_no_effect" | "same_increased_results")[];
             /** @default [] */
             treatmentPlan: ("start_bhrt" | "continue_bhrt" | "stop_therapy" | "change_formulation" | "labs_ordered" | "imaging_ordered" | "lifestyle_counseling" | "referred_to_specialist")[];
             /** @default null */

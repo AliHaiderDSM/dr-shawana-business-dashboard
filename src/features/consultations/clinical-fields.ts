@@ -19,6 +19,7 @@ export type FieldDef =
   | (Base & { kind: 'yesNo' })
   | (Base & { kind: 'choice'; options: readonly Choice[] })
   | (Base & { kind: 'bool' })
+  | (Base & { kind: 'occupation' })
   | (Base & {
       kind: 'checks';
       groups: { title?: string; options: readonly Choice[] }[];
@@ -109,7 +110,14 @@ export const SECTIONS: Record<SectionKey, SectionDef> = {
         when: (v) => v.maritalStatus !== 'single' && v.hasKids === 'yes',
       },
       { kind: 'text', key: 'education', label: 'Education' },
-      { kind: 'text', key: 'occupation', label: 'Occupation' },
+      { kind: 'text', key: 'occupation', label: 'Occupation', required: true },
+      {
+        kind: 'occupation',
+        key: 'husbandOccupation',
+        label: "Husband's occupation",
+        required: true,
+        when: (v) => Boolean(v.maritalStatus) && v.maritalStatus !== 'single',
+      },
     ],
   },
   follow_up: {
@@ -786,9 +794,25 @@ export const SECTIONS: Record<SectionKey, SectionDef> = {
           {
             options: choices(
               'improved:Improved',
-              'stable:Stable',
-              'worsened:Worsened',
-              'no_change:No change',
+              'not_improved:Not improved',
+              'unchanged_improved:No change (improved)',
+              'unchanged_not_improved:No change (not improved)',
+            ),
+          },
+        ],
+      },
+      {
+        kind: 'checks',
+        key: 'bloodLevels',
+        label: 'Blood levels',
+        wide: true,
+        groups: [
+          {
+            options: choices(
+              'increased:Increased',
+              'not_increased:Not increased',
+              'same_no_effect:Same (no effect)',
+              'same_increased_results:Same (with increased results)',
             ),
           },
         ],

@@ -86,8 +86,13 @@ const PUBLIC_SYMPTOMS: SectionDef = {
   ],
 };
 
+const PUBLIC_BASIC: SectionDef = {
+  ...SECTIONS.basic_info,
+  fields: SECTIONS.basic_info.fields.map((f) => (f.kind === 'occupation' ? { ...f, kind: 'text' } : f)),
+};
+
 const PUBLIC_SECTIONS: { id: string; key: PublicKey; title: string; section: SectionDef }[] = [
-  { id: 'basic', key: 'basic_info', title: 'Basic information', section: SECTIONS.basic_info },
+  { id: 'basic', key: 'basic_info', title: 'Basic information', section: PUBLIC_BASIC },
   { id: 'visit', key: 'medical_history', title: 'About this visit', section: pick(VISIT_KEYS) },
   {
     id: 'diagnosed',
@@ -104,7 +109,7 @@ const PUBLIC_SECTIONS: { id: string; key: PublicKey; title: string; section: Sec
 ];
 
 const FOLLOW_UP_SECTIONS: { id: string; key: PublicKey; title: string; section: SectionDef }[] = [
-  { id: 'basic', key: 'basic_info', title: 'Basic information', section: SECTIONS.basic_info },
+  { id: 'basic', key: 'basic_info', title: 'Basic information', section: PUBLIC_BASIC },
   { id: 'followup', key: 'follow_up', title: 'Follow up form', section: SECTIONS.follow_up },
 ];
 

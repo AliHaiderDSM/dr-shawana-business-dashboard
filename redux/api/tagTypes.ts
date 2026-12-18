@@ -23,6 +23,7 @@ export const TAG_TYPES = [
   'material-categories',
   'material-report',
   'materials',
+  'occupations',
   'patient-app-access',
   'patient-requests',
   'patients',

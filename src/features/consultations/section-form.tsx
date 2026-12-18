@@ -29,6 +29,7 @@ import {
   type SectionDef,
 } from './clinical-fields';
 import { isVisible, sectionResolver, toApiData, toFormValues } from './clinical-form';
+import { OccupationField } from './occupation-field';
 import { SymptomsField } from './symptoms-field';
 import { FamilyField } from './family-field';
 import { FieldHistoryButton, PreviousVisitsProvider, type PreviousEntry } from './field-history';
@@ -62,6 +63,8 @@ function CheckGroupField({
       name={field.key}
       render={({ field: f }) => {
         const selected = new Set((f.value as string[] | undefined) ?? []);
+        const known = new Set(field.groups.flatMap((g) => g.options.map(([v]) => v)));
+        const older = [...selected].filter((v) => !known.has(v));
         const toggle = (value: string, checked: boolean, groupValues: string[]) => {
           const next = new Set(selected);
           if (checked) {
@@ -110,6 +113,21 @@ function CheckGroupField({
                   </div>
                 </div>
               ))}
+              {older.length ? (
+                <div className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
+                  <span>Ticked earlier:</span>
+                  {older.map((value) => (
+                    <label key={value} className="flex items-center gap-1.5 rounded-md border px-2 py-1">
+                      <Checkbox
+                        checked
+                        disabled={disabled}
+                        onCheckedChange={() => toggle(value, false, [])}
+                      />
+                      <span className="capitalize">{value.replace(/_/g, ' ')}</span>
+                    </label>
+                  ))}
+                </div>
+              ) : null}
             </div>
             <FormMessage />
           </FormItem>
@@ -701,6 +719,8 @@ function FieldRenderer({ field, disabled }: { field: FieldDef; disabled?: boolea
       );
     case 'bool':
       return <BoolField control={control} field={field} disabled={disabled} />;
+    case 'occupation':
+      return <OccupationField control={control} field={field} disabled={disabled} />;
     case 'checks':
       return field.severityKey ? (
         <SymptomsField field={{ ...field, severityKey: field.severityKey }} disabled={disabled} />

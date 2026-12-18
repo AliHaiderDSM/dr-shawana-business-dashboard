@@ -180,7 +180,7 @@ function PatientHeader({
 
 const NOT_CARRIED: Partial<Record<SectionKey, string[]>> = { clinical_assessment: ['plan'] };
 const KEPT_FROM_ANY_VISIT: Partial<Record<SectionKey, string[]>> = {
-  basic_info: ['education', 'occupation'],
+  basic_info: ['education', 'occupation', 'husbandOccupation'],
 };
 
 const hasText = (value: unknown) => typeof value === 'string' && value.trim() !== '';
