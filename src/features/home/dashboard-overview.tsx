@@ -900,8 +900,8 @@ function DoctorTooltip({ active, payload }: { active?: boolean; payload?: { payl
     <div style={TOOLTIP_STYLE} className="space-y-1 px-3 py-2">
       <div className="font-semibold">{d.doctor}</div>
       <div className="flex justify-between gap-6">
-        <span className="text-muted-foreground">Appointment revenue</span>
-        <span className="tabular-nums">{formatMoney(d.revenue)}</span>
+        <span className="text-muted-foreground">Sales revenue</span>
+        <span className="tabular-nums">{formatMoney(d.patientSales)}</span>
       </div>
       <div className="flex justify-between gap-6">
         <span className="text-muted-foreground">Appointments</span>
@@ -911,7 +911,7 @@ function DoctorTooltip({ active, payload }: { active?: boolean; payload?: { payl
         <span className="text-muted-foreground">Commission ({Number(d.commissionPercent)}%)</span>
         <span className="font-semibold tabular-nums">{formatMoney(d.commission)}</span>
       </div>
-      <div className="text-muted-foreground">on {formatMoney(d.patientSales)} sales to their patients</div>
+      <div className="text-muted-foreground">on their patients’ sales, online and office</div>
     </div>
   );
 }
