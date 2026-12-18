@@ -99,7 +99,7 @@ export function PatientActivityPage() {
     <>
       <PageHeader
         title="Patient activity"
-        description="Look up any patient to see their appointments and sales across every branch, and filter visits by the category the doctor set at the start of the consultation."
+        description="Look up any patient by ID, phone or name to see their appointments and sales across every branch, and filter visits by the category the doctor set at the start of the consultation."
         actions={
           <Combobox
             className="w-72"
@@ -109,8 +109,13 @@ export function PatientActivityPage() {
             onSearchChange={setSearch}
             loading={results.isFetching && !results.data}
             clearable
-            placeholder="Find a patient by phone or name"
-            options={(results.data ?? []).map((p) => ({ value: p.id, label: p.name, hint: p.phone }))}
+            placeholder="Find a patient by ID, phone or name"
+            searchPlaceholder="Patient ID, phone or name"
+            options={(results.data ?? []).map((p) => ({
+              value: p.id,
+              label: `${p.name} · #${p.patientNo}`,
+              hint: p.phone,
+            }))}
           />
         }
       />
