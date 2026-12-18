@@ -916,11 +916,49 @@ function DoctorTooltip({ active, payload }: { active?: boolean; payload?: { payl
   );
 }
 
-function BranchStat({ label, value }: { label: string; value: string }) {
+function BranchRecordsChart({ sales, appointmentPay }: { sales: number; appointmentPay: number }) {
+  const points = [
+    { label: 'Sales', value: sales, fill: SERIES.sales.color },
+    { label: 'Appt pay', value: appointmentPay, fill: SERIES.appointments.color },
+  ];
   return (
-    <div className="min-w-0 rounded-lg border bg-muted/40 px-3 py-2">
-      <div className="text-[11px] text-muted-foreground">{label}</div>
-      <div className="truncate text-sm font-semibold tabular-nums">{value}</div>
+    <div className="h-24">
+      <ResponsiveContainer width="100%" height="100%">
+        <BarChart
+          data={points}
+          layout="vertical"
+          margin={{ top: 0, right: 16, bottom: 0, left: 4 }}
+          barCategoryGap="28%"
+        >
+          <CartesianGrid stroke="var(--chart-grid)" horizontal={false} />
+          <XAxis
+            type="number"
+            tick={AXIS_TICK}
+            tickLine={false}
+            axisLine={false}
+            tickFormatter={(v: number) => formatCompactMoney(v)}
+            domain={[0, (max: number) => Math.max(max, 1000)]}
+          />
+          <YAxis
+            type="category"
+            dataKey="label"
+            tick={AXIS_TICK}
+            tickLine={false}
+            axisLine={false}
+            width={72}
+          />
+          <Tooltip
+            cursor={{ fill: 'var(--muted)', opacity: 0.5 }}
+            contentStyle={TOOLTIP_STYLE}
+            formatter={(value) => [formatMoney(Number(value)), 'Amount']}
+          />
+          <Bar dataKey="value" radius={[0, 4, 4, 0]} maxBarSize={22}>
+            {points.map((p) => (
+              <Cell key={p.label} fill={p.fill} />
+            ))}
+          </Bar>
+        </BarChart>
+      </ResponsiveContainer>
     </div>
   );
 }
@@ -945,18 +983,18 @@ function DoctorRevenue({
             title={g.name}
             description={`${formatMoney(points.reduce((sum, p) => sum + p.amount, 0))} from ${points.length} ${points.length === 1 ? 'doctor' : 'doctors'}`}
           >
-            <div className="mb-4 grid grid-cols-2 gap-2 sm:grid-cols-4">
-              <BranchStat
-                label="Sales"
-                value={formatMoney(branch ? Number(branch.salesMonth) : patientSales)}
+            <div className="mb-3">
+              <div className="mb-1 text-xs font-medium text-muted-foreground">Branch records</div>
+              <BranchRecordsChart
+                sales={branch ? Number(branch.salesMonth) : patientSales}
+                appointmentPay={branch ? Number(branch.appointmentsMonth) : 0}
               />
-              <BranchStat
-                label="Appointment pay"
-                value={formatMoney(branch ? Number(branch.appointmentsMonth) : 0)}
-              />
-              <BranchStat label="Appointments" value={formatCount(appointmentsCount)} />
-              <BranchStat label="Doctors" value={formatCount(points.length)} />
+              <div className="mt-1 text-[11px] text-muted-foreground tabular-nums">
+                {formatCount(appointmentsCount)} appointments · {formatCount(points.length)}{' '}
+                {points.length === 1 ? 'doctor' : 'doctors'}
+              </div>
             </div>
+            <div className="mb-1 text-xs font-medium text-muted-foreground">By doctor · appointment pay</div>
             <div style={{ height: Math.max(120, points.length * 44 + 32) }}>
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart
