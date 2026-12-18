@@ -18,6 +18,7 @@ import {
   BarChart,
   CartesianGrid,
   Cell,
+  LabelList,
   Legend,
   Line,
   LineChart,
@@ -916,46 +917,48 @@ function DoctorTooltip({ active, payload }: { active?: boolean; payload?: { payl
   );
 }
 
+const SECTION_LABEL = 'text-[11px] font-semibold uppercase tracking-wide text-muted-foreground';
+
 function BranchRecordsChart({ sales, appointmentPay }: { sales: number; appointmentPay: number }) {
   const points = [
-    { label: 'Sales', value: sales, fill: SERIES.sales.color },
+    { label: 'Office sales', value: sales, fill: SERIES.sales.color },
     { label: 'Appt pay', value: appointmentPay, fill: SERIES.appointments.color },
   ];
   return (
-    <div className="h-24">
+    <div className="h-20">
       <ResponsiveContainer width="100%" height="100%">
         <BarChart
           data={points}
           layout="vertical"
-          margin={{ top: 0, right: 16, bottom: 0, left: 4 }}
-          barCategoryGap="28%"
+          margin={{ top: 4, right: 68, bottom: 4, left: 4 }}
+          barCategoryGap="30%"
         >
-          <CartesianGrid stroke="var(--chart-grid)" horizontal={false} />
-          <XAxis
-            type="number"
-            tick={AXIS_TICK}
-            tickLine={false}
-            axisLine={false}
-            tickFormatter={(v: number) => formatCompactMoney(v)}
-            domain={[0, (max: number) => Math.max(max, 1000)]}
-          />
+          <XAxis type="number" hide domain={[0, (max: number) => Math.max(max, 1000)]} />
           <YAxis
             type="category"
             dataKey="label"
             tick={AXIS_TICK}
             tickLine={false}
             axisLine={false}
-            width={72}
+            width={82}
           />
           <Tooltip
-            cursor={{ fill: 'var(--muted)', opacity: 0.5 }}
+            cursor={{ fill: 'var(--muted)', opacity: 0.4 }}
             contentStyle={TOOLTIP_STYLE}
             formatter={(value) => [formatMoney(Number(value)), 'Amount']}
           />
-          <Bar dataKey="value" radius={[0, 4, 4, 0]} maxBarSize={22}>
+          <Bar dataKey="value" radius={[0, 4, 4, 0]} maxBarSize={18}>
             {points.map((p) => (
               <Cell key={p.label} fill={p.fill} />
             ))}
+            <LabelList
+              dataKey="value"
+              position="right"
+              offset={8}
+              fontSize={11}
+              className="fill-foreground font-medium"
+              formatter={(value) => formatCompactMoney(Number(value))}
+            />
           </Bar>
         </BarChart>
       </ResponsiveContainer>
@@ -973,7 +976,10 @@ function DoctorRevenue({
   return (
     <div className="grid gap-6 lg:grid-cols-2">
       {groups.map((g) => {
-        const points = g.doctors.map((d) => ({ ...d, amount: Number(d.revenue) }));
+        const active = g.doctors.filter(
+          (d) => Number(d.revenue) > 0 || d.appointments > 0 || Number(d.patientSales) > 0,
+        );
+        const points = active.map((d) => ({ ...d, amount: Number(d.revenue) }));
         const branch = byBranch?.find((b) => b.branch === g.branch);
         const appointmentsCount = g.doctors.reduce((sum, d) => sum + d.appointments, 0);
         const patientSales = g.doctors.reduce((sum, d) => sum + Number(d.patientSales), 0);
@@ -981,55 +987,65 @@ function DoctorRevenue({
           <ChartCard
             key={g.branch}
             title={g.name}
-            description={`${formatMoney(points.reduce((sum, p) => sum + p.amount, 0))} from ${points.length} ${points.length === 1 ? 'doctor' : 'doctors'}`}
+            description={`${formatMoney(points.reduce((sum, p) => sum + p.amount, 0))} from ${points.length} active ${points.length === 1 ? 'doctor' : 'doctors'}`}
           >
-            <div className="mb-3">
-              <div className="mb-1 text-xs font-medium text-muted-foreground">Branch records</div>
+            <div className="space-y-2">
+              <div className={SECTION_LABEL}>Branch records</div>
               <BranchRecordsChart
-                sales={branch ? Number(branch.salesMonth) : patientSales}
+                sales={branch ? Number(branch.officeSalesMonth) : patientSales}
                 appointmentPay={branch ? Number(branch.appointmentsMonth) : 0}
               />
-              <div className="mt-1 text-[11px] text-muted-foreground tabular-nums">
-                {formatCount(appointmentsCount)} appointments · {formatCount(points.length)}{' '}
-                {points.length === 1 ? 'doctor' : 'doctors'}
+              <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground tabular-nums">
+                <span>
+                  <span className="font-semibold text-foreground">{formatCount(appointmentsCount)}</span>{' '}
+                  appointments
+                </span>
+                <span>
+                  <span className="font-semibold text-foreground">{formatCount(points.length)}</span> active{' '}
+                  {points.length === 1 ? 'doctor' : 'doctors'}
+                </span>
               </div>
             </div>
-            <div className="mb-1 text-xs font-medium text-muted-foreground">By doctor · appointment pay</div>
-            <div style={{ height: Math.max(120, points.length * 44 + 32) }}>
-              <ResponsiveContainer width="100%" height="100%">
-                <BarChart
-                  data={points}
-                  layout="vertical"
-                  margin={{ top: 0, right: 16, bottom: 0, left: 4 }}
-                  barCategoryGap="24%"
-                >
-                  <CartesianGrid stroke="var(--chart-grid)" horizontal={false} />
-                  <XAxis
-                    type="number"
-                    tick={AXIS_TICK}
-                    tickLine={false}
-                    axisLine={false}
-                    tickFormatter={(v: number) => formatCompactMoney(v)}
-                    domain={[0, (max: number) => Math.max(max, 1000)]}
-                  />
-                  <YAxis
-                    type="category"
-                    dataKey="doctor"
-                    tick={AXIS_TICK}
-                    tickLine={false}
-                    axisLine={false}
-                    width={130}
-                  />
-                  <Tooltip content={<DoctorTooltip />} cursor={{ fill: 'var(--muted)', opacity: 0.5 }} />
-                  <Bar
-                    dataKey="amount"
-                    fill={SERIES.appointments.color}
-                    radius={[0, 4, 4, 0]}
-                    maxBarSize={28}
-                  />
-                </BarChart>
-              </ResponsiveContainer>
-            </div>
+            {points.length ? (
+              <div className="mt-4 space-y-2 border-t pt-4">
+                <div className={SECTION_LABEL}>By doctor · appointment pay</div>
+                <div style={{ height: Math.max(96, points.length * 44 + 16) }}>
+                  <ResponsiveContainer width="100%" height="100%">
+                    <BarChart
+                      data={points}
+                      layout="vertical"
+                      margin={{ top: 0, right: 16, bottom: 0, left: 4 }}
+                      barCategoryGap="24%"
+                    >
+                      <CartesianGrid stroke="var(--chart-grid)" horizontal={false} />
+                      <XAxis
+                        type="number"
+                        tick={AXIS_TICK}
+                        tickLine={false}
+                        axisLine={false}
+                        tickFormatter={(v: number) => formatCompactMoney(v)}
+                        domain={[0, (max: number) => Math.max(max, 1000)]}
+                      />
+                      <YAxis
+                        type="category"
+                        dataKey="doctor"
+                        tick={AXIS_TICK}
+                        tickLine={false}
+                        axisLine={false}
+                        width={130}
+                      />
+                      <Tooltip content={<DoctorTooltip />} cursor={{ fill: 'var(--muted)', opacity: 0.5 }} />
+                      <Bar
+                        dataKey="amount"
+                        fill={SERIES.appointments.color}
+                        radius={[0, 4, 4, 0]}
+                        maxBarSize={28}
+                      />
+                    </BarChart>
+                  </ResponsiveContainer>
+                </div>
+              </div>
+            ) : null}
           </ChartCard>
         );
       })}
