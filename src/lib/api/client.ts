@@ -28,7 +28,13 @@ export class ApiError extends Error {
 
 export const AUTH_EXPIRED_EVENT = 'dsm:auth-expired';
 
-const BRANCHLESS_PREFIXES = ['/auth/', '/admin/', '/health', '/branch/reports/'];
+const BRANCHLESS_PREFIXES = [
+  '/auth/',
+  '/admin/',
+  '/health',
+  '/branch/reports/',
+  '/branch/discount-requests',
+];
 const OVERVIEW_PATHS = [
   '/branch/dashboard',
   '/branch/dashboard/daily-revenue',
@@ -41,7 +47,6 @@ const OVERVIEW_PATHS = [
   '/branch/stock-requests',
   '/branch/incoming-stock',
   '/branch/inventory/write-offs',
-  '/branch/discount-requests',
   '/branch/staff',
   '/branch/returns',
   '/branch/replacements',
