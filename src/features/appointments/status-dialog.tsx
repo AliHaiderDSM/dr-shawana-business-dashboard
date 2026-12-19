@@ -2,6 +2,7 @@ import { Loader2 } from 'lucide-react';
 import { useState } from 'react';
 import { toast } from 'sonner';
 import { FilePicker } from '@/components/shared/file-upload';
+import { RichTextEditor } from '@/components/shared/rich-text';
 import { Button } from '@/components/ui/button';
 import {
   Dialog,
@@ -13,7 +14,6 @@ import {
 } from '@/components/ui/dialog';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Textarea } from '@/components/ui/textarea';
 import { toastError } from '@/lib/api/errors';
 import {
   useChangeAppointmentStatusMutation,
@@ -68,7 +68,7 @@ export function StatusDialog({ change, onClose }: { change: StatusChange | null;
 function StatusDialogBody({ change, onClose }: { change: StatusChange; onClose: () => void }) {
   const [changeStatus, mutation] = useChangeAppointmentStatusMutation();
   const [status, setStatus] = useState<AppointmentStatus>(change.status);
-  const [remark, setRemark] = useState(change.appointment.remark ?? '');
+  const [remark, setRemark] = useState(change.appointment.remark);
   const [files, setFiles] = useState<File[]>([]);
   const copy = change.remarks ? REMARKS_COPY : COPY[change.status];
   const withFiles = change.remarks || status === 'completed';
@@ -77,7 +77,7 @@ function StatusDialogBody({ change, onClose }: { change: StatusChange; onClose: 
     void changeStatus({
       id: change.appointment.id,
       status,
-      remark: remark.trim() || null,
+      remark: remark?.trim() || null,
       files: withFiles ? files : [],
     })
       .unwrap()
@@ -120,11 +120,11 @@ function StatusDialogBody({ change, onClose }: { change: StatusChange; onClose: 
           ) : null}
           <div className="space-y-2">
             <Label htmlFor="status-remark">Remark</Label>
-            <Textarea
+            <RichTextEditor
               id="status-remark"
-              rows={4}
               value={remark}
-              onChange={(e) => setRemark(e.target.value)}
+              onChange={setRemark}
+              minHeightClass="min-h-28 max-h-72 overflow-y-auto"
             />
           </div>
           {withFiles ? (

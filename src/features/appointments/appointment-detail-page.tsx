@@ -23,6 +23,7 @@ import { ErrorState } from '@/components/shared/error-state';
 import { PageHeader } from '@/components/shared/page-header';
 import { PatientId } from '@/components/shared/patient-id';
 import { DetailList, Panel } from '@/components/shared/panel';
+import { RichTextView, richTextIsEmpty } from '@/components/shared/rich-text';
 import { RowActions } from '@/components/shared/row-actions';
 import { DetailSkeleton } from '@/components/shared/skeletons';
 import { StatusBadge } from '@/components/shared/status-badge';
@@ -286,10 +287,10 @@ export function AppointmentDetailPage() {
                 <p className="mt-1 text-sm whitespace-pre-wrap">{a.issues}</p>
               </div>
             ) : null}
-            {a.remark ? (
+            {!richTextIsEmpty(a.remark) ? (
               <div className="mt-5 border-t pt-4">
                 <div className="text-xs text-muted-foreground">Remark</div>
-                <p className="mt-1 text-sm whitespace-pre-wrap">{a.remark}</p>
+                <RichTextView value={a.remark} className="mt-1" />
               </div>
             ) : null}
           </Panel>
