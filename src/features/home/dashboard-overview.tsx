@@ -65,7 +65,7 @@ import {
 import { BranchDoctors } from './branch-doctors';
 import { isCustomPeriod, periodLabel } from './constants';
 import { BranchComparison, PendingDeliveries, StockAlerts, TopProducts } from './dashboard-insights';
-import { TodaySummary } from './today-summary';
+import { TodayRevenue } from './today-revenue';
 
 const SERIES = {
   sales: { label: 'Sales', color: 'var(--chart-1)' },
@@ -1069,12 +1069,28 @@ export function DashboardOverview() {
 
   const data = dashboard.data;
   const hasCharts = Boolean(data.charts.salesAmount || data.charts.appointmentAmount);
+  const pending =
+    data.pendingDeliveries !== undefined && !getRegion().directOnlineSales ? (
+      <PendingDeliveries key="pending" count={data.pendingDeliveries} />
+    ) : null;
+  const today = isSuperAdmin ? <TodayRevenue key="today" data={data} year={year} /> : null;
   const insights = [
     data.charts.productSales ? <TopProducts key="top" /> : null,
     data.scope === 'branch' && data.stock ? <StockAlerts key="stock" data={data} /> : null,
-    data.pendingDeliveries !== undefined && !getRegion().directOnlineSales ? (
-      <PendingDeliveries key="pending" count={data.pendingDeliveries} />
-    ) : null,
+    pending && today ? (
+      <div
+        key="pending-today"
+        className={cn(
+          'grid gap-6',
+          data.scope === 'all_branches' && 'sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2',
+        )}
+      >
+        {pending}
+        {today}
+      </div>
+    ) : (
+      (pending ?? today)
+    ),
   ].filter(Boolean);
 
   return (
@@ -1102,7 +1118,6 @@ export function DashboardOverview() {
           <RefreshCw className={cn(dashboard.isFetching && 'animate-spin')} />
         </Button>
       </div>
-      {isSuperAdmin ? <TodaySummary data={data} year={year} /> : null}
       <KpiRow data={data} />
       {isDoctor ? (
         <>
