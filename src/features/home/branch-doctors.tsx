@@ -329,9 +329,9 @@ export function BranchDoctors({
     <section className="space-y-4">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h3 className="text-base font-semibold">By doctor</h3>
+          <h3 className="text-base font-semibold">By Branch</h3>
           <p className="mt-0.5 text-xs text-muted-foreground">
-            {label}. Every bar uses the same scale, so the branches can be compared.
+            {label}. Sales count once fully paid and approved. Every bar uses the same scale.
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-x-4 gap-y-2">

@@ -227,7 +227,7 @@ function KpiRow({ data }: { data: DashboardData }) {
               vs 1–{sameDays} {monthName(lastMonth, 'MMM')}
             </>
           ) : (
-            'Sales and appointment payments'
+            'Completed sales and appointment payments'
           )
         }
       />,
@@ -472,7 +472,7 @@ function RevenueChart({
       description={
         primary
           ? `Total received from the 1st up to each day · ${monthName(primary)}${multi ? ` compared with ${comparing.map((m) => monthName(m, 'MMM yyyy')).join(', ')}` : ''}`
-          : 'Payments received per month'
+          : 'Approved payments of completed sales, and appointment payments, per month'
       }
       className="xl:col-span-2"
       actions={
@@ -757,7 +757,7 @@ function BranchRevenue({ rows, label }: { rows: NonNullable<DashboardData['byBra
   return (
     <ChartCard
       title="Revenue by branch"
-      description={`${label}, office sales and appointment payments`}
+      description={`${label}, completed office sales and appointment payments`}
       className="xl:col-span-2"
     >
       <div className="h-64">
@@ -818,7 +818,7 @@ function OnlineSalesCard({
 }) {
   const points = [{ branch: online.code, name: online.name, online: Number(online.amount) }];
   return (
-    <ChartCard title="Online sales" description={`${label}, booked and shipped by ${online.name}`}>
+    <ChartCard title="Online sales" description={`${label}, paid and dispatched by ${online.name}`}>
       <div className="h-64">
         <ResponsiveContainer width="100%" height="100%">
           <BarChart data={points} margin={{ top: 8, right: 12, bottom: 0, left: 4 }} barCategoryGap="40%">
@@ -864,7 +864,7 @@ function OnlineSalesByBranch({
   return (
     <ChartCard
       title="Online sales by branch"
-      description={`${label}, orders booked by each branch · ${formatMoney(total)} in all`}
+      description={`${label}, paid and dispatched orders of each branch · ${formatMoney(total)} in all`}
     >
       <div className="h-64">
         <ResponsiveContainer width="100%" height="100%">
