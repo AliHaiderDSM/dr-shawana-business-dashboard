@@ -19,7 +19,6 @@ import {
   BarChart,
   CartesianGrid,
   Cell,
-  LabelList,
   Legend,
   Line,
   LineChart,
@@ -63,6 +62,7 @@ import {
   VisitingDoctorChart,
   VisitingDoctorTotals,
 } from '@/features/visiting-doctors/visiting-doctor-chart';
+import { BranchDoctors } from './branch-doctors';
 import { isCustomPeriod, periodLabel } from './constants';
 import { BranchComparison, PendingDeliveries, StockAlerts, TopProducts } from './dashboard-insights';
 
@@ -711,7 +711,6 @@ function RevenueSplit({ data }: { data: DashboardData }) {
   );
 }
 
-type DoctorGroups = NonNullable<DashboardData['doctorsByBranch']>;
 type BranchPoint = { branch: string; name: string; sales: number; appointments: number };
 
 function BranchTooltip({
@@ -896,190 +895,6 @@ function OnlineSalesByBranch({
         </ResponsiveContainer>
       </div>
     </ChartCard>
-  );
-}
-
-type DoctorPoint = DoctorGroups[number]['doctors'][number];
-
-function DoctorTooltip({ active, payload }: { active?: boolean; payload?: { payload: DoctorPoint }[] }) {
-  const d = active ? payload?.[0]?.payload : undefined;
-  if (!d) return null;
-  return (
-    <div style={TOOLTIP_STYLE} className="space-y-1 px-3 py-2">
-      <div className="font-semibold">{d.doctor}</div>
-      <div className="flex justify-between gap-6">
-        <span className="text-muted-foreground">Sales revenue</span>
-        <span className="tabular-nums">{formatMoney(d.patientSales)}</span>
-      </div>
-      <div className="flex justify-between gap-6">
-        <span className="text-muted-foreground">Appointments</span>
-        <span className="tabular-nums">{formatCount(d.appointments)}</span>
-      </div>
-      <div className="flex justify-between gap-6 border-t pt-1">
-        <span className="text-muted-foreground">Commission ({Number(d.commissionPercent)}%)</span>
-        <span className="font-semibold tabular-nums">{formatMoney(d.commission)}</span>
-      </div>
-      <div className="text-muted-foreground">on their patients’ sales, online and office</div>
-    </div>
-  );
-}
-
-const SECTION_LABEL = 'text-[11px] font-semibold uppercase tracking-wide text-muted-foreground';
-
-function BranchRecordsChart({ sales, appointmentPay }: { sales: number; appointmentPay: number }) {
-  const points = [
-    { label: 'Office sales', value: sales, fill: SERIES.sales.color },
-    { label: 'Appt pay', value: appointmentPay, fill: SERIES.appointments.color },
-  ];
-  return (
-    <div className="h-20">
-      <ResponsiveContainer width="100%" height="100%">
-        <BarChart
-          data={points}
-          layout="vertical"
-          margin={{ top: 4, right: 68, bottom: 4, left: 4 }}
-          barCategoryGap="30%"
-        >
-          <XAxis type="number" hide domain={[0, (max: number) => Math.max(max, 1000)]} />
-          <YAxis
-            type="category"
-            dataKey="label"
-            tick={AXIS_TICK}
-            tickLine={false}
-            axisLine={false}
-            width={82}
-          />
-          <Tooltip
-            cursor={{ fill: 'var(--muted)', opacity: 0.4 }}
-            contentStyle={TOOLTIP_STYLE}
-            formatter={(value) => [formatMoney(Number(value)), 'Amount']}
-          />
-          <Bar dataKey="value" radius={[0, 4, 4, 0]} maxBarSize={18}>
-            {points.map((p) => (
-              <Cell key={p.label} fill={p.fill} />
-            ))}
-            <LabelList
-              dataKey="value"
-              position="right"
-              offset={8}
-              fontSize={11}
-              className="fill-foreground font-medium"
-              formatter={(value) => formatCompactMoney(Number(value))}
-            />
-          </Bar>
-        </BarChart>
-      </ResponsiveContainer>
-    </div>
-  );
-}
-
-function DoctorRevenue({
-  groups,
-  byBranch,
-  visiting,
-}: {
-  groups: DoctorGroups;
-  visiting: VisitingDoctorFigures[];
-  byBranch?: NonNullable<DashboardData['byBranch']>;
-}) {
-  return (
-    <div className="grid gap-6 lg:grid-cols-2">
-      {groups.map((g) => {
-        const active = g.doctors.filter((d) => Number(d.revenue) > 0);
-        const points = active.map((d) => ({ ...d, amount: Number(d.revenue) }));
-        const branch = byBranch?.find((b) => b.branch === g.branch);
-        const appointmentsCount =
-          branch?.appointments ?? g.doctors.reduce((sum, d) => sum + d.appointments, 0);
-        const shares = visiting.flatMap((v) =>
-          v.branches
-            .filter((b) => b.branch === g.branch && b.active)
-            .map((share) => ({ ...share, doctorId: v.doctorId, doctor: v.doctor })),
-        );
-        const patientSales = g.doctors.reduce((sum, d) => sum + Number(d.patientSales), 0);
-        return (
-          <ChartCard
-            key={g.branch}
-            title={g.name}
-            description={`${formatMoney(points.reduce((sum, p) => sum + p.amount, 0))} from ${points.length} active ${points.length === 1 ? 'doctor' : 'doctors'}`}
-          >
-            <div className="space-y-2">
-              <div className={SECTION_LABEL}>Branch records</div>
-              <BranchRecordsChart
-                sales={branch ? Number(branch.officeSalesMonth) : patientSales}
-                appointmentPay={branch ? Number(branch.appointmentsMonth) : 0}
-              />
-              <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground tabular-nums">
-                <span>
-                  <span className="font-semibold text-foreground">{formatCount(appointmentsCount)}</span>{' '}
-                  appointments
-                </span>
-                <span>
-                  <span className="font-semibold text-foreground">{formatCount(points.length)}</span> active{' '}
-                  {points.length === 1 ? 'doctor' : 'doctors'}
-                </span>
-              </div>
-              {shares.map((share) => (
-                <Link
-                  key={share.doctorId}
-                  to={`/visiting-doctors/${share.doctorId}`}
-                  className="block rounded-lg border bg-muted/40 px-3 py-2 text-xs text-muted-foreground tabular-nums transition-colors hover:bg-accent"
-                >
-                  <span className="font-semibold text-foreground">{share.doctor}</span>’s part of this branch:{' '}
-                  <span className="font-semibold text-foreground">{formatMoney(share.officeSales)}</span>{' '}
-                  office sales,{' '}
-                  <span className="font-semibold text-foreground">
-                    {formatMoney(share.appointmentPayments)}
-                  </span>{' '}
-                  appointment pay, {formatCount(share.appointments)}{' '}
-                  {share.appointments === 1 ? 'appointment' : 'appointments'}
-                  {Number(share.estimatedSales) > 0 ? ' (sales partly estimated)' : ''}
-                </Link>
-              ))}
-            </div>
-            {points.length ? (
-              <div className="mt-4 space-y-2 border-t pt-4">
-                <div className={SECTION_LABEL}>By doctor · appointment pay</div>
-                <div style={{ height: Math.max(96, points.length * 44 + 16) }}>
-                  <ResponsiveContainer width="100%" height="100%">
-                    <BarChart
-                      data={points}
-                      layout="vertical"
-                      margin={{ top: 0, right: 16, bottom: 0, left: 4 }}
-                      barCategoryGap="24%"
-                    >
-                      <CartesianGrid stroke="var(--chart-grid)" horizontal={false} />
-                      <XAxis
-                        type="number"
-                        tick={AXIS_TICK}
-                        tickLine={false}
-                        axisLine={false}
-                        tickFormatter={(v: number) => formatCompactMoney(v)}
-                        domain={[0, (max: number) => Math.max(max, 1000)]}
-                      />
-                      <YAxis
-                        type="category"
-                        dataKey="doctor"
-                        tick={AXIS_TICK}
-                        tickLine={false}
-                        axisLine={false}
-                        width={130}
-                      />
-                      <Tooltip content={<DoctorTooltip />} cursor={{ fill: 'var(--muted)', opacity: 0.5 }} />
-                      <Bar
-                        dataKey="amount"
-                        fill={SERIES.appointments.color}
-                        radius={[0, 4, 4, 0]}
-                        maxBarSize={28}
-                      />
-                    </BarChart>
-                  </ResponsiveContainer>
-                </div>
-              </div>
-            ) : null}
-          </ChartCard>
-        );
-      })}
-    </div>
   );
 }
 
@@ -1325,22 +1140,7 @@ export function DashboardOverview() {
               period={period}
             />
           ))}
-          {data.doctorsByBranch?.length ? (
-            <div className="space-y-3">
-              <div>
-                <h3 className="text-sm font-semibold">By doctor</h3>
-                <p className="mt-0.5 text-xs text-muted-foreground">
-                  {periodLabel(data)}, each branch's sales and appointments, with appointment payments per
-                  doctor. Hover a bar for the commission on sales to their patients.
-                </p>
-              </div>
-              <DoctorRevenue
-                groups={data.doctorsByBranch}
-                byBranch={data.byBranch}
-                visiting={data.visitingDoctors ?? []}
-              />
-            </div>
-          ) : null}
+          {data.doctorsByBranch ? <BranchDoctors year={year} period={period} overview={data} /> : null}
         </section>
       ) : null}
     </div>
