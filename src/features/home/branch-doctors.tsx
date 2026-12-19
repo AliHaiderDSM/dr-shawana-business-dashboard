@@ -18,6 +18,7 @@ type DoctorFigures = BranchGroup['doctors'][number];
 const SALES_BAR = 'bg-chart-1';
 const APPOINTMENT_BAR = 'bg-chart-2';
 const DOCTOR_SALES_BAR = 'bg-chart-3';
+const DOCTOR_ONLINE_BAR = 'bg-chart-4';
 const ROW = 'grid grid-cols-[8.5rem_minmax(0,1fr)_6rem] items-center gap-x-3';
 const SCALE_STEPS = [1, 1.5, 2, 2.5, 3, 4, 5, 6, 8, 10];
 
@@ -123,21 +124,25 @@ function HoverBar({
 }
 
 function DoctorBar({ doctor, max }: { doctor: DoctorFigures; max: number }) {
+  const office = Number(doctor.officeSales ?? 0);
+  const online = Number(doctor.onlineSales ?? 0);
+  const appointmentPay = Number(doctor.revenue);
   return (
     <HoverBar
       label={doctor.doctor}
       measures={[
-        { value: Number(doctor.officeSales ?? 0), bar: DOCTOR_SALES_BAR },
-        { value: Number(doctor.revenue), bar: APPOINTMENT_BAR },
+        { value: office, bar: DOCTOR_SALES_BAR },
+        { value: online, bar: DOCTOR_ONLINE_BAR },
+        { value: appointmentPay, bar: APPOINTMENT_BAR },
       ]}
-      total={Number(doctor.officeSales ?? 0) + Number(doctor.revenue)}
+      total={office + online + appointmentPay}
       max={max}
       thin
       title={doctor.doctor}
       facts={[
-        ['Office sales', formatMoney(doctor.officeSales ?? 0)],
-        ['Online sales', formatMoney(doctor.onlineSales ?? 0)],
-        ['Appointment pay', formatMoney(doctor.revenue)],
+        ['Office sales', formatMoney(office)],
+        ['Online sales', formatMoney(online)],
+        ['Appointment pay', formatMoney(appointmentPay)],
         ['Appointments', formatCount(doctor.appointments)],
         ['All bills, paid or not', formatMoney(doctor.patientSales)],
         [`Commission (${Number(doctor.commissionPercent)}%)`, formatMoney(doctor.commission)],
@@ -152,7 +157,7 @@ function OtherSales({ sales, max }: { sales: NonNullable<BranchGroup['otherOffic
     <>
       {sales.parts.length ? (
         <HoverBar
-          label="Other sales"
+          label="Other office sales"
           measures={[{ value: Number(sales.amount), bar: DOCTOR_SALES_BAR }]}
           max={max}
           thin
@@ -303,7 +308,11 @@ export function BranchDoctors({
       return [
         Number(totals?.officeSalesMonth ?? 0),
         Number(totals?.appointmentsMonth ?? 0),
-        ...paidDoctors(g).flatMap((d) => [Number(d.revenue), Number(d.officeSales ?? 0)]),
+        ...paidDoctors(g).flatMap((d) => [
+          Number(d.revenue),
+          Number(d.officeSales ?? 0),
+          Number(d.onlineSales ?? 0),
+        ]),
       ];
     }),
   );
@@ -319,10 +328,11 @@ export function BranchDoctors({
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-          <div className="flex items-center gap-4 text-xs text-muted-foreground">
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted-foreground">
             <LegendItem bar={SALES_BAR} label="Office sales" />
             <LegendItem bar={APPOINTMENT_BAR} label="Appointment pay" />
             <LegendItem bar={DOCTOR_SALES_BAR} label="Doctor’s office sales" />
+            <LegendItem bar={DOCTOR_ONLINE_BAR} label="Doctor’s online sales" />
           </div>
           <MonthFilter
             month={picked ?? (isCustomPeriod(overview) ? '' : overview.month)}
