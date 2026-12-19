@@ -1,33 +1,22 @@
+import { ErrorState } from '@/components/shared/error-state';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
-import { formatCount, formatDate, formatMoney, isoDate } from '@/lib/format';
+import { formatCount, formatDate, formatMoney } from '@/lib/format';
 import { cn } from '@/lib/utils';
-import { useDailyRevenue, useDashboard, type DashboardData } from '@redux/features/home';
+import { useBookedToday } from '@redux/features/home';
 
 interface TodayRow {
   key: string;
   name: string;
   sales: number;
   payments: number;
-  appointments?: number;
+  facts: { label: string; value: string }[];
 }
 
 const SALES_BAR = 'bg-chart-1';
 const APPOINTMENT_BAR = 'bg-chart-2';
 
 const receivedBy = (row: TodayRow) => row.sales + row.payments;
-
-function dayBefore(day: string) {
-  const [year, month, date] = day.split('-').map(Number);
-  return isoDate(new Date(year!, month! - 1, date! - 1));
-}
-
-function useReceivedOn(day: string) {
-  const { data } = useDailyRevenue(day.slice(0, 7));
-  if (!data) return null;
-  const index = Number(day.slice(8, 10)) - 1;
-  return Number(data.salesAmount?.[index] ?? 0) + Number(data.appointmentAmount?.[index] ?? 0);
-}
 
 function LegendAmount({ bar, label, amount }: { bar: string; label: string; amount: number }) {
   return (
@@ -86,65 +75,72 @@ function TodayBar({ row, max }: { row: TodayRow; max: number }) {
         sideOffset={4}
         className="pointer-events-none min-w-52 space-y-1 py-2 data-[state=closed]:animate-none"
       >
-        <div className="font-semibold">{row.name}, today</div>
-        <Fact label="Sales" value={formatMoney(row.sales)} />
-        <Fact label="Appointment payments" value={formatMoney(row.payments)} />
-        {row.appointments === undefined ? null : (
-          <Fact label="Appointments" value={formatCount(row.appointments)} />
-        )}
+        <div className="font-semibold">{row.name}, booked today</div>
+        {row.facts.map((fact) => (
+          <Fact key={fact.label} {...fact} />
+        ))}
       </TooltipContent>
     </Tooltip>
   );
 }
 
-export function TodayRevenue({ data, year }: { data: DashboardData; year: number }) {
-  const { currentData: day, isFetching } = useDashboard(year, { from: data.date, to: data.date });
-  const yesterday = useReceivedOn(dayBefore(data.date));
-  const sales = Number(data.sales?.today.revenue ?? 0);
-  const payments = Number(data.appointments?.today.amount ?? 0);
-  const allBranches = data.scope === 'all_branches';
-  const rows = (day?.byBranch ?? [])
-    .map((b): TodayRow => ({
-      key: b.branch,
-      name: b.name,
-      sales: Number(b.salesMonth),
-      payments: Number(b.appointmentsMonth),
-      appointments: b.appointments,
-    }))
-    .sort((a, b) => receivedBy(b) - receivedBy(a));
-  const shown = allBranches
-    ? rows
-    : [
-        { key: 'sales', name: 'Sales', sales, payments: 0 },
-        { key: 'appointments', name: 'Appointments', sales: 0, payments },
-      ];
-  const max = Math.max(0, ...shown.map(receivedBy));
+export function BookedToday({ allBranches }: { allBranches: boolean }) {
+  const { data, error, refetch } = useBookedToday();
+  if (error && !data) return <ErrorState error={error} onRetry={() => void refetch()} />;
+  if (!data) return <Skeleton className="min-h-80 rounded-xl" />;
+
+  const sales = Number(data.salesAmount);
+  const payments = Number(data.appointmentsAmount);
+  const branches = data.branches.map((b) => {
+    const saleFacts = [
+      { label: 'Sales', value: formatCount(b.salesCount) },
+      { label: 'Received on sales', value: formatMoney(b.salesAmount) },
+    ];
+    const appointmentFacts = [
+      { label: 'Appointments', value: formatCount(b.appointmentsCount) },
+      { label: 'Received on appointments', value: formatMoney(b.appointmentsAmount) },
+    ];
+    return { ...b, saleFacts, appointmentFacts };
+  });
+  const rows: TodayRow[] = allBranches
+    ? branches
+        .map((b) => ({
+          key: b.branch,
+          name: b.name,
+          sales: Number(b.salesAmount),
+          payments: Number(b.appointmentsAmount),
+          facts: [...b.saleFacts, ...b.appointmentFacts],
+        }))
+        .sort((a, b) => receivedBy(b) - receivedBy(a))
+    : branches.flatMap((b) => [
+        { key: 'sales', name: 'Sales', sales, payments: 0, facts: b.saleFacts },
+        { key: 'appointments', name: 'Appointments', sales: 0, payments, facts: b.appointmentFacts },
+      ]);
+  const max = Math.max(0, ...rows.map(receivedBy));
 
   return (
     <section className="flex flex-col rounded-xl border bg-card shadow-xs">
       <header className="border-b px-5 py-4">
-        <h2 className="text-sm font-semibold">Received today</h2>
-        <p className="mt-0.5 text-xs text-muted-foreground">{formatDate(data.date, 'EEEE, dd MMM')}</p>
+        <h2 className="text-sm font-semibold">Booked today</h2>
+        <p className="mt-0.5 text-xs text-muted-foreground">
+          Entered on {formatDate(data.date, 'EEE, dd MMM')}, for any date
+        </p>
       </header>
       <div className="flex flex-1 flex-col p-5">
         <div className="text-3xl font-semibold tracking-tight tabular-nums">
           {formatMoney(sales + payments)}
         </div>
         <p className="mt-1 text-xs text-muted-foreground tabular-nums">
-          {yesterday === null
-            ? 'Sales and appointment payments'
-            : `Yesterday, full day: ${formatMoney(yesterday)}`}
+          Yesterday, full day: {formatMoney(data.yesterdayAmount)}
         </p>
         <div className="mt-4 space-y-1.5">
           <LegendAmount bar={SALES_BAR} label="Sales" amount={sales} />
           <LegendAmount bar={APPOINTMENT_BAR} label="Appointments" amount={payments} />
         </div>
         <div className="mt-4 space-y-1 border-t pt-3">
-          {allBranches && !day && isFetching ? (
-            <Skeleton className="h-40 w-full" />
-          ) : (
-            shown.map((row) => <TodayBar key={row.key} row={row} max={max} />)
-          )}
+          {rows.map((row) => (
+            <TodayBar key={row.key} row={row} max={max} />
+          ))}
         </div>
       </div>
     </section>

@@ -37,6 +37,7 @@ const BRANCHLESS_PREFIXES = [
 ];
 const OVERVIEW_PATHS = [
   '/branch/dashboard',
+  '/branch/dashboard/booked-today',
   '/branch/dashboard/daily-revenue',
   '/branch/dashboard/top-products',
   '/branch/inventory/expiry-alerts',

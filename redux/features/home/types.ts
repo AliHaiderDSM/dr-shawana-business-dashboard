@@ -1,4 +1,6 @@
+import type { paths } from '@/lib/api/schema';
 import type { VisitingDoctorFigures } from '@redux/features/visiting-doctors';
+
 interface PeriodAmount {
   count?: number;
   amount?: string;
@@ -54,6 +56,9 @@ export interface DashboardData {
     }[];
   }[];
 }
+
+export type BookedTodayData =
+  paths['/branch/dashboard/booked-today']['get']['responses'][200]['content']['application/json']['data'];
 
 export interface DailyRevenueData {
   month: string;

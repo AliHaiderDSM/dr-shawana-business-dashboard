@@ -2,6 +2,7 @@ import { baseApi, fromApi } from '@redux/api/baseApi';
 import { BRANCH_OPTIONS_STALE_SECONDS, useGetBranchOptionsQuery } from '@redux/features/branches';
 import { api, unwrap } from '@/lib/api/client';
 import type {
+  BookedTodayData,
   DailyRevenueData,
   DashboardArgs,
   DashboardData,
@@ -27,6 +28,11 @@ export const homeApi = baseApi.injectEndpoints({
         ),
       providesTags: ['dashboard'],
     }),
+    getBookedToday: build.query<BookedTodayData, void>({
+      queryFn: () =>
+        fromApi<BookedTodayData>(() => unwrap(api.GET('/branch/dashboard/booked-today')).then((r) => r.data)),
+      providesTags: ['dashboard'],
+    }),
     getDailyRevenue: build.query<DailyRevenueData, string>({
       queryFn: (month) =>
         fromApi<DailyRevenueData>(() =>
@@ -49,7 +55,20 @@ export const homeApi = baseApi.injectEndpoints({
   overrideExisting: false,
 });
 
-export const { useGetDashboardQuery, useGetTopProductsQuery, useGetDailyRevenueQuery } = homeApi;
+export const {
+  useGetBookedTodayQuery,
+  useGetDashboardQuery,
+  useGetTopProductsQuery,
+  useGetDailyRevenueQuery,
+} = homeApi;
+
+export function useBookedToday() {
+  return useGetBookedTodayQuery(undefined, {
+    pollingInterval: 60_000,
+    skipPollingIfUnfocused: true,
+    refetchOnFocus: true,
+  });
+}
 
 export function useDailyRevenue(month: string | null) {
   return useGetDailyRevenueQuery(month ?? '', { skip: !month });

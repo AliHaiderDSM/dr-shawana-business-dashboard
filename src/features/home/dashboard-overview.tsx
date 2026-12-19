@@ -65,7 +65,7 @@ import {
 import { BranchDoctors } from './branch-doctors';
 import { isCustomPeriod, periodLabel } from './constants';
 import { BranchComparison, PendingDeliveries, StockAlerts, TopProducts } from './dashboard-insights';
-import { TodayRevenue } from './today-revenue';
+import { BookedToday } from './booked-today';
 
 const SERIES = {
   sales: { label: 'Sales', color: 'var(--chart-1)' },
@@ -1073,7 +1073,7 @@ export function DashboardOverview() {
     data.pendingDeliveries !== undefined && !getRegion().directOnlineSales ? (
       <PendingDeliveries key="pending" count={data.pendingDeliveries} />
     ) : null;
-  const today = isSuperAdmin ? <TodayRevenue key="today" data={data} year={year} /> : null;
+  const today = isSuperAdmin ? <BookedToday key="today" allBranches={data.scope === 'all_branches'} /> : null;
   const insights = [
     data.charts.productSales ? <TopProducts key="top" /> : null,
     data.scope === 'branch' && data.stock ? <StockAlerts key="stock" data={data} /> : null,
