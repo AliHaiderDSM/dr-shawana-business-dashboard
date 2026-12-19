@@ -82,6 +82,7 @@ export interface SetSaleDeliveryArgs {
 
 export interface ApproveSalePaymentsArgs {
   id: string;
+  branchId?: string;
   paymentIds?: string[];
 }
 

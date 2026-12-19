@@ -45,10 +45,10 @@ const requestSetSaleDelivery = ({ id, status }: SetSaleDeliveryArgs) =>
     (r) => r.data,
   );
 
-const requestApproveSalePayments = ({ id, paymentIds }: ApproveSalePaymentsArgs) =>
+const requestApproveSalePayments = ({ id, branchId, paymentIds }: ApproveSalePaymentsArgs) =>
   unwrap(
     api.POST('/branch/sales/{id}/payments/approve', {
-      params: { path: { id } },
+      params: { path: { id }, ...(branchId ? { query: { branchId } } : {}) },
       body: paymentIds ? { paymentIds } : {},
     }),
   ).then((r) => r.data);

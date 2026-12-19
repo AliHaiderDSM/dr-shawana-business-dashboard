@@ -69,19 +69,12 @@ export function useCanChangeSale() {
     can(`sales.${action}`) && (!OWN_ONLY.has(me?.role ?? '') || sale.createdBy === me?.profile.id);
 }
 
-export function useCanApproveSale() {
-  const { me, can, isSuperAdmin } = useAuth();
-  return (branchId: string | undefined) =>
-    can('salePayments.update') && (isSuperAdmin || !branchId || branchId === me?.profile.branchId);
-}
-
 export function SalesPage() {
   const navigate = useNavigate();
   const { me, can } = useAuth();
   const canSeeDeleted = me?.role === 'branch_admin' || me?.role === 'super_admin';
   const canChange = useCanChangeSale();
   const everyBranch = useSeesEveryBranchSale();
-  const canApprove = useCanApproveSale();
   const branches = useBranchOptions(everyBranch);
   const products = productsApi.useOptions();
   const open = (sale: SaleListItem, path = `/sales/${sale.id}`) => {
@@ -391,9 +384,9 @@ export function SalesPage() {
                     hidden:
                       s.paymentStatus !== 'awaiting_approval' ||
                       s.deliveryStatus === 'cancelled' ||
-                      !canApprove(s.branch?.id),
+                      !can('salePayments.update'),
                     onSelect: () =>
-                      approve({ id: s.id })
+                      approve({ id: s.id, ...(everyBranch && s.branch ? { branchId: s.branch.id } : {}) })
                         .unwrap()
                         .then(() => toast.success(`${s.invoiceNo}: payment approved`))
                         .catch(toastError),
