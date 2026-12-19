@@ -65,6 +65,7 @@ import {
 import { BranchDoctors } from './branch-doctors';
 import { isCustomPeriod, periodLabel } from './constants';
 import { BranchComparison, PendingDeliveries, StockAlerts, TopProducts } from './dashboard-insights';
+import { TodaySummary } from './today-summary';
 
 const SERIES = {
   sales: { label: 'Sales', color: 'var(--chart-1)' },
@@ -1032,7 +1033,7 @@ function VisitingDoctorCard({
 }
 
 export function DashboardOverview() {
-  const { me } = useAuth();
+  const { me, isSuperAdmin } = useAuth();
   const isDoctor = me?.role === 'doctor';
   const thisYear = new Date().getFullYear();
   const [year, setYear] = useState(thisYear);
@@ -1101,6 +1102,7 @@ export function DashboardOverview() {
           <RefreshCw className={cn(dashboard.isFetching && 'animate-spin')} />
         </Button>
       </div>
+      {isSuperAdmin ? <TodaySummary data={data} year={year} /> : null}
       <KpiRow data={data} />
       {isDoctor ? (
         <>
