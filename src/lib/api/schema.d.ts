@@ -38282,6 +38282,7 @@ export interface paths {
                                 days: string[];
                                 salesAmount?: string[];
                                 appointmentAmount?: string[];
+                                appointmentCount?: number[];
                             };
                         };
                     };

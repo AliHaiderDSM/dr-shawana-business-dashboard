@@ -270,7 +270,13 @@ function KpiRow({ data }: { data: DashboardData }) {
 }
 
 type SeriesKey = keyof typeof SERIES;
-type RevenuePoint = { label: string; dates: (string | undefined)[]; values: Partial<Record<string, number>> };
+type RevenuePoint = {
+  label: string;
+  title: string;
+  dates: (string | undefined)[];
+  values: Partial<Record<string, number>>;
+  counts: (number | undefined)[];
+};
 type DailyQuery = ReturnType<typeof useDailyRevenue>;
 
 const MONTH_NUMBERS = Array.from({ length: 12 }, (_, i) => String(i + 1).padStart(2, '0'));
@@ -393,6 +399,81 @@ function ComparisonSummary({
   );
 }
 
+function RevenueTooltip({
+  active,
+  payload,
+  months,
+  series,
+}: {
+  active?: boolean;
+  payload?: { payload?: RevenuePoint }[];
+  months: string[];
+  series: SeriesKey[];
+}) {
+  const point = payload?.[0]?.payload;
+  if (!active || !point) return null;
+  const multi = months.length > 1;
+  const groups = (multi ? months : ['']).flatMap((month, index) => {
+    const rows = series.flatMap((key) => {
+      const value = point.values[lineId(key, index)];
+      return value === undefined ? [] : [{ key, value }];
+    });
+    if (!rows.length) return [];
+    const date = point.dates[index];
+    return [
+      {
+        id: month,
+        index,
+        title: date ? formatDate(date, 'dd MMM yyyy') : point.title,
+        rows,
+        total: rows.reduce((sum, row) => sum + row.value, 0),
+        count: series.includes('appointments') ? point.counts[index] : undefined,
+      },
+    ];
+  });
+  if (!groups.length) return null;
+  return (
+    <div
+      style={TOOLTIP_STYLE}
+      className={cn('grid min-w-56 gap-x-6 gap-y-3 px-3 py-2.5', groups.length > 2 && 'grid-cols-2')}
+    >
+      {groups.map((group) => (
+        <div key={group.id} className="space-y-1.5">
+          <div className="flex items-center gap-2 font-semibold">
+            {multi ? (
+              <span className="size-2.5 rounded-full" style={{ background: monthColor(group.index) }} />
+            ) : null}
+            {group.title}
+          </div>
+          {group.rows.map((row) => (
+            <div key={row.key} className="flex justify-between gap-6">
+              <span className="flex items-center gap-2 text-muted-foreground">
+                {multi ? null : (
+                  <span className="size-2.5 rounded-full" style={{ background: SERIES[row.key].color }} />
+                )}
+                {SERIES[row.key].label}
+              </span>
+              <span className="tabular-nums">{formatMoney(row.value)}</span>
+            </div>
+          ))}
+          {group.rows.length > 1 ? (
+            <div className="flex justify-between gap-6 border-t pt-1.5 font-semibold">
+              <span>Total</span>
+              <span className="tabular-nums">{formatMoney(group.total)}</span>
+            </div>
+          ) : null}
+          {group.count !== undefined ? (
+            <div className="flex justify-between gap-6 border-t pt-1.5">
+              <span className="text-muted-foreground">Appointment count</span>
+              <span className="font-medium tabular-nums">{formatCount(group.count)}</span>
+            </div>
+          ) : null}
+        </div>
+      ))}
+    </div>
+  );
+}
+
 function RevenueChart({
   data,
   year,
@@ -431,9 +512,10 @@ function RevenueChart({
   if (primary) {
     const length = Math.max(0, ...queries.map((q) => q.data?.days.length ?? 0));
     const totals: Record<string, number> = {};
+    const countTotals: number[] = [];
     points = Array.from({ length }, (_, i) => {
       const dates = queries.map((q) => q.data?.days[i]);
-      const point: RevenuePoint = { label: String(i + 1), dates, values: {} };
+      const point: RevenuePoint = { label: String(i + 1), title: '', dates, values: {}, counts: [] };
       queries.forEach((query, m) => {
         const date = dates[m];
         if (!date || date > todayIso) return;
@@ -442,12 +524,23 @@ function RevenueChart({
           totals[id] = (totals[id] ?? 0) + Number(seriesOf(query, key)?.[i] ?? 0);
           point.values[id] = totals[id];
         }
+        const count = query.data?.appointmentCount?.[i];
+        if (count !== undefined) {
+          countTotals[m] = (countTotals[m] ?? 0) + count;
+          point.counts[m] = countTotals[m];
+        }
       });
       return point;
     });
   } else {
     points = data.charts.months.map((month, i) => {
-      const point: RevenuePoint = { label: formatDate(`${month}-01`, 'MMM'), dates: [], values: {} };
+      const point: RevenuePoint = {
+        label: monthName(month, 'MMM'),
+        title: monthName(month),
+        dates: [],
+        values: {},
+        counts: [data.charts.appointmentCount?.[i]],
+      };
       if (month <= thisMonth)
         for (const key of allowed) point.values[lineId(key, 0)] = Number(data.charts[field(key)]?.[i] ?? 0);
       return point;
@@ -586,14 +679,8 @@ function RevenueChart({
                 domain={[0, (max: number) => Math.max(max, 1000)]}
               />
               <Tooltip
-                contentStyle={TOOLTIP_STYLE}
                 cursor={{ stroke: 'var(--border-strong)', strokeWidth: 1 }}
-                labelFormatter={(label, payload) => {
-                  const point = payload?.[0]?.payload as RevenuePoint | undefined;
-                  if (!primary || !point) return String(label);
-                  return point.dates.map((d) => (d ? formatDate(d, 'dd MMM yyyy') : '—')).join(' vs ');
-                }}
-                formatter={(value, name) => [formatMoney(Number(value)), String(name)]}
+                content={<RevenueTooltip months={months} series={shown} />}
               />
               {lines.map((line) => (
                 <Line

@@ -29,6 +29,7 @@ export interface DashboardData {
     months: string[];
     salesAmount?: string[];
     appointmentAmount?: string[];
+    appointmentCount?: number[];
     productSales?: { product: string; qty: string[] }[];
   };
   byBranch?: {
@@ -65,6 +66,7 @@ export interface DailyRevenueData {
   days: string[];
   salesAmount?: string[];
   appointmentAmount?: string[];
+  appointmentCount?: number[];
 }
 
 export type TopProductsRange = 'today' | 'month' | 'year';
