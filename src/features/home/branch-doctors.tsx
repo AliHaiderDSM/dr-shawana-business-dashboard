@@ -1,5 +1,5 @@
 import { Building2, ChevronLeft, ChevronRight, X } from 'lucide-react';
-import { useState, type ReactNode } from 'react';
+import { useState, type ComponentProps, type ReactNode } from 'react';
 import { Link } from 'react-router';
 import { ErrorState } from '@/components/shared/error-state';
 import { Button } from '@/components/ui/button';
@@ -85,34 +85,51 @@ function Fact({ label, value }: { label: string; value: string }) {
   );
 }
 
-function DoctorBar({ doctor, max }: { doctor: DoctorFigures; max: number }) {
+function HoverBar({
+  title,
+  facts,
+  ...bar
+}: ComponentProps<typeof AmountBar> & { title: string; facts: [label: string, value: string][] }) {
   return (
-    <Tooltip>
+    <Tooltip delayDuration={0} disableHoverableContent>
       <TooltipTrigger asChild>
         <button
           type="button"
           className="-mx-2 block w-[calc(100%+1rem)] cursor-default rounded-md px-2 py-1.5 transition-colors hover:bg-muted/60 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
         >
-          <AmountBar
-            label={doctor.doctor}
-            value={Number(doctor.revenue)}
-            max={max}
-            bar={APPOINTMENT_BAR}
-            thin
-          />
+          <AmountBar {...bar} />
         </button>
       </TooltipTrigger>
-      <TooltipContent side="top" sideOffset={4} className="min-w-56 space-y-1 py-2">
-        <div className="font-semibold">{doctor.doctor}</div>
-        <Fact label="Appointment pay" value={formatMoney(doctor.revenue)} />
-        <Fact label="Appointments" value={formatCount(doctor.appointments)} />
-        <Fact label="Sales to their patients" value={formatMoney(doctor.patientSales)} />
-        <Fact
-          label={`Commission (${Number(doctor.commissionPercent)}%)`}
-          value={formatMoney(doctor.commission)}
-        />
+      <TooltipContent
+        side="top"
+        sideOffset={4}
+        className="pointer-events-none min-w-56 space-y-1 py-2 data-[state=closed]:animate-none"
+      >
+        <div className="font-semibold">{title}</div>
+        {facts.map(([label, value]) => (
+          <Fact key={label} label={label} value={value} />
+        ))}
       </TooltipContent>
     </Tooltip>
+  );
+}
+
+function DoctorBar({ doctor, max }: { doctor: DoctorFigures; max: number }) {
+  return (
+    <HoverBar
+      label={doctor.doctor}
+      value={Number(doctor.revenue)}
+      max={max}
+      bar={APPOINTMENT_BAR}
+      thin
+      title={doctor.doctor}
+      facts={[
+        ['Appointment pay', formatMoney(doctor.revenue)],
+        ['Appointments', formatCount(doctor.appointments)],
+        ['Sales to their patients', formatMoney(doctor.patientSales)],
+        [`Commission (${Number(doctor.commissionPercent)}%)`, formatMoney(doctor.commission)],
+      ]}
+    />
   );
 }
 
@@ -172,22 +189,34 @@ function BranchCard({
         </span>
       </header>
       <div className="flex flex-1 flex-col px-5 pb-4">
-        <div className="space-y-3 py-1">
-          <AmountBar
+        <div>
+          <HoverBar
             label="Office sales"
             value={Number(totals?.officeSalesMonth ?? 0)}
             max={max}
             bar={SALES_BAR}
+            title={group.name}
+            facts={[
+              ['Office sales', formatMoney(totals?.officeSalesMonth ?? 0)],
+              ['Online sales', formatMoney(totals?.onlineSalesMonth ?? 0)],
+              ['All sales', formatMoney(totals?.salesMonth ?? 0)],
+            ]}
           />
-          <AmountBar
+          <HoverBar
             label="Appointment pay"
             value={Number(totals?.appointmentsMonth ?? 0)}
             max={max}
             bar={APPOINTMENT_BAR}
+            title={group.name}
+            facts={[
+              ['Appointment pay', formatMoney(totals?.appointmentsMonth ?? 0)],
+              ['Appointments', formatCount(totals?.appointments ?? 0)],
+              ['Doctors with payments', formatCount(doctors.length)],
+            ]}
           />
         </div>
         {doctors.length ? (
-          <div className="mt-3 border-t pt-2">
+          <div className="mt-2 border-t pt-2">
             {doctors.map((d) => (
               <DoctorBar key={d.doctorId} doctor={d} max={max} />
             ))}
