@@ -9,9 +9,7 @@ const NON_CLINIC_BRANCH_CODES = new Set(['ALC']);
 export function selectableBranchOptions<T extends { kind: string; code: string }>(
   options: readonly T[] | undefined,
 ): T[] {
-  return (options ?? []).filter(
-    (b) => b.kind !== 'warehouse' && !NON_CLINIC_BRANCH_CODES.has(b.code),
-  );
+  return (options ?? []).filter((b) => b.kind !== 'warehouse' && !NON_CLINIC_BRANCH_CODES.has(b.code));
 }
 
 export function useCurrentBranch() {
@@ -34,6 +32,12 @@ export function useOnlineSalesAllowed() {
 
 export function useInWarehouse() {
   return useBranchKind() === 'warehouse';
+}
+
+export function useSeesEveryBranchSale() {
+  const { me } = useAuth();
+  const inWarehouse = useInWarehouse();
+  return inWarehouse || me?.role === 'payment_approver';
 }
 
 export function useInDispatch() {

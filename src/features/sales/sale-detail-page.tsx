@@ -61,7 +61,7 @@ import {
 } from '@redux/features/sales';
 import { SALE_TYPE_LABELS } from './constants';
 import { DeliveryBadge, useOrderActions } from './delivery-actions';
-import { useCanChangeSale } from './sales-page';
+import { useCanApproveSale, useCanChangeSale } from './sales-page';
 
 type Item = Sale['items'][number];
 
@@ -341,6 +341,7 @@ export function SaleDetailPage() {
   const { can } = useAuth();
   const inDispatch = useInDispatch();
   const canChange = useCanChangeSale();
+  const canApproveSale = useCanApproveSale();
   const sale = salesApi.useDetail(id);
   const returns = useReturns(
     { saleId: id, pageSize: 50 },
@@ -360,7 +361,7 @@ export function SaleDetailPage() {
   const s = sale.data;
   const editable = canChange(s, 'update');
   const online = s.saleType === 'online';
-  const canApprove = can('salePayments.update') && s.deliveryStatus !== 'cancelled';
+  const canApprove = canApproveSale(s.branchId) && s.deliveryStatus !== 'cancelled';
   const waiting = (s.payments ?? []).filter((p) => !p.approvedAt);
 
   const openPayment = (entry: SalePayment | null) => {

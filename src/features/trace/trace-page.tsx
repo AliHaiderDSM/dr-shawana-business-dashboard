@@ -13,6 +13,8 @@ import { ROLE_LABELS } from '@/features/staff/constants';
 import { ApiError } from '@/lib/api/client';
 import { useTrace } from '@redux/features/trace';
 import type { Role, Schemas } from '@/lib/api/types';
+import { useSeesEveryBranchSale } from '@/lib/auth/branches';
+import { branchStore } from '@/lib/auth/session';
 import { formatDateTime } from '@/lib/format';
 
 type Trace = Schemas['Trace'];
@@ -121,6 +123,11 @@ export function TracePage() {
   const [search, setSearch] = useState(number);
   const trace = useTrace(number);
   const t = trace.currentData;
+  const everyBranchSale = useSeesEveryBranchSale();
+  const open = (found: Trace) => {
+    if (found.kind === 'sale' && everyBranchSale) branchStore.setViewBranch(found.branch.id);
+    void navigate(openPath(found));
+  };
 
   return (
     <>
@@ -129,7 +136,7 @@ export function TracePage() {
         description="Type any number: invoice, return, stock request, transfer, discount request or write-off. You see its details, what it is linked to and every step with who did it."
         actions={
           t ? (
-            <Button variant="outline" onClick={() => void navigate(openPath(t))}>
+            <Button variant="outline" onClick={() => open(t)}>
               Open
               <ArrowUpRight />
             </Button>

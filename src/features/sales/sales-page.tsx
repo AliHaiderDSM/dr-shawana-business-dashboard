@@ -1,6 +1,6 @@
 import { getRegion } from '@/lib/region';
 import { productsApi } from '@redux/features/catalog';
-import { useBranchOptions, useInWarehouse } from '@/lib/auth/branches';
+import { useBranchOptions, useSeesEveryBranchSale } from '@/lib/auth/branches';
 import type { ColumnDef } from '@tanstack/react-table';
 import {
   Ban,
@@ -69,16 +69,23 @@ export function useCanChangeSale() {
     can(`sales.${action}`) && (!OWN_ONLY.has(me?.role ?? '') || sale.createdBy === me?.profile.id);
 }
 
+export function useCanApproveSale() {
+  const { me, can, isSuperAdmin } = useAuth();
+  return (branchId: string | undefined) =>
+    can('salePayments.update') && (isSuperAdmin || !branchId || branchId === me?.profile.branchId);
+}
+
 export function SalesPage() {
   const navigate = useNavigate();
   const { me, can } = useAuth();
   const canSeeDeleted = me?.role === 'branch_admin' || me?.role === 'super_admin';
   const canChange = useCanChangeSale();
-  const inWarehouse = useInWarehouse();
-  const branches = useBranchOptions(inWarehouse);
+  const everyBranch = useSeesEveryBranchSale();
+  const canApprove = useCanApproveSale();
+  const branches = useBranchOptions(everyBranch);
   const products = productsApi.useOptions();
   const open = (sale: SaleListItem, path = `/sales/${sale.id}`) => {
-    if (inWarehouse && sale.branch) branchStore.setViewBranch(sale.branch.id);
+    if (everyBranch && sale.branch) branchStore.setViewBranch(sale.branch.id);
     void navigate(path);
   };
   const list = useListState({ defaultSort: '-invoiceSeq' });
@@ -133,7 +140,7 @@ export function SalesPage() {
       meta: { sortKey: 'invoiceSeq', hideable: false },
       cell: ({ row }) => <TraceNumber number={row.original.invoiceNo} />,
     },
-    ...(inWarehouse
+    ...(everyBranch
       ? [
           {
             id: 'branch',
@@ -384,7 +391,7 @@ export function SalesPage() {
                     hidden:
                       s.paymentStatus !== 'awaiting_approval' ||
                       s.deliveryStatus === 'cancelled' ||
-                      !can('salePayments.update'),
+                      !canApprove(s.branch?.id),
                     onSelect: () =>
                       approve({ id: s.id })
                         .unwrap()
@@ -455,7 +462,7 @@ export function SalesPage() {
     <>
       <PageHeader
         title="Sales"
-        description={`Every sale in ${inWarehouse ? 'every' : 'this'} branch. Totals cover all matching sales, not just this page.`}
+        description={`Every sale in ${everyBranch ? 'every' : 'this'} branch. Totals cover all matching sales, not just this page.`}
         actions={
           <>
             {canSeeDeleted ? (
@@ -625,7 +632,7 @@ export function SalesPage() {
           <>
             <DateRangeFilter list={list} placeholder="Sale date" />
             <DateRangeFilter list={list} fromKey="enteredFrom" toKey="enteredTo" placeholder="Entered on" />
-            {inWarehouse ? (
+            {everyBranch ? (
               <FilterSelect
                 list={list}
                 name="branchId"
