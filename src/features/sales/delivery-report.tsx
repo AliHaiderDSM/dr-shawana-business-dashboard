@@ -130,15 +130,9 @@ const branchColumn: ColumnDef<DeliverySlip, unknown> = {
   cell: ({ row }) => <span className="whitespace-nowrap">{row.original.branch?.name ?? '—'}</span>,
 };
 
-export const slipQuery = (order: { invoiceNo: string; date: string }): DeliverySlipsQuery => {
-  const seq = Number(order.invoiceNo.split('-').pop());
-  return { saleType: 'online', from: order.date, to: order.date, invoiceFrom: seq, invoiceTo: seq };
-};
+export const slipQuery = (order: { id: string }): DeliverySlipsQuery => ({ saleIds: order.id });
 
-export const slipPrintPath = (order: { invoiceNo: string; date: string }) => {
-  const query = slipQuery(order);
-  return `/print/delivery-slips?saleType=online&from=${query.from}&to=${query.to}&invoiceFrom=${query.invoiceFrom}&invoiceTo=${query.invoiceTo}`;
-};
+export const slipPrintPath = (order: { id: string }) => `/print/delivery-slips?saleIds=${order.id}`;
 
 function SlipRule() {
   return (
@@ -261,7 +255,7 @@ export function DeliveryReportPage() {
     <>
       <PageHeader
         title="Delivery report"
-        description="All dates until you pick a range, newest order number first. Booking date: orders by the day they were booked. Dispatch / hand-over date: online orders by the day they were sent, and office sales by their sale day (handed over at the counter). Prints two slips per A4 page."
+        description="All dates until you pick a range, newest order first. Booking date: orders by the day they were booked. Dispatch / hand-over date: online orders by the day they were sent, and office sales by their sale day (handed over at the counter). Prints two slips per A4 page."
         actions={
           <Button
             disabled={rows.length === 0}
