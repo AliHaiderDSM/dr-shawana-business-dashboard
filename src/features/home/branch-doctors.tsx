@@ -17,6 +17,7 @@ type DoctorFigures = BranchGroup['doctors'][number];
 
 const SALES_BAR = 'bg-chart-1';
 const APPOINTMENT_BAR = 'bg-chart-2';
+const DOCTOR_SALES_BAR = 'bg-chart-3';
 const ROW = 'grid grid-cols-[8.5rem_minmax(0,1fr)_6rem] items-center gap-x-3';
 const SCALE_STEPS = [1, 1.5, 2, 2.5, 3, 4, 5, 6, 8, 10];
 
@@ -26,39 +27,50 @@ function scaleMax(values: number[]) {
   return (SCALE_STEPS.find((step) => step * unit >= highest) ?? 10) * unit;
 }
 
-function AmountBar({
+interface Measure {
+  value: number;
+  bar: string;
+}
+
+function AmountBars({
   label,
-  value,
+  measures,
   max,
-  bar,
   thin = false,
 }: {
   label: ReactNode;
-  value: number;
+  measures: Measure[];
   max: number;
-  bar: string;
   thin?: boolean;
 }) {
-  const width = Math.min(100, Math.max(0, (value / max) * 100));
   return (
     <div className={ROW}>
       <span className={cn('truncate text-left text-xs', thin ? 'text-muted-foreground' : 'font-medium')}>
         {label}
       </span>
-      <span className={cn('block overflow-hidden rounded-sm bg-muted', thin ? 'h-2' : 'h-3')}>
-        <span
-          className={cn('block h-full rounded-r-sm transition-[width] duration-500', bar)}
-          style={{ width: `${width}%`, minWidth: value > 0 ? 3 : 0 }}
-        />
-      </span>
-      <span
-        className={cn(
-          'text-right text-xs tabular-nums',
-          thin ? 'text-muted-foreground' : 'font-semibold',
-          value === 0 && 'font-normal text-muted-foreground',
-        )}
-      >
-        {formatMoney(value)}
+      <span className="col-span-2 space-y-1">
+        {measures.map(({ value, bar }) => (
+          <span key={bar} className="grid grid-cols-[minmax(0,1fr)_6rem] items-center gap-x-3">
+            <span className={cn('block overflow-hidden rounded-sm bg-muted', thin ? 'h-2' : 'h-3')}>
+              <span
+                className={cn('block h-full rounded-r-sm transition-[width] duration-500', bar)}
+                style={{
+                  width: `${Math.min(100, Math.max(0, (value / max) * 100))}%`,
+                  minWidth: value > 0 ? 3 : 0,
+                }}
+              />
+            </span>
+            <span
+              className={cn(
+                'text-right text-xs tabular-nums',
+                thin ? 'text-muted-foreground' : 'font-semibold',
+                value === 0 && 'font-normal text-muted-foreground',
+              )}
+            >
+              {formatMoney(value)}
+            </span>
+          </span>
+        ))}
       </span>
     </div>
   );
@@ -77,7 +89,7 @@ function HoverBar({
   title,
   facts,
   ...bar
-}: ComponentProps<typeof AmountBar> & { title: string; facts: [label: string, value: string][] }) {
+}: ComponentProps<typeof AmountBars> & { title: string; facts: [label: string, value: string][] }) {
   return (
     <Tooltip delayDuration={0} disableHoverableContent>
       <TooltipTrigger asChild>
@@ -85,7 +97,7 @@ function HoverBar({
           type="button"
           className="-mx-2 block w-[calc(100%+1rem)] cursor-default rounded-md px-2 py-1.5 transition-colors hover:bg-muted/60 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
         >
-          <AmountBar {...bar} />
+          <AmountBars {...bar} />
         </button>
       </TooltipTrigger>
       <TooltipContent
@@ -106,15 +118,19 @@ function DoctorBar({ doctor, max }: { doctor: DoctorFigures; max: number }) {
   return (
     <HoverBar
       label={doctor.doctor}
-      value={Number(doctor.revenue)}
+      measures={[
+        { value: Number(doctor.officeSales ?? 0), bar: DOCTOR_SALES_BAR },
+        { value: Number(doctor.revenue), bar: APPOINTMENT_BAR },
+      ]}
       max={max}
-      bar={APPOINTMENT_BAR}
       thin
       title={doctor.doctor}
       facts={[
+        ['Office sales', formatMoney(doctor.officeSales ?? 0)],
+        ['Online sales', formatMoney(doctor.onlineSales ?? 0)],
         ['Appointment pay', formatMoney(doctor.revenue)],
         ['Appointments', formatCount(doctor.appointments)],
-        ['Sales to their patients', formatMoney(doctor.patientSales)],
+        ['All bills, paid or not', formatMoney(doctor.patientSales)],
         [`Commission (${Number(doctor.commissionPercent)}%)`, formatMoney(doctor.commission)],
       ]}
     />
@@ -165,6 +181,8 @@ function BranchCard({
   max: number;
 }) {
   const doctors = paidDoctors(group);
+  const officeSales = Number(totals?.officeSalesMonth ?? 0);
+  const appointmentPay = Number(totals?.appointmentsMonth ?? 0);
   return (
     <section className="flex flex-col rounded-xl border bg-card shadow-xs">
       <header className="flex items-center gap-3 px-5 pt-4 pb-3">
@@ -180,9 +198,8 @@ function BranchCard({
         <div>
           <HoverBar
             label="Office sales"
-            value={Number(totals?.officeSalesMonth ?? 0)}
+            measures={[{ value: officeSales, bar: SALES_BAR }]}
             max={max}
-            bar={SALES_BAR}
             title={group.name}
             facts={[
               ['Office sales', formatMoney(totals?.officeSalesMonth ?? 0)],
@@ -192,9 +209,8 @@ function BranchCard({
           />
           <HoverBar
             label="Appointment pay"
-            value={Number(totals?.appointmentsMonth ?? 0)}
+            measures={[{ value: appointmentPay, bar: APPOINTMENT_BAR }]}
             max={max}
-            bar={APPOINTMENT_BAR}
             title={group.name}
             facts={[
               ['Appointment pay', formatMoney(totals?.appointmentsMonth ?? 0)],
@@ -202,6 +218,10 @@ function BranchCard({
               ['Doctors with payments', formatCount(doctors.length)],
             ]}
           />
+          <div className="mt-1 flex justify-between gap-3 border-t pt-2 text-sm font-semibold">
+            <span>Total</span>
+            <span className="tabular-nums">{formatMoney(officeSales + appointmentPay)}</span>
+          </div>
         </div>
         {doctors.length ? (
           <div className="mt-2 border-t pt-2">
@@ -250,7 +270,7 @@ export function BranchDoctors({
       return [
         Number(totals?.officeSalesMonth ?? 0),
         Number(totals?.appointmentsMonth ?? 0),
-        ...g.doctors.map((d) => Number(d.revenue)),
+        ...paidDoctors(g).flatMap((d) => [Number(d.revenue), Number(d.officeSales ?? 0)]),
       ];
     }),
   );
@@ -269,6 +289,7 @@ export function BranchDoctors({
           <div className="flex items-center gap-4 text-xs text-muted-foreground">
             <LegendItem bar={SALES_BAR} label="Office sales" />
             <LegendItem bar={APPOINTMENT_BAR} label="Appointment pay" />
+            <LegendItem bar={DOCTOR_SALES_BAR} label="Doctor’s office sales" />
           </div>
           <MonthFilter
             month={picked ?? (isCustomPeriod(overview) ? '' : overview.month)}
