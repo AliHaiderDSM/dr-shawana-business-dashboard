@@ -43,6 +43,7 @@ export const TAG_TYPES = [
   'stock-requests',
   'suppliers',
   'trace',
+  'visiting-doctors',
 ] as const;
 
 export type TagType = (typeof TAG_TYPES)[number];

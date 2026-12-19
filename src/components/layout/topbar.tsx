@@ -40,6 +40,7 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useAuth } from '@/lib/auth/auth-context';
 import { roleLabel } from '@/features/staff/constants';
 import { initials } from '@/lib/format';
@@ -115,6 +116,25 @@ function BranchSwitcher() {
         </Command>
       </PopoverContent>
     </Popover>
+  );
+}
+
+function VisitingBranchSwitcher() {
+  const { me, activeBranchId, setBranchId } = useAuth();
+  return (
+    <Select value={activeBranchId ?? undefined} onValueChange={setBranchId}>
+      <SelectTrigger size="sm" className="h-9 max-w-64" aria-label="Switch branch">
+        <Building2 className="text-muted-foreground" />
+        <SelectValue placeholder="Choose a branch" />
+      </SelectTrigger>
+      <SelectContent>
+        {(me?.visitingBranches ?? []).map((branch) => (
+          <SelectItem key={branch.id} value={branch.id}>
+            {branch.name}
+          </SelectItem>
+        ))}
+      </SelectContent>
+    </Select>
   );
 }
 
@@ -204,6 +224,8 @@ export function Topbar({ onOpenMenu }: { onOpenMenu: () => void }) {
         {getRegion().clinic ? <LabelSearch /> : null}
         {isSuperAdmin ? (
           <BranchSwitcher />
+        ) : me?.visitingBranches?.length ? (
+          <VisitingBranchSwitcher />
         ) : me?.branch ? (
           <div className="hidden items-center gap-2 rounded-md border bg-card px-3 py-1.5 text-sm sm:flex">
             <Building2 className="size-4 text-muted-foreground" />

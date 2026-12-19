@@ -11460,6 +11460,9 @@ export interface paths {
                                 phone: string | null;
                                 /** @example 1250.50 */
                                 consultationFee: string;
+                                visiting: boolean;
+                                /** @description Current and coming stays of a visiting doctor */
+                                visits: components["schemas"]["DoctorVisit"][];
                             }[];
                         };
                     };
@@ -12772,6 +12775,7 @@ export interface paths {
                                 /** Format: uuid */
                                 branchId: string;
                                 branchCode: string;
+                                visiting: boolean;
                             }[];
                         };
                     };
@@ -24507,6 +24511,669 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/admin/visiting-doctors": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Super Admin: doctors who work in every branch, with their schedule */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Every visiting doctor with the schedule */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: components["schemas"]["VisitingDoctor"][];
+                        };
+                    };
+                };
+                /** @description Validation error */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Not authenticated */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Not allowed */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Not found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Conflict */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        /** Super Admin: let a doctor work in every branch */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": components["schemas"]["AddVisitingDoctor"];
+                };
+            };
+            responses: {
+                /** @description Every visiting doctor with the schedule */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: components["schemas"]["VisitingDoctor"][];
+                        };
+                    };
+                };
+                /** @description Validation error */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Not authenticated */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Not allowed */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Not found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Conflict */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/visiting-doctors/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Super Admin: return a doctor to their own branch only */
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Removed */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Validation error */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Not authenticated */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Not allowed */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Not found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Conflict */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/visiting-doctors/{id}/visits": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Super Admin: add a stay; physical appointments on those dates are booked only at that branch */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": components["schemas"]["DoctorVisitInput"];
+                };
+            };
+            responses: {
+                /** @description Every visiting doctor with the schedule */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: components["schemas"]["VisitingDoctor"][];
+                        };
+                    };
+                };
+                /** @description Validation error */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Not authenticated */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Not allowed */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Not found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Conflict */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/visiting-doctors/{id}/visits/{visitId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Super Admin: change a stay */
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                    visitId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": components["schemas"]["DoctorVisitInput"];
+                };
+            };
+            responses: {
+                /** @description Every visiting doctor with the schedule */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: components["schemas"]["VisitingDoctor"][];
+                        };
+                    };
+                };
+                /** @description Validation error */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Not authenticated */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Not allowed */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Not found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Conflict */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        post?: never;
+        /** Super Admin: remove a stay */
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                    visitId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Removed */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Validation error */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Not authenticated */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Not allowed */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Not found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Conflict */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/visiting-doctors/{id}/summary": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Super Admin: sales and appointments of a visiting doctor, in all and per branch */
+        get: {
+            parameters: {
+                query?: {
+                    from?: string;
+                    to?: string;
+                    branchId?: string;
+                };
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Summary */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: components["schemas"]["VisitingDoctorSummary"];
+                        };
+                    };
+                };
+                /** @description Validation error */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Not authenticated */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Not allowed */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Not found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Conflict */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/visiting-doctors/{id}/sales": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Super Admin: sales of a visiting doctor across every branch */
+        get: {
+            parameters: {
+                query?: {
+                    page?: number;
+                    pageSize?: number;
+                    search?: string;
+                    sort?: "date" | "-date";
+                    from?: string;
+                    to?: string;
+                    branchId?: string;
+                };
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Page */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: components["schemas"]["VisitingDoctorSale"][];
+                            meta: components["schemas"]["PageMeta"];
+                        };
+                    };
+                };
+                /** @description Validation error */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Not authenticated */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Not allowed */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Not found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Conflict */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/branch/patients/{id}/treatment-plans": {
         parameters: {
             query?: never;
@@ -27791,6 +28458,101 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/branch/sales/doctors": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Doctors who can be saved on a sale, and the one the customer saw last */
+        get: {
+            parameters: {
+                query?: {
+                    patientId?: string;
+                    branchId?: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Doctors */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: {
+                                doctors: {
+                                    /** Format: uuid */
+                                    id: string;
+                                    name: string;
+                                    visiting: boolean;
+                                }[];
+                                /** Format: uuid */
+                                suggestedDoctorId: string | null;
+                            };
+                        };
+                    };
+                };
+                /** @description Validation error */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Not authenticated */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Not allowed */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Not found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Conflict */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/branch/sales": {
         parameters: {
             query?: never;
@@ -27862,6 +28624,13 @@ export interface paths {
                                     patientNo: number;
                                     name: string;
                                     phone: string;
+                                } | null;
+                                /** Format: uuid */
+                                doctorId: string | null;
+                                doctor: {
+                                    /** Format: uuid */
+                                    id: string;
+                                    name: string;
                                 } | null;
                                 patientCity: string | null;
                                 /** @enum {string} */
@@ -36381,7 +37150,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Doctor sale report: sales of patients who had an appointment with the doctor, with the doctor commission. Add format=csv to download. super_admin without branchId gets every branch with a branch breakdown. */
+        /** Doctor sale report: sales saved with the doctor (older sales: of patients who had an appointment with the doctor) and the commission; visiting doctors earn none. Add format=csv to download. super_admin without branchId gets every branch with a branch breakdown. */
         get: {
             parameters: {
                 query?: {
@@ -37708,6 +38477,13 @@ export interface components {
                 kind: "branch" | "warehouse" | "dispatch";
                 onlineSales: boolean;
             } | null;
+            /** @description Branches a visiting doctor can open; empty for everyone else */
+            visitingBranches: {
+                /** Format: uuid */
+                id: string;
+                name: string;
+                code: string;
+            }[];
             permissions: string[];
             /** @description Where this installation runs: currency, time zone and phone format */
             region: {
@@ -39286,6 +40062,23 @@ export interface components {
             /** @enum {string} */
             status?: "active" | "inactive";
         };
+        DoctorVisit: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            doctorId: string;
+            /** Format: uuid */
+            branchId: string;
+            branchCode: string;
+            branchName: string;
+            /** Format: date */
+            from: string;
+            /**
+             * Format: date
+             * @description null: until further notice
+             */
+            to: string | null;
+        };
         Doctor: {
             /** Format: uuid */
             id: string;
@@ -39300,6 +40093,8 @@ export interface components {
             /** @example 1250.50 */
             consultationFee: string;
             commissionPercent: string;
+            /** @description true: works in every branch */
+            visiting: boolean;
             /** @enum {string} */
             status: "active" | "inactive";
             hasSignature: boolean;
@@ -41482,6 +42277,153 @@ export interface components {
                 };
             };
         };
+        AddVisitingDoctor: {
+            /** Format: uuid */
+            doctorId: string;
+        };
+        DoctorVisitInput: {
+            /** Format: uuid */
+            branchId: string;
+            /**
+             * Format: date
+             * @example 2026-09-30
+             */
+            from: string;
+            /**
+             * Format: date
+             * @description null: until further notice
+             * @example 2026-09-30
+             */
+            to: string | null;
+        };
+        VisitingDoctor: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            phone: string | null;
+            /** @enum {string} */
+            status: "active" | "inactive";
+            homeBranch: string;
+            currentVisit: {
+                /** Format: uuid */
+                id: string;
+                /** Format: uuid */
+                doctorId: string;
+                /** Format: uuid */
+                branchId: string;
+                branchCode: string;
+                branchName: string;
+                /** Format: date */
+                from: string;
+                /**
+                 * Format: date
+                 * @description null: until further notice
+                 */
+                to: string | null;
+            } | null;
+            visits: components["schemas"]["DoctorVisit"][];
+        };
+        VisitingDoctorSummary: {
+            period: {
+                /** Format: date */
+                from: string;
+                /** Format: date */
+                to: string;
+            };
+            /** Format: uuid */
+            doctorId: string;
+            doctor: string;
+            currentVisit: {
+                /** Format: uuid */
+                id: string;
+                /** Format: uuid */
+                doctorId: string;
+                /** Format: uuid */
+                branchId: string;
+                branchCode: string;
+                branchName: string;
+                /** Format: date */
+                from: string;
+                /**
+                 * Format: date
+                 * @description null: until further notice
+                 */
+                to: string | null;
+            } | null;
+            totals: {
+                /**
+                 * @description Money received on sales in the period, less refunds
+                 * @example 1250.50
+                 */
+                sales: string;
+                /** @example 1250.50 */
+                officeSales: string;
+                /** @example 1250.50 */
+                onlineSales: string;
+                /**
+                 * @description Part of sales where no doctor was saved; counted because the patient had an appointment with this doctor
+                 * @example 1250.50
+                 */
+                estimatedSales: string;
+                /** @example 1250.50 */
+                appointmentPayments: string;
+                appointments: number;
+                salesCount: number;
+            };
+            branches: {
+                /** Format: uuid */
+                branchId: string;
+                branch: string;
+                branchName: string;
+                /**
+                 * @description Money received on sales in the period, less refunds
+                 * @example 1250.50
+                 */
+                sales: string;
+                /** @example 1250.50 */
+                officeSales: string;
+                /** @example 1250.50 */
+                onlineSales: string;
+                /**
+                 * @description Part of sales where no doctor was saved; counted because the patient had an appointment with this doctor
+                 * @example 1250.50
+                 */
+                estimatedSales: string;
+                /** @example 1250.50 */
+                appointmentPayments: string;
+                appointments: number;
+                salesCount: number;
+                active: boolean;
+            }[];
+        };
+        VisitingDoctorSale: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            branchId: string;
+            branchCode: string;
+            branchName: string;
+            invoiceNo: string;
+            /** Format: date */
+            date: string;
+            /** @enum {string} */
+            saleType: "office" | "online";
+            /** Format: uuid */
+            patientId: string;
+            patientNo: number;
+            patient: string;
+            phone: string | null;
+            /** @example 1250.50 */
+            total: string;
+            /** @example 1250.50 */
+            received: string;
+            /** @example 1250.50 */
+            remaining: string;
+            /** @enum {string} */
+            paymentStatus: "unpaid" | "partial" | "paid" | "awaiting_approval";
+            /** @description true: no doctor was saved on the sale; counted because the patient saw this doctor */
+            estimated: boolean;
+        };
         AddBloodWork: {
             /** Format: uuid */
             consultationId?: string | null;
@@ -42497,6 +43439,11 @@ export interface components {
                 address?: string | null;
             };
             /**
+             * Format: uuid
+             * @description The doctor who made the sale; null when no doctor was involved
+             */
+            doctorId?: string | null;
+            /**
              * Format: date
              * @example 2026-09-30
              */
@@ -42540,6 +43487,11 @@ export interface components {
         UpdateSale: {
             /** Format: uuid */
             patientId?: string;
+            /**
+             * Format: uuid
+             * @description The doctor who made the sale; null when no doctor was involved
+             */
+            doctorId?: string | null;
             /**
              * Format: date
              * @example 2026-09-30
@@ -42677,6 +43629,13 @@ export interface components {
                 patientNo: number;
                 name: string;
                 phone: string;
+            } | null;
+            /** Format: uuid */
+            doctorId: string | null;
+            doctor: {
+                /** Format: uuid */
+                id: string;
+                name: string;
             } | null;
             patientCity: string | null;
             /** @enum {string} */

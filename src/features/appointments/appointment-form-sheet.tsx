@@ -238,7 +238,9 @@ export function AppointmentFormSheet({
       isRepeat: Boolean(defaults?.repeatOf),
       repeatOfId: defaults?.repeatOf?.id ?? '',
       discount:
-        appointment && Number(appointment.discountAmount) > 0 ? String(Number(appointment.discountAmount)) : '',
+        appointment && Number(appointment.discountAmount) > 0
+          ? String(Number(appointment.discountAmount))
+          : '',
       discountRequestId: '',
     },
     resetOptions: { keepDirtyValues: true },
@@ -301,9 +303,14 @@ export function AppointmentFormSheet({
     })),
   ];
   const doctorFee = doctors.data?.find((d) => d.id === doctorId)?.consultationFee ?? '';
+  const stay = shifting
+    ? undefined
+    : doctors.data
+        ?.find((d) => d.id === doctorId)
+        ?.visits.find((v) => v.from <= date && (!v.to || v.to >= date));
   const doctorOptions = shifting
     ? (shiftDoctors.data ?? [])
-        .filter((d) => d.branchId === shiftBranchId)
+        .filter((d) => d.branchId === shiftBranchId || d.visiting)
         .map((d) => ({ value: d.id, label: d.name }))
     : (doctors.data ?? []).map((d) => ({ value: d.id, label: d.name }));
   const [feeValue, paymentValues] = useWatch({ control: form.control, name: ['fee', 'payments'] });
@@ -488,9 +495,7 @@ export function AppointmentFormSheet({
               : 'Book appointment'
         }
         description={
-          chosenBranchName
-            && `For ${chosenBranchName}: its doctors, time slots and account sheets.`
-        
+          chosenBranchName && `For ${chosenBranchName}: its doctors, time slots and account sheets.`
         }
         onSubmit={submit}
         submitting={bookState.isLoading || updateState.isLoading || savePaymentState.isLoading}
@@ -679,6 +684,13 @@ export function AppointmentFormSheet({
             />
             <TextField control={form.control} name="date" label="Date" type="date" required />
           </FieldRow>
+          {stay ? (
+            <p className="rounded-lg border border-info/30 bg-info-soft px-3 py-2 text-sm text-info-soft-foreground">
+              In {stay.branchName} from {formatDate(stay.from)}{' '}
+              {stay.to ? `to ${formatDate(stay.to)}` : 'until further notice'}. A physical visit on this date
+              can be booked only in {stay.branchName}; an online one from any branch.
+            </p>
+          ) : null}
           {shifting ? null : (
             <DoctorSlots doctorId={doctorId || null} date={date} excludeId={appointment?.id} />
           )}
@@ -868,9 +880,7 @@ export function AppointmentFormSheet({
                 onClick={() =>
                   payments.append(
                     emptyPayment(
-                      payments.fields.length === 0
-                        ? String(Math.max(netFee - paidNow, 0) || '')
-                        : '',
+                      payments.fields.length === 0 ? String(Math.max(netFee - paidNow, 0) || '') : '',
                     ),
                   )
                 }
@@ -883,9 +893,7 @@ export function AppointmentFormSheet({
         ) : null}
 
         {repeatVisit || shifting ? null : (
-          <FormSection
-            title="Discount"
-          >
+          <FormSection title="Discount">
             <MoneyField
               control={form.control}
               name="discount"

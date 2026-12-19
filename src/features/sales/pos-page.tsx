@@ -50,7 +50,13 @@ import { getRegion } from '@/lib/region';
 import { formatDate, formatMoney, formatQuantity, isoDate } from '@/lib/format';
 import { cn } from '@/lib/utils';
 import { optionalText } from '@/lib/validation';
-import { salesApi, useCreateSaleMutation, type Sale, type SaleInput } from '@redux/features/sales';
+import {
+  salesApi,
+  useCreateSaleMutation,
+  useGetSaleDoctorsQuery,
+  type Sale,
+  type SaleInput,
+} from '@redux/features/sales';
 import { PosCatalog, type CatalogPick } from './pos-catalog';
 import { BillPreviewDialog } from './bill-preview-dialog';
 import { useAskDiscountMutation, useDiscountRequests } from '@redux/features/discount-requests';
@@ -217,6 +223,8 @@ function Totals({ values, deliveryCharge }: { values: Values; deliveryCharge: nu
   );
 }
 
+const NEW_CUSTOMER = 'new';
+
 function PosForm({ sale }: { sale?: Sale }) {
   const navigate = useNavigate();
   const { can, isSuperAdmin } = useAuth();
@@ -241,6 +249,18 @@ function PosForm({ sale }: { sale?: Sale }) {
   const lines = useFieldArray({ control: form.control, name: 'items' });
   const payments = useFieldArray({ control: form.control, name: 'payments' });
   const values = useWatch({ control: form.control }) as Values;
+  const customerKey = values.patientMode === 'existing' ? values.patientId : NEW_CUSTOMER;
+  const saleDoctors = useGetSaleDoctorsQuery(
+    (values.patientMode === 'existing' && values.patientId) || null,
+    { skip: !getRegion().clinic },
+  );
+  const [pickedDoctor, setPickedDoctor] = useState<{ customer: string; doctorId: string | null } | null>(
+    null,
+  );
+  const doctorPicked = pickedDoctor !== null && (editing || pickedDoctor.customer === customerKey);
+  const suggestedDoctorId = sale ? sale.doctorId : (saleDoctors.currentData?.suggestedDoctorId ?? null);
+  const doctorId = doctorPicked ? pickedDoctor.doctorId : suggestedDoctorId;
+  const doctorChoice = doctorPicked || (!sale && saleDoctors.currentData) ? { doctorId } : {};
   const customerOf = () =>
     values.patientMode === 'existing'
       ? values.patientId
@@ -464,6 +484,7 @@ function PosForm({ sale }: { sale?: Sale }) {
         id: sale.id,
         body: {
           patientId: v.patientId,
+          ...doctorChoice,
           date: v.date,
           saleType: v.saleType,
           ...(v.city ? { city: v.city } : {}),
@@ -487,6 +508,7 @@ function PosForm({ sale }: { sale?: Sale }) {
       ...(v.patientMode === 'existing'
         ? { patientId: v.patientId }
         : { patient: toPatientInput(patientFieldsSchema.parse(v.patient)) }),
+      ...doctorChoice,
       date: v.date,
       saleType: v.saleType,
       ...(v.city ? { city: v.city } : {}),
@@ -635,6 +657,9 @@ function PosForm({ sale }: { sale?: Sale }) {
                         .then(({ data }) => {
                           form.setValue('patientMode', 'existing');
                           form.setValue('patientId', data.id, { shouldValidate: true });
+                          setPickedDoctor((picked) =>
+                            picked?.customer === NEW_CUSTOMER ? { ...picked, customer: data.id } : picked,
+                          );
                           form.setValue('patient', patientDefaults());
                           setPatientLabel(`${data.name} · ${data.phone}`);
                           if (data.city && !cityEdited.current) form.setValue('city', data.city);
@@ -649,6 +674,26 @@ function PosForm({ sale }: { sale?: Sale }) {
                 </div>
               </div>
             )}
+            {getRegion().clinic ? (
+              <div className="space-y-1.5">
+                <div className="text-sm font-medium">Doctor</div>
+                <Combobox
+                  value={doctorId}
+                  onChange={(value) => setPickedDoctor({ customer: customerKey, doctorId: value ?? null })}
+                  selectedLabel={sale?.doctor?.id === doctorId ? sale?.doctor?.name : undefined}
+                  loading={saleDoctors.isLoading}
+                  clearable
+                  placeholder="No doctor"
+                  aria-label="Doctor"
+                  options={(saleDoctors.data?.doctors ?? []).map((d) => ({ value: d.id, label: d.name }))}
+                />
+                <p className="text-xs text-muted-foreground">
+                  {!doctorPicked && !sale && doctorId
+                    ? 'From the customer’s last appointment. Change it if another doctor made this sale.'
+                    : 'The sale counts for this doctor in the reports.'}
+                </p>
+              </div>
+            ) : null}
             {sale ? (
               <div className="space-y-1">
                 <div className="text-sm font-medium">Sale type</div>

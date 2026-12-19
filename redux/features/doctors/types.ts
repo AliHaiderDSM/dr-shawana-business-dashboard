@@ -9,6 +9,8 @@ export interface DoctorOption {
   name: string;
   phone: string | null;
   consultationFee: string;
+  visiting: boolean;
+  visits: Schemas['DoctorVisit'][];
 }
 
 export type AllBranchesDoctorOption = ClinicGetResponse<'/admin/doctors/options'>['data'][number];

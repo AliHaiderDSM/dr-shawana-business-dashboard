@@ -21,6 +21,7 @@ import type {
   RemoveSalePaymentArgs,
   Sale,
   SaleBatchOption,
+  SaleDoctors,
   SaleInput,
   SalePaymentProofArgs,
   SalesListResult,
@@ -229,6 +230,15 @@ export const salesEndpointsApi = baseApi.injectEndpoints({
         fromApi<SaleBatchOption[]>(() => unwrap(api.GET('/branch/sales/batches')).then((r) => r.data)),
       providesTags: ['sales'],
     }),
+    getSaleDoctors: build.query<SaleDoctors, string | null>({
+      queryFn: (patientId) =>
+        fromApi<SaleDoctors>(() =>
+          unwrap(
+            api.GET('/branch/sales/doctors', { params: { query: patientId ? { patientId } : {} } }),
+          ).then((r) => r.data),
+        ),
+      providesTags: ['doctors', 'appointments'],
+    }),
     getSaleCities: build.query<string[], void>({
       queryFn: () => fromApi<string[]>(() => unwrap(api.GET('/branch/sales/cities')).then((r) => r.data)),
       providesTags: ['sales'],
@@ -259,6 +269,7 @@ export const {
   useGetGdnStockQuery,
   useGetSaleBatchesQuery,
   useGetSaleCitiesQuery,
+  useGetSaleDoctorsQuery,
 } = salesEndpointsApi;
 
 export function useSales(query: Record<string, unknown>) {

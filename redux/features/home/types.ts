@@ -1,3 +1,4 @@
+import type { VisitingDoctorFigures } from '@redux/features/visiting-doctors';
 interface PeriodAmount {
   count?: number;
   amount?: string;
@@ -35,7 +36,9 @@ export interface DashboardData {
     officeSalesMonth: string;
     onlineSalesMonth: string;
     appointmentsMonth: string;
+    appointments: number;
   }[];
+  visitingDoctors?: VisitingDoctorFigures[];
   onlineSales?: { name: string; code: string; amount: string };
   doctorsByBranch?: {
     branch: string;

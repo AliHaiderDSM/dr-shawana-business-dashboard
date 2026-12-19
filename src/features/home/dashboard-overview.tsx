@@ -1,4 +1,5 @@
 import {
+  ArrowRight,
   CalendarDays,
   PackageX,
   Plus,
@@ -56,6 +57,12 @@ import {
   useDashboard,
   type DashboardData,
 } from '@redux/features/home';
+import type { VisitingDoctorFigures } from '@redux/features/visiting-doctors';
+import {
+  CurrentStay,
+  VisitingDoctorChart,
+  VisitingDoctorTotals,
+} from '@/features/visiting-doctors/visiting-doctor-chart';
 import { isCustomPeriod, periodLabel } from './constants';
 import { BranchComparison, PendingDeliveries, StockAlerts, TopProducts } from './dashboard-insights';
 
@@ -969,8 +976,10 @@ function BranchRecordsChart({ sales, appointmentPay }: { sales: number; appointm
 function DoctorRevenue({
   groups,
   byBranch,
+  visiting,
 }: {
   groups: DoctorGroups;
+  visiting: VisitingDoctorFigures[];
   byBranch?: NonNullable<DashboardData['byBranch']>;
 }) {
   return (
@@ -979,7 +988,13 @@ function DoctorRevenue({
         const active = g.doctors.filter((d) => Number(d.revenue) > 0);
         const points = active.map((d) => ({ ...d, amount: Number(d.revenue) }));
         const branch = byBranch?.find((b) => b.branch === g.branch);
-        const appointmentsCount = g.doctors.reduce((sum, d) => sum + d.appointments, 0);
+        const appointmentsCount =
+          branch?.appointments ?? g.doctors.reduce((sum, d) => sum + d.appointments, 0);
+        const shares = visiting.flatMap((v) =>
+          v.branches
+            .filter((b) => b.branch === g.branch && b.active)
+            .map((share) => ({ ...share, doctorId: v.doctorId, doctor: v.doctor })),
+        );
         const patientSales = g.doctors.reduce((sum, d) => sum + Number(d.patientSales), 0);
         return (
           <ChartCard
@@ -1003,6 +1018,23 @@ function DoctorRevenue({
                   {points.length === 1 ? 'doctor' : 'doctors'}
                 </span>
               </div>
+              {shares.map((share) => (
+                <Link
+                  key={share.doctorId}
+                  to={`/visiting-doctors/${share.doctorId}`}
+                  className="block rounded-lg border bg-muted/40 px-3 py-2 text-xs text-muted-foreground tabular-nums transition-colors hover:bg-accent"
+                >
+                  <span className="font-semibold text-foreground">{share.doctor}</span>’s part of this branch:{' '}
+                  <span className="font-semibold text-foreground">{formatMoney(share.officeSales)}</span>{' '}
+                  office sales,{' '}
+                  <span className="font-semibold text-foreground">
+                    {formatMoney(share.appointmentPayments)}
+                  </span>{' '}
+                  appointment pay, {formatCount(share.appointments)}{' '}
+                  {share.appointments === 1 ? 'appointment' : 'appointments'}
+                  {Number(share.estimatedSales) > 0 ? ' (sales partly estimated)' : ''}
+                </Link>
+              ))}
             </div>
             {points.length ? (
               <div className="mt-4 space-y-2 border-t pt-4">
@@ -1148,6 +1180,42 @@ function TodayAppointments() {
   );
 }
 
+function VisitingDoctorCard({
+  figures,
+  label,
+  period,
+}: {
+  figures: VisitingDoctorFigures;
+  label: string;
+  period: { from?: string; to?: string };
+}) {
+  const search = new URLSearchParams(
+    Object.entries(period).filter((entry): entry is [string, string] => Boolean(entry[1])),
+  ).toString();
+  return (
+    <ChartCard
+      title={figures.doctor}
+      description={`${label}, work in every branch. Already included in each branch’s totals.`}
+      actions={
+        <div className="flex flex-wrap items-center justify-end gap-2">
+          <CurrentStay visit={figures.currentVisit} />
+          <Button asChild variant="outline" size="sm">
+            <Link to={`/visiting-doctors/${figures.doctorId}${search ? `?${search}` : ''}`}>
+              All records
+              <ArrowRight />
+            </Link>
+          </Button>
+        </div>
+      }
+    >
+      <div className="grid gap-6 xl:grid-cols-2">
+        <VisitingDoctorTotals totals={figures.totals} />
+        <VisitingDoctorChart branches={figures.branches} />
+      </div>
+    </ChartCard>
+  );
+}
+
 export function DashboardOverview() {
   const { me } = useAuth();
   const isDoctor = me?.role === 'doctor';
@@ -1249,6 +1317,14 @@ export function DashboardOverview() {
             )}
             <BranchComparison rows={data.byBranch} label={periodLabel(data)} />
           </div>
+          {(data.visitingDoctors ?? []).map((figures) => (
+            <VisitingDoctorCard
+              key={figures.doctorId}
+              figures={figures}
+              label={periodLabel(data)}
+              period={period}
+            />
+          ))}
           {data.doctorsByBranch?.length ? (
             <div className="space-y-3">
               <div>
@@ -1258,7 +1334,11 @@ export function DashboardOverview() {
                   doctor. Hover a bar for the commission on sales to their patients.
                 </p>
               </div>
-              <DoctorRevenue groups={data.doctorsByBranch} byBranch={data.byBranch} />
+              <DoctorRevenue
+                groups={data.doctorsByBranch}
+                byBranch={data.byBranch}
+                visiting={data.visitingDoctors ?? []}
+              />
             </div>
           ) : null}
         </section>

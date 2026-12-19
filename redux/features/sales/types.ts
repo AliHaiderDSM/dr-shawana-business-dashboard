@@ -1,5 +1,7 @@
+import type { ClinicGetResponse } from '@redux/features/patients/types';
 import type { PageMeta, Schemas } from '@/lib/api/types';
 
+export type SaleDoctors = ClinicGetResponse<'/branch/sales/doctors'>['data'];
 export type Sale = Schemas['Sale'];
 export type SaleListItem = Omit<Sale, 'items' | 'payments'> & {
   products: { name: string; qty: string | null }[];

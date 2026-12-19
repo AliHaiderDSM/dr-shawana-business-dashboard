@@ -236,6 +236,18 @@ export const screenRoutes: ScreenRoute[] = [
     scope: 'platform',
   },
   {
+    path: 'visiting-doctors',
+    element: page(() => import('@/features/visiting-doctors/visiting-doctors-page'), 'VisitingDoctorsPage'),
+    anyOf: ['doctors.view'],
+    scope: 'platform',
+  },
+  {
+    path: 'visiting-doctors/:id',
+    element: page(() => import('@/features/visiting-doctors/visiting-doctor-page'), 'VisitingDoctorPage'),
+    anyOf: ['doctors.view'],
+    scope: 'platform',
+  },
+  {
     path: 'patient-activity',
     element: page(() => import('@/features/patient-activity/patient-activity-page'), 'PatientActivityPage'),
     anyOf: ['patients.view'],
@@ -267,7 +279,10 @@ export const screenRoutes: ScreenRoute[] = [
   },
   {
     path: 'appointment-tags/:id',
-    element: page(() => import('@/features/appointment-tags/appointment-tag-detail-page'), 'AppointmentTagDetailPage'),
+    element: page(
+      () => import('@/features/appointment-tags/appointment-tag-detail-page'),
+      'AppointmentTagDetailPage',
+    ),
     anyOf: ['appointmentTags.view'],
     scope: 'branch',
   },

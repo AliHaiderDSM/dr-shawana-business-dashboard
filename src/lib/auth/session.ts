@@ -52,15 +52,13 @@ export const lastUserStore = {
 };
 
 let superAdmin = false;
+let visitingBranchIds: string[] = [];
 let warehouseId: string | null = null;
 
 const VIEW_BRANCH_KEY = 'dsm.viewBranch';
 const BOOKING_BRANCH_KEY = 'dsm.bookingBranch';
 let leftBookingBranch = false;
-const BOOKING_PAGES = [
-  /^\/appointments\/[^/]+(\/consultation)?$/,
-  /^\/prescriptions\/(new|[^/]+\/edit)$/,
-];
+const BOOKING_PAGES = [/^\/appointments\/[^/]+(\/consultation)?$/, /^\/prescriptions\/(new|[^/]+\/edit)$/];
 
 function booking(): { branchId: string; path: string } | null {
   try {
@@ -99,6 +97,9 @@ export const branchStore = {
   setSuperAdmin: (value: boolean) => {
     superAdmin = value;
   },
+  setVisitingBranches: (ids: string[]) => {
+    visitingBranchIds = ids;
+  },
   setWarehouse: (id: string | null) => {
     warehouseId = id;
   },
@@ -128,7 +129,10 @@ export const branchStore = {
   },
   otherBranchView: () => (superAdmin ? null : viewBranch()),
   queryValue: () => {
-    if (!superAdmin) return null;
+    if (!superAdmin) {
+      const chosen = read<string>(BRANCH_KEY);
+      return chosen && visitingBranchIds.includes(chosen) ? chosen : null;
+    }
     const viewing = viewBranch();
     if (viewing) return viewing;
     const value = read<string>(BRANCH_KEY);

@@ -69,6 +69,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }
   const isSuperAdmin = me?.role === 'super_admin';
   branchStore.setSuperAdmin(isSuperAdmin);
+  branchStore.setVisitingBranches((me?.visitingBranches ?? []).map((b) => b.id));
   const branchOptions = useGetBranchOptionsQuery(undefined, {
     skip: !isSuperAdmin,
     refetchOnMountOrArgChange: BRANCH_OPTIONS_STALE_SECONDS,
@@ -154,7 +155,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       ? effectiveBranchId === ALL_BRANCHES
         ? null
         : effectiveBranchId
-      : (me?.branch?.id ?? null);
+      : ((me?.visitingBranches ?? []).find((b) => b.id === branchId)?.id ?? me?.branch?.id ?? null);
     return {
       status,
       me,
@@ -165,8 +166,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       can,
       canAny: (list) => list.some(can),
       canBookAppointments:
-        can('appointments.create') &&
-        !(me?.role === 'doctor' && me?.profile?.canBookAppointments !== true),
+        can('appointments.create') && !(me?.role === 'doctor' && me?.profile?.canBookAppointments !== true),
       login,
       logout,
       refreshMe: () => meQuery.refetch(),
@@ -175,6 +175,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     me,
     hasSession,
     isSuperAdmin,
+    branchId,
     effectiveBranchId,
     setBranchId,
     login,

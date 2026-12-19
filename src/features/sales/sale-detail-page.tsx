@@ -640,6 +640,7 @@ export function SaleDetailPage() {
                 },
                 { label: 'Phone', value: s.patient?.phone },
                 { label: getRegion().clinic ? 'Patient city' : 'Customer city', value: s.patientCity },
+                ...(getRegion().clinic ? [{ label: 'Doctor', value: s.doctor?.name }] : []),
                 { label: 'Created', value: formatDateTime(s.createdAt) },
               ]}
             />
