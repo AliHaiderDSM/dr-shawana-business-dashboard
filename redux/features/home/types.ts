@@ -57,6 +57,11 @@ export interface DashboardData {
       officeSales?: string;
       onlineSales?: string;
     }[];
+    otherOfficeSales?: {
+      amount: string;
+      sharedAmount: string;
+      parts: { doctor: string | null; amount: string }[];
+    };
   }[];
 }
 

@@ -36,11 +36,13 @@ function AmountBars({
   label,
   measures,
   max,
+  total,
   thin = false,
 }: {
   label: ReactNode;
   measures: Measure[];
   max: number;
+  total?: number;
   thin?: boolean;
 }) {
   return (
@@ -71,6 +73,12 @@ function AmountBars({
             </span>
           </span>
         ))}
+        {total === undefined ? null : (
+          <span className="flex justify-between gap-3 text-xs font-semibold tabular-nums">
+            <span>Total</span>
+            <span>{formatMoney(total)}</span>
+          </span>
+        )}
       </span>
     </div>
   );
@@ -122,6 +130,7 @@ function DoctorBar({ doctor, max }: { doctor: DoctorFigures; max: number }) {
         { value: Number(doctor.officeSales ?? 0), bar: DOCTOR_SALES_BAR },
         { value: Number(doctor.revenue), bar: APPOINTMENT_BAR },
       ]}
+      total={Number(doctor.officeSales ?? 0) + Number(doctor.revenue)}
       max={max}
       thin
       title={doctor.doctor}
@@ -134,6 +143,29 @@ function DoctorBar({ doctor, max }: { doctor: DoctorFigures; max: number }) {
         [`Commission (${Number(doctor.commissionPercent)}%)`, formatMoney(doctor.commission)],
       ]}
     />
+  );
+}
+
+function OtherSales({ sales, max }: { sales: NonNullable<BranchGroup['otherOfficeSales']>; max: number }) {
+  const shared = Number(sales.sharedAmount);
+  return (
+    <>
+      {sales.parts.length ? (
+        <HoverBar
+          label="Other sales"
+          measures={[{ value: Number(sales.amount), bar: DOCTOR_SALES_BAR }]}
+          max={max}
+          thin
+          title="Office sales outside the doctors above"
+          facts={sales.parts.map(({ doctor, amount }) => [doctor ?? 'No doctor', formatMoney(amount)])}
+        />
+      ) : null}
+      {shared !== 0 ? (
+        <p className="pt-1 text-[11px] text-muted-foreground">
+          {formatMoney(shared)} is counted under more than one doctor, because the patient saw both.
+        </p>
+      ) : null}
+    </>
   );
 }
 
@@ -228,6 +260,7 @@ function BranchCard({
             {doctors.map((d) => (
               <DoctorBar key={d.doctorId} doctor={d} max={max} />
             ))}
+            {group.otherOfficeSales ? <OtherSales sales={group.otherOfficeSales} max={max} /> : null}
           </div>
         ) : null}
         <div className="mt-auto space-y-3 pt-2">
