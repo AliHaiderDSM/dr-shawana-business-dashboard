@@ -1,16 +1,15 @@
-import { Building2, ChevronLeft, ChevronRight, X } from 'lucide-react';
+import { Building2 } from 'lucide-react';
 import { useState, type ComponentProps, type ReactNode } from 'react';
 import { Link } from 'react-router';
 import { ErrorState } from '@/components/shared/error-state';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
-import { formatCompactMoney, formatCount, formatDate, formatMoney, isoDate } from '@/lib/format';
+import { formatCompactMoney, formatCount, formatDate, formatMoney } from '@/lib/format';
 import { cn } from '@/lib/utils';
 import { useDashboard, type DashboardData, type DashboardPeriod } from '@redux/features/home';
 import type { VisitingDoctorFigures } from '@redux/features/visiting-doctors';
-import { isCustomPeriod, periodLabel } from './constants';
+import { isCustomPeriod, monthPeriod, periodLabel } from './constants';
+import { MonthFilter } from './month-filter';
 
 type BranchGroup = NonNullable<DashboardData['doctorsByBranch']>[number];
 type BranchTotals = NonNullable<DashboardData['byBranch']>[number];
@@ -25,17 +24,6 @@ function scaleMax(values: number[]) {
   const highest = Math.max(1000, ...values);
   const unit = 10 ** Math.floor(Math.log10(highest));
   return (SCALE_STEPS.find((step) => step * unit >= highest) ?? 10) * unit;
-}
-
-function shiftMonth(month: string, by: number) {
-  const [year, no] = month.split('-').map(Number);
-  return isoDate(new Date(year!, no! - 1 + by, 1)).slice(0, 7);
-}
-
-function monthPeriod(month: string, today: string): DashboardPeriod {
-  const [year, no] = month.split('-').map(Number);
-  const last = isoDate(new Date(year!, no!, 0));
-  return { from: `${month}-01`, to: last > today ? today : last };
 }
 
 function AmountBar({
@@ -230,63 +218,6 @@ function BranchCard({
         </div>
       </div>
     </section>
-  );
-}
-
-function MonthFilter({
-  month,
-  picked,
-  current,
-  onChange,
-}: {
-  month: string;
-  picked: boolean;
-  current: string;
-  onChange: (month: string | null) => void;
-}) {
-  const from = month || current;
-  return (
-    <div className="flex items-center gap-1">
-      {picked ? (
-        <Button
-          variant="ghost"
-          size="icon"
-          className="size-9"
-          aria-label="Follow the dashboard dates again"
-          title="Follow the dashboard dates again"
-          onClick={() => onChange(null)}
-        >
-          <X />
-        </Button>
-      ) : null}
-      <Button
-        variant="outline"
-        size="icon"
-        className="size-9"
-        aria-label="Previous month"
-        onClick={() => onChange(shiftMonth(from, -1))}
-      >
-        <ChevronLeft />
-      </Button>
-      <Input
-        type="month"
-        aria-label="Month"
-        className="h-9 w-40"
-        value={month}
-        max={current}
-        onChange={(e) => onChange(e.target.value && e.target.value <= current ? e.target.value : null)}
-      />
-      <Button
-        variant="outline"
-        size="icon"
-        className="size-9"
-        aria-label="Next month"
-        disabled={from >= current}
-        onClick={() => onChange(shiftMonth(from, 1))}
-      >
-        <ChevronRight />
-      </Button>
-    </div>
   );
 }
 

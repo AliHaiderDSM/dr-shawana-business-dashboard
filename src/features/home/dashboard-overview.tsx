@@ -55,6 +55,7 @@ import {
   useDailyRevenue,
   useDashboard,
   type DashboardData,
+  type DashboardPeriod,
 } from '@redux/features/home';
 import type { VisitingDoctorFigures } from '@redux/features/visiting-doctors';
 import {
@@ -63,8 +64,9 @@ import {
   VisitingDoctorTotals,
 } from '@/features/visiting-doctors/visiting-doctor-chart';
 import { BranchDoctors } from './branch-doctors';
-import { isCustomPeriod, periodLabel } from './constants';
+import { isCustomPeriod, monthPeriod, periodLabel } from './constants';
 import { BranchComparison, PendingDeliveries, StockAlerts, TopProducts } from './dashboard-insights';
+import { MonthFilter } from './month-filter';
 import { BookedToday } from './booked-today';
 
 const SERIES = {
@@ -639,7 +641,45 @@ function RevenueChart({
   );
 }
 
-function RevenueSplit({ data }: { data: DashboardData }) {
+function RevenueSplit({
+  overview,
+  year,
+  period,
+}: {
+  overview: DashboardData;
+  year: number;
+  period: DashboardPeriod;
+}) {
+  const [picked, setPicked] = useState<string | null>(null);
+  const query = useDashboard(year, picked ? monthPeriod(picked, overview.date) : period);
+  const data = query.currentData;
+  const description = picked
+    ? monthName(picked)
+    : isCustomPeriod(overview)
+      ? periodLabel(overview)
+      : `This month · ${monthName(overview.month)}`;
+
+  return (
+    <ChartCard title="Revenue split" description={description}>
+      <MonthFilter
+        month={picked ?? (isCustomPeriod(overview) ? '' : overview.month)}
+        picked={picked !== null}
+        current={overview.month}
+        onChange={setPicked}
+        className="mb-5"
+      />
+      {data ? (
+        <RevenueSplitChart data={data} />
+      ) : query.error ? (
+        <ErrorState error={query.error} onRetry={() => void query.refetch()} />
+      ) : (
+        <Skeleton className="h-80 w-full rounded-lg" />
+      )}
+    </ChartCard>
+  );
+}
+
+function RevenueSplitChart({ data }: { data: DashboardData }) {
   const slices = [
     {
       key: 'sales',
@@ -655,14 +695,7 @@ function RevenueSplit({ data }: { data: DashboardData }) {
   const total = slices.reduce((sum, s) => sum + s.value, 0);
 
   return (
-    <ChartCard
-      title="Revenue split"
-      description={
-        isCustomPeriod(data)
-          ? periodLabel(data)
-          : `This month · ${formatDate(`${data.month}-01`, 'MMMM yyyy')}`
-      }
-    >
+    <>
       <div className="relative h-56">
         <ResponsiveContainer width="100%" height="100%">
           <PieChart>
@@ -707,8 +740,15 @@ function RevenueSplit({ data }: { data: DashboardData }) {
             </span>
           </li>
         ))}
+        <li className="flex items-center gap-2 border-t pt-3 text-sm font-semibold">
+          <span>Total</span>
+          <span className="ml-auto tabular-nums">{formatMoney(total)}</span>
+          <span className="w-12 text-right text-xs font-normal text-muted-foreground tabular-nums">
+            {total > 0 ? '100%' : '—'}
+          </span>
+        </li>
       </ul>
-    </ChartCard>
+    </>
   );
 }
 
@@ -1123,14 +1163,14 @@ export function DashboardOverview() {
         <>
           <div className="grid gap-6 xl:grid-cols-3">
             <TodayAppointments />
-            {hasCharts ? <RevenueSplit data={data} /> : null}
+            {hasCharts ? <RevenueSplit overview={data} year={year} period={period} /> : null}
           </div>
           {hasCharts ? <RevenueChart data={data} year={year} years={years} onYearChange={setYear} /> : null}
         </>
       ) : hasCharts ? (
         <div className="grid gap-6 xl:grid-cols-3">
           <RevenueChart data={data} year={year} years={years} onYearChange={setYear} />
-          <RevenueSplit data={data} />
+          <RevenueSplit overview={data} year={year} period={period} />
         </div>
       ) : null}
       {insights.length ? (
