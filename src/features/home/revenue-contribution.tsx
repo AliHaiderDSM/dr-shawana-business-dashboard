@@ -317,22 +317,30 @@ function Amount({ label, value, note }: { label: string; value: number | string;
   );
 }
 
-function RevenueTotal({ data }: { data: Contribution }) {
+function RevenueTotal({ data, appointments }: { data: Contribution; appointments?: number }) {
   const parts = data.branches.flatMap((share) => share.parts);
   const office = sumParts(parts, 'officeSales');
   const online = sumParts(parts, 'onlineSales');
   const sign = 'mt-5 text-2xl text-muted-foreground';
   return (
     <div className="flex flex-wrap items-start gap-x-4 gap-y-3">
-      <Amount label="Total revenue" value={data.total} />
-      <span className={sign}>=</span>
       <Amount
         label="Sales"
         value={office + online}
         note={`Office ${formatMoney(office)} + Online ${formatMoney(online)}`}
       />
       <span className={sign}>+</span>
-      <Amount label="Appointments" value={sumParts(parts, 'appointmentPay')} />
+      <Amount
+        label="Appointments"
+        value={sumParts(parts, 'appointmentPay')}
+        note={
+          appointments === undefined
+            ? undefined
+            : `${formatCount(appointments)} ${appointments === 1 ? 'appointment' : 'appointments'}`
+        }
+      />
+      <span className={sign}>=</span>
+      <Amount label="Total revenue" value={data.total} />
     </div>
   );
 }
@@ -387,7 +395,7 @@ export function RevenueContribution({
       <div className="space-y-5 p-5">
         {contribution ? (
           <>
-            <RevenueTotal data={contribution} />
+            <RevenueTotal data={contribution} appointments={query.currentData?.appointments?.month.count} />
             <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground">
               {Object.values(KINDS).map(({ label: name, color }) => (
                 <span key={name} className="inline-flex items-center gap-1.5">
