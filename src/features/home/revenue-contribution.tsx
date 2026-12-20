@@ -103,11 +103,13 @@ function otherGroup(branches: BranchShare[]) {
   return rows.length ? groupOf(OTHER, 'Other', rows) : null;
 }
 
-function SegmentLabel({ label }: { label: string }) {
+function SegmentLabel({ value }: { value: number }) {
+  const full = formatCompactMoney(value).replace(/^\D+/, '');
+  const short = full.replace(/^\d+\.\d+(?=K)/, (number) => String(Math.round(Number(number))));
   return (
     <>
-      <span className="hidden @min-[3.5rem]:inline">{label}</span>
-      <span className="hidden @min-[2.75rem]:inline @min-[3.5rem]:hidden">{label.replace(/^\D+/, '')}</span>
+      <span className="hidden @min-[2.75rem]:inline">{full}</span>
+      <span className="hidden @min-[1.875rem]:inline @min-[2.75rem]:hidden">{short}</span>
     </>
   );
 }
@@ -198,7 +200,7 @@ function StackedBar({
               className="@container flex min-w-1 basis-0 items-center justify-center overflow-hidden text-[11px] leading-none font-semibold whitespace-nowrap text-primary-foreground tabular-nums transition-opacity hover:opacity-80"
               style={{ flexGrow: value, background: KINDS[kind].color }}
             >
-              {labelled ? <SegmentLabel label={formatCompactMoney(value)} /> : null}
+              {labelled ? <SegmentLabel value={value} /> : null}
             </span>
           </FactsTooltip>
         ))}
