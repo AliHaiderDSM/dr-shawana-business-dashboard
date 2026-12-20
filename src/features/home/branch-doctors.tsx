@@ -113,7 +113,6 @@ const billFacts = (doctor: DoctorFigures): Facts => [
     branch ? `– completed in ${branch}` : '– not completed yet',
     formatMoney(amount),
   ]),
-  [`Commission (${Number(doctor.commissionPercent)}%)`, formatMoney(doctor.commission)],
 ];
 
 function DoctorBar({ part, figures, max }: { part: ContributionPart; figures?: DoctorFigures; max: number }) {
@@ -155,6 +154,12 @@ function DoctorBar({ part, figures, max }: { part: ContributionPart; figures?: D
             <span>{total}</span>
           </span>
         </HoverFacts>
+        {figures ? (
+          <div className="flex justify-between gap-3 py-0.5 text-xs text-muted-foreground tabular-nums">
+            <span>Commission ({Number(figures.commissionPercent)}%)</span>
+            <span>{formatMoney(figures.commission)}</span>
+          </div>
+        ) : null}
       </div>
     </div>
   );
@@ -204,7 +209,6 @@ function BranchCard({
 }) {
   const doctors = parts.toSorted((a, b) => Number(b.appointmentPay) - Number(a.appointmentPay));
   const officeSales = sumParts(parts, 'officeSales');
-  const onlineSales = sumParts(parts, 'onlineSales');
   const appointmentPay = sumParts(parts, 'appointmentPay');
   return (
     <section className="flex flex-col rounded-xl border bg-card shadow-xs">
@@ -228,14 +232,6 @@ function BranchCard({
             facts={[['Office sales', formatMoney(officeSales)]]}
           />
           <HoverBar
-            label="Online sales"
-            value={onlineSales}
-            bar={ONLINE_BAR}
-            max={max}
-            title={group.name}
-            facts={[['Online sales', formatMoney(onlineSales)]]}
-          />
-          <HoverBar
             label="Appointment pay"
             value={appointmentPay}
             bar={APPOINTMENT_BAR}
@@ -248,8 +244,10 @@ function BranchCard({
             ]}
           />
           <div className="mt-1 flex justify-between gap-3 border-t pt-2 text-sm font-semibold">
-            <span>Total</span>
-            <span className="tabular-nums">{formatMoney(officeSales + onlineSales + appointmentPay)}</span>
+            <span>
+              Total <span className="text-xs font-normal text-muted-foreground">without online sales</span>
+            </span>
+            <span className="tabular-nums">{formatMoney(officeSales + appointmentPay)}</span>
           </div>
         </div>
         {doctors.length ? (
@@ -306,7 +304,7 @@ export function BranchDoctors({
       const parts = partsOf.get(g.branch) ?? [];
       return [
         sumParts(parts, 'officeSales'),
-        sumParts(parts, 'onlineSales'),
+        ...parts.map((part) => Number(part.onlineSales)),
         sumParts(parts, 'appointmentPay'),
       ];
     }),
@@ -319,7 +317,7 @@ export function BranchDoctors({
         <div>
           <h3 className="text-base font-semibold">By Branch</h3>
           <p className="mt-0.5 text-xs text-muted-foreground">
-            {label}. Sales count once fully paid and approved, online sales in the branch of the doctor. Sales
+            {label}. Sales count once fully paid and approved. Online sales are shown under each doctor. Sales
             outside these doctors are under Other in Revenue contribution. Every bar uses the same scale.
           </p>
         </div>

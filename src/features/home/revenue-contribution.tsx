@@ -195,7 +195,7 @@ function StackedBar({
         {segments.map(({ kind, value }) => (
           <FactsTooltip key={kind} title={title} facts={factsOf(kind, rows)}>
             <span
-              className="@container flex min-w-1 basis-0 items-center justify-center overflow-hidden text-[11px] font-semibold whitespace-nowrap text-primary-foreground tabular-nums transition-opacity hover:opacity-80"
+              className="@container flex min-w-1 basis-0 items-center justify-center overflow-hidden text-[11px] leading-none font-semibold whitespace-nowrap text-primary-foreground tabular-nums transition-opacity hover:opacity-80"
               style={{ flexGrow: value, background: KINDS[kind].color }}
             >
               {labelled ? <SegmentLabel label={formatCompactMoney(value)} /> : null}
@@ -243,7 +243,7 @@ function GroupRow({
             />
           </span>
         </span>
-        <StackedBar title={group.name} rows={group.rows} max={highest} className="mt-2 h-6" labelled />
+        <StackedBar title={group.name} rows={group.rows} max={highest} className="mt-2 h-4" labelled />
       </button>
       {open ? (
         <ul id={detailId} className="mt-2 space-y-4 rounded-md border px-4 py-3">
