@@ -1,0 +1,230 @@
+import { ChevronDown } from 'lucide-react';
+import { useState } from 'react';
+import { ErrorState } from '@/components/shared/error-state';
+import { Skeleton } from '@/components/ui/skeleton';
+import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
+import { formatCompactMoney, formatDate, formatMoney } from '@/lib/format';
+import { cn } from '@/lib/utils';
+import { useDashboard, type DashboardData, type DashboardPeriod } from '@redux/features/home';
+import { isCustomPeriod, monthPeriod, periodLabel } from './constants';
+import { MonthFilter } from './month-filter';
+
+type Contribution = NonNullable<DashboardData['contribution']>;
+type BranchShare = Contribution['branches'][number];
+type Part = BranchShare['parts'][number];
+type View = 'revenue' | 'percentage';
+
+const VIEWS: Record<View, string> = { revenue: 'Revenue', percentage: 'Percentage' };
+const SHADES = [100, 68, 45, 30, 20];
+const OTHER_COLOR = 'color-mix(in oklab, var(--muted-foreground) 55%, var(--card))';
+const LABEL_MIN_WIDTH = 8;
+
+const percent = (value: number, total: number, digits = 1) =>
+  total > 0 ? `${((value / total) * 100).toFixed(digits)}%` : '—';
+
+function shadedParts(parts: Part[]) {
+  const doctors = parts.filter((p) => p.doctorId);
+  const others = parts.filter((p) => !p.doctorId);
+  return [
+    ...doctors.map((part, i) => ({
+      part,
+      name: part.doctor ?? '',
+      color: `color-mix(in oklab, var(--primary) ${SHADES[i] ?? SHADES.at(-1)}%, var(--card))`,
+      text: i === 0 ? 'text-primary-foreground' : 'text-foreground',
+    })),
+    ...others.map((part) => ({
+      part,
+      name: 'No doctor',
+      color: OTHER_COLOR,
+      text: 'text-foreground',
+    })),
+  ];
+}
+
+function sourcesOf(part: Part) {
+  return [
+    ['Appointments', part.appointmentPay],
+    ['Office sales', part.officeSales],
+    ['Online sales', part.onlineSales],
+  ]
+    .filter(([, value]) => Number(value) !== 0)
+    .map(([label, value]) => `${label} ${formatMoney(value)}`)
+    .join(' · ');
+}
+
+function BranchRow({
+  share,
+  highest,
+  total,
+  view,
+  open,
+  onToggle,
+}: {
+  share: BranchShare;
+  highest: number;
+  total: number;
+  view: View;
+  open: boolean;
+  onToggle: () => void;
+}) {
+  const amount = Number(share.amount);
+  const parts = shadedParts(share.parts);
+  const detailId = `contribution-${share.branch}`;
+  return (
+    <li>
+      <button
+        type="button"
+        aria-expanded={open}
+        aria-controls={detailId}
+        onClick={onToggle}
+        className="group block w-full rounded-md text-left focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+      >
+        <span className="flex items-center justify-between gap-3 text-sm font-semibold">
+          <span className="truncate">{share.name}</span>
+          <span className="flex items-center gap-2 tabular-nums">
+            {view === 'revenue' ? formatMoney(amount) : percent(amount, total)}
+            <ChevronDown
+              className={cn('size-4 text-muted-foreground transition-transform', open && 'rotate-180')}
+            />
+          </span>
+        </span>
+        <span className="mt-2 flex h-8 gap-0.5 overflow-hidden rounded-md bg-muted transition-opacity group-hover:opacity-90">
+          {parts.map(({ part, name, color, text }) => {
+            const value = Number(part.amount);
+            const width = highest > 0 ? Math.max(0, (value / highest) * 100) : 0;
+            return width > 0 ? (
+              <span
+                key={part.doctorId ?? 'none'}
+                title={`${name}: ${formatMoney(value)}`}
+                className={cn(
+                  'flex min-w-0.5 items-center justify-center overflow-hidden text-xs font-semibold whitespace-nowrap tabular-nums',
+                  text,
+                )}
+                style={{ width: `${width}%`, background: color }}
+              >
+                {width < LABEL_MIN_WIDTH
+                  ? null
+                  : view === 'revenue'
+                    ? formatCompactMoney(value)
+                    : percent(value, total)}
+              </span>
+            ) : null;
+          })}
+        </span>
+      </button>
+      {open ? (
+        <ul id={detailId} className="mt-2 space-y-2.5 rounded-md bg-muted/60 px-4 py-3">
+          {parts.map(({ part, name, color }) => (
+            <li key={part.doctorId ?? 'none'} className="flex items-center gap-3 text-sm">
+              <span className="size-2.5 shrink-0 rounded-full" style={{ background: color }} />
+              <span className="min-w-0 flex-1">
+                <span className="block truncate">{name}</span>
+                <span className="block text-xs text-muted-foreground tabular-nums">{sourcesOf(part)}</span>
+              </span>
+              <span className="font-medium tabular-nums">{formatMoney(part.amount)}</span>
+              <span className="w-14 text-right text-xs text-muted-foreground tabular-nums">
+                {percent(Number(part.amount), amount)}
+              </span>
+            </li>
+          ))}
+        </ul>
+      ) : null}
+    </li>
+  );
+}
+
+function ContributionBars({ data, view }: { data: Contribution; view: View }) {
+  const [toggled, setToggled] = useState<string | null>();
+  const open = toggled === undefined ? data.branches[0]?.branch : toggled;
+  const total = Number(data.total);
+  const highest = Math.max(0, ...data.branches.map((b) => Number(b.amount)));
+  if (!data.branches.length)
+    return <p className="py-12 text-center text-sm text-muted-foreground">No revenue in this period.</p>;
+  return (
+    <ul className="space-y-5">
+      {data.branches.map((share) => (
+        <BranchRow
+          key={share.branch}
+          share={share}
+          highest={highest}
+          total={total}
+          view={view}
+          open={open === share.branch}
+          onToggle={() => setToggled(open === share.branch ? null : share.branch)}
+        />
+      ))}
+    </ul>
+  );
+}
+
+export function RevenueContribution({
+  year,
+  period,
+  overview,
+}: {
+  year: number;
+  period: DashboardPeriod;
+  overview: DashboardData;
+}) {
+  const [view, setView] = useState<View>('revenue');
+  const [picked, setPicked] = useState<string | null>(null);
+  const query = useDashboard(year, picked ? monthPeriod(picked, overview.date) : period);
+  const contribution = query.currentData?.contribution;
+  const label = picked ? formatDate(`${picked}-01`, 'MMMM yyyy') : periodLabel(overview);
+
+  return (
+    <section className="rounded-xl border bg-card shadow-xs">
+      <header className="flex flex-wrap items-center justify-between gap-3 border-b px-5 py-4">
+        <div>
+          <h2 className="text-sm font-semibold">Revenue contribution</h2>
+          <p className="mt-0.5 text-xs text-muted-foreground">
+            {label}, by branch and doctor. Online sales count in the branch of the doctor.
+          </p>
+        </div>
+        <MonthFilter
+          month={picked ?? (isCustomPeriod(overview) ? '' : overview.month)}
+          picked={picked !== null}
+          current={overview.month}
+          onChange={setPicked}
+        />
+      </header>
+      <div className="space-y-5 p-5">
+        {contribution ? (
+          <>
+            <div className="flex flex-wrap items-end justify-between gap-3">
+              <div>
+                <div className="text-xs text-muted-foreground">Total revenue</div>
+                <div className="mt-1 text-2xl font-semibold tabular-nums">
+                  {formatMoney(contribution.total)}
+                </div>
+              </div>
+              <ToggleGroup
+                type="single"
+                variant="outline"
+                size="sm"
+                value={view}
+                onValueChange={(value) => value && setView(value as View)}
+                aria-label="Show contribution as"
+              >
+                {(Object.keys(VIEWS) as View[]).map((key) => (
+                  <ToggleGroupItem
+                    key={key}
+                    value={key}
+                    className="px-4 text-xs data-[state=on]:border-primary data-[state=on]:bg-primary-soft data-[state=on]:text-primary-soft-foreground"
+                  >
+                    {VIEWS[key]}
+                  </ToggleGroupItem>
+                ))}
+              </ToggleGroup>
+            </div>
+            <ContributionBars data={contribution} view={view} />
+          </>
+        ) : query.error ? (
+          <ErrorState error={query.error} onRetry={() => void query.refetch()} />
+        ) : (
+          <Skeleton className="h-80 w-full rounded-lg" />
+        )}
+      </div>
+    </section>
+  );
+}

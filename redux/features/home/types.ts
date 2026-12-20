@@ -41,15 +41,22 @@ export interface DashboardData {
     appointmentsMonth: string;
     appointments: number;
   }[];
-  doctorComparison?: {
-    doctorId: string;
-    doctor: string;
-    branch: string;
-    appointments: number;
-    appointmentPay: string;
-    officeSales: string;
-    onlineSales: string;
-  }[];
+  contribution?: {
+    total: string;
+    branches: {
+      branch: string;
+      name: string;
+      amount: string;
+      parts: {
+        doctorId: string | null;
+        doctor: string | null;
+        amount: string;
+        appointmentPay: string;
+        officeSales: string;
+        onlineSales: string;
+      }[];
+    }[];
+  };
   visitingDoctors?: VisitingDoctorFigures[];
   onlineSales?: { name: string; code: string; amount: string };
   doctorsByBranch?: {
