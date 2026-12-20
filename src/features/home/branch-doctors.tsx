@@ -16,10 +16,9 @@ type BranchGroup = NonNullable<DashboardData['doctorsByBranch']>[number];
 type BranchTotals = NonNullable<DashboardData['byBranch']>[number];
 type DoctorFigures = BranchGroup['doctors'][number];
 
-const SALES_BAR = 'bg-chart-1';
-const APPOINTMENT_BAR = 'bg-chart-2';
-const DOCTOR_SALES_BAR = 'bg-chart-3';
-const ONLINE_BAR = 'bg-chart-4';
+const OFFICE_BAR = 'bg-revenue-office';
+const APPOINTMENT_BAR = 'bg-revenue-appointments';
+const ONLINE_BAR = 'bg-revenue-online';
 const ROW = 'grid grid-cols-[8.5rem_minmax(0,1fr)_6rem] items-center gap-x-3';
 const SCALE_STEPS = [1, 1.5, 2, 2.5, 3, 4, 5, 6, 8, 10];
 
@@ -39,7 +38,7 @@ interface Measure {
 function MeasureLine({ value, bar, max, thin = false }: Measure) {
   return (
     <span className="grid grid-cols-[minmax(0,1fr)_6rem] items-center gap-x-3">
-      <span className={cn('block overflow-hidden rounded-sm bg-muted', thin ? 'h-2' : 'h-3')}>
+      <span className={cn('block overflow-hidden rounded-sm bg-bar-track', thin ? 'h-2' : 'h-3')}>
         <span
           className={cn('block h-full rounded-r-sm transition-[width] duration-500', bar)}
           style={{
@@ -123,7 +122,7 @@ function DoctorBar({ part, figures, max }: { part: ContributionPart; figures?: D
   const online = Number(part.onlineSales);
   const appointmentPay = Number(part.appointmentPay);
   const lines: { value: number; bar: string; facts: Facts }[] = [
-    { value: office, bar: DOCTOR_SALES_BAR, facts: [['Office sales', formatMoney(office)]] },
+    { value: office, bar: OFFICE_BAR, facts: [['Office sales', formatMoney(office)]] },
     { value: online, bar: ONLINE_BAR, facts: [['Online payments received', formatMoney(online)]] },
     {
       value: appointmentPay,
@@ -223,7 +222,7 @@ function BranchCard({
           <HoverBar
             label="Office sales"
             value={officeSales}
-            bar={SALES_BAR}
+            bar={OFFICE_BAR}
             max={max}
             title={group.name}
             facts={[['Office sales', formatMoney(officeSales)]]}
@@ -326,10 +325,9 @@ export function BranchDoctors({
         </div>
         <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
           <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted-foreground">
-            <LegendItem bar={SALES_BAR} label="Office sales" />
+            <LegendItem bar={OFFICE_BAR} label="Office sales" />
             <LegendItem bar={ONLINE_BAR} label="Online sales" />
             <LegendItem bar={APPOINTMENT_BAR} label="Appointment pay" />
-            <LegendItem bar={DOCTOR_SALES_BAR} label="Doctor’s office sales" />
           </div>
           <MonthFilter
             month={picked ?? (isCustomPeriod(overview) ? '' : overview.month)}

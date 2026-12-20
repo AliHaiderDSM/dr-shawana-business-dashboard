@@ -70,6 +70,10 @@
   --chart-4: oklch(0.6 0.15 320);
   --chart-5: oklch(0.62 0.13 155);
   --chart-6: oklch(0.6 0.15 35);
+  --revenue-appointments: #54278f;
+  --revenue-office: #008b95;
+  --revenue-online: #3264d6;
+  --bar-track: #f1f3f5;
   --chart-grid: oklch(0.93 0.006 var(--brand-hue));
   --blood-1: #3461ff;
   --blood-2: #cf4393;
@@ -177,6 +181,10 @@
   --chart-4: oklch(0.6 0.15 320);
   --chart-5: oklch(0.64 0.13 155);
   --chart-6: oklch(0.66 0.14 35);
+  --revenue-appointments: #9b6bd9;
+  --revenue-office: #1a9ca5;
+  --revenue-online: #4f7fe8;
+  --bar-track: var(--muted);
   --chart-grid: oklch(0.27 0.012 var(--brand-hue));
   --blood-1: #6b8cff;
   --blood-2: #e06aaa;
@@ -267,6 +275,10 @@
   --color-chart-4: var(--chart-4);
   --color-chart-5: var(--chart-5);
   --color-chart-6: var(--chart-6);
+  --color-revenue-appointments: var(--revenue-appointments);
+  --color-revenue-office: var(--revenue-office);
+  --color-revenue-online: var(--revenue-online);
+  --color-bar-track: var(--bar-track);
   --color-chart-grid: var(--chart-grid);
   --color-sidebar: var(--sidebar);
   --color-sidebar-foreground: var(--sidebar-foreground);

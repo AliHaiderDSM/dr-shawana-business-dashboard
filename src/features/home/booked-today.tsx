@@ -13,8 +13,8 @@ interface TodayRow {
   facts: { label: string; value: string }[];
 }
 
-const SALES_BAR = 'bg-chart-1';
-const APPOINTMENT_BAR = 'bg-chart-2';
+const SALES_BAR = 'bg-revenue-office';
+const APPOINTMENT_BAR = 'bg-revenue-appointments';
 
 const receivedBy = (row: TodayRow) => row.sales + row.payments;
 
@@ -57,7 +57,7 @@ function TodayBar({ row, max }: { row: TodayRow; max: number }) {
               {formatMoney(total)}
             </span>
           </span>
-          <span className="mt-1.5 flex h-2.5 gap-0.5 overflow-hidden rounded-sm bg-muted">
+          <span className="mt-1.5 flex h-2.5 gap-0.5 overflow-hidden rounded-sm bg-bar-track">
             {row.sales > 0 ? (
               <span className={cn('block h-full min-w-0.5', SALES_BAR)} style={{ width: width(row.sales) }} />
             ) : null}

@@ -35,9 +35,9 @@ interface Group {
 
 const OTHER = 'other';
 const KINDS: Record<Kind, { label: string; color: string; amountKey: MoneyKey }> = {
-  appointments: { label: 'Appointments', color: 'var(--chart-2)', amountKey: 'appointmentPay' },
-  office: { label: 'Office sales', color: 'var(--chart-1)', amountKey: 'officeSales' },
-  online: { label: 'Online sales', color: 'var(--chart-4)', amountKey: 'onlineSales' },
+  appointments: { label: 'Appointments', color: 'var(--revenue-appointments)', amountKey: 'appointmentPay' },
+  office: { label: 'Office sales', color: 'var(--revenue-office)', amountKey: 'officeSales' },
+  online: { label: 'Online sales', color: 'var(--revenue-online)', amountKey: 'onlineSales' },
 };
 
 const percent = (value: number, total: number, digits = 1) =>
@@ -184,7 +184,7 @@ function StackedBar({
   const segments = segmentsOf(rows.map((row) => row.part)).filter(({ value }) => value > 0);
   const filled = segments.reduce((total, { value }) => total + value, 0);
   return (
-    <span className={cn('block overflow-hidden rounded-full bg-muted', className)}>
+    <span className={cn('block overflow-hidden rounded-full bg-bar-track', className)}>
       <span
         className="flex h-full gap-0.5 overflow-hidden rounded-full"
         style={{

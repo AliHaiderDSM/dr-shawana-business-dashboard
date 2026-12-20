@@ -71,8 +71,8 @@ import { RevenueContribution } from './revenue-contribution';
 import { BookedToday } from './booked-today';
 
 const SERIES = {
-  sales: { label: 'Sales', color: 'var(--chart-1)' },
-  appointments: { label: 'Appointments', color: 'var(--chart-2)' },
+  sales: { label: 'Sales', color: 'var(--revenue-office)' },
+  appointments: { label: 'Appointments', color: 'var(--revenue-appointments)' },
 } as const;
 
 const TOOLTIP_STYLE = {
@@ -969,7 +969,7 @@ function OnlineSalesCard({
             <Bar
               dataKey="online"
               name="Online sales"
-              fill="var(--chart-3)"
+              fill="var(--revenue-online)"
               radius={[4, 4, 0, 0]}
               maxBarSize={72}
             />
@@ -1016,7 +1016,7 @@ function OnlineSalesByBranch({
             <Bar
               dataKey="online"
               name="Online sales"
-              fill="var(--chart-3)"
+              fill="var(--revenue-online)"
               radius={[4, 4, 0, 0]}
               maxBarSize={40}
             />

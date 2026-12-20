@@ -89,7 +89,7 @@ export function TopProducts() {
                 </span>
                 <span className="font-medium tabular-nums">{formatQuantity(p.qty)}</span>
               </div>
-              <div className="h-1.5 overflow-hidden rounded-full bg-muted">
+              <div className="h-1.5 overflow-hidden rounded-full bg-bar-track">
                 <div
                   className="h-full rounded-full bg-chart-1"
                   style={{ width: `${max ? (p.qty / max) * 100 : 0}%` }}

@@ -19,8 +19,8 @@ type Point = BranchFigures & { salesAmount: number; appointmentAmount: number };
 
 const AXIS_TICK = { fontSize: 12, fill: 'var(--muted-foreground)' };
 const BARS = [
-  { key: 'salesAmount', label: 'Sales', color: 'var(--chart-1)' },
-  { key: 'appointmentAmount', label: 'Appointment payments', color: 'var(--chart-2)' },
+  { key: 'salesAmount', label: 'Sales', color: 'var(--revenue-office)' },
+  { key: 'appointmentAmount', label: 'Appointment payments', color: 'var(--revenue-appointments)' },
 ] as const;
 
 export const stayDates = (visit: Pick<DoctorVisit, 'from' | 'to'>) =>
