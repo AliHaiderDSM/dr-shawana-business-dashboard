@@ -37161,7 +37161,8 @@ export interface paths {
                     month?: string;
                     from?: string;
                     to?: string;
-                    doctorId?: string;
+                    /** @description `none` lists the sales that count for no doctor */
+                    doctorId?: string | "none";
                     productId?: string;
                     saleType?: "office" | "online";
                 };

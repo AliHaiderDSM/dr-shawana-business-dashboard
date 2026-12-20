@@ -21,7 +21,13 @@ export type OptionSource =
 
 export type ReportFilter =
   | { kind: 'enum'; key: string; label: string; options: readonly { value: string; label: string }[] }
-  | { kind: 'source'; key: string; label: string; source: OptionSource }
+  | {
+      kind: 'source';
+      key: string;
+      label: string;
+      source: OptionSource;
+      extra?: { value: string; label: string }[];
+    }
   | { kind: 'text'; key: string; label: string }
   | { kind: 'date'; key: string; label: string }
   | { kind: 'patient'; key: string; label: string };
@@ -108,7 +114,11 @@ const BHRT = {
     { value: 'none', label: 'None' },
   ],
 } as const;
-const source = (key: string, label: string, from: OptionSource): ReportFilter => ({
+const source = (
+  key: string,
+  label: string,
+  from: OptionSource,
+): Extract<ReportFilter, { kind: 'source' }> => ({
   kind: 'source',
   key,
   label,
@@ -158,11 +168,16 @@ export const REPORTS: ReportDef[] = [
   {
     key: 'doctor-sales',
     title: 'Doctor sales',
-    description: 'Sales credited to each doctor with their commission.',
+    description: 'Sales credited to each doctor with their commission. Choose “No doctor” for the rest.',
     icon: Stethoscope,
     group: 'Sales',
     allowed: roles('branch_admin', 'accountant', 'doctor'),
-    filters: [source('doctorId', 'Doctor', 'doctors'), source('productId', 'Product', 'products'), SALE_TYPE],
+    rowView: 'sale',
+    filters: [
+      { ...source('doctorId', 'Doctor', 'doctors'), extra: [{ value: 'none', label: 'No doctor' }] },
+      source('productId', 'Product', 'products'),
+      SALE_TYPE,
+    ],
   },
   {
     key: 'appointments',

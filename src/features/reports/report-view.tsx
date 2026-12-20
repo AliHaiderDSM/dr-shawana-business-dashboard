@@ -59,7 +59,7 @@ function SourceFilter({
       name={filter.key}
       allLabel={`All ${filter.label.toLowerCase()}s`}
       className="w-44"
-      options={options}
+      options={filter.extra ? [...filter.extra, ...options] : options}
     />
   );
 }
