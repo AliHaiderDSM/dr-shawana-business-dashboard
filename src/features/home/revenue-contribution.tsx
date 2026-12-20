@@ -14,6 +14,7 @@ import {
   type MoneyKey,
 } from './contribution';
 import { isCustomPeriod, monthPeriod, periodLabel } from './constants';
+import { FactsTooltip, type Facts } from './facts-tooltip';
 import { MonthFilter } from './month-filter';
 
 type Kind = 'appointments' | 'office' | 'online';
@@ -111,32 +112,76 @@ function SegmentLabel({ label }: { label: string }) {
   );
 }
 
-const sourcesOf = (part: ContributionPart) =>
-  (Object.keys(KINDS) as Kind[])
-    .map((kind) => ({
-      kind,
-      value: Number(part[KINDS[kind].amountKey]),
-      count: kind === 'appointments' ? part.appointments : 0,
-    }))
-    .filter(({ value, count }) => value !== 0 || count > 0)
-    .map(
-      ({ kind, value, count }) =>
-        `${KINDS[kind].label}${count > 0 ? ` (${formatCount(count)})` : ''} ${formatMoney(value)}`,
-    )
-    .join(' · ');
+const countOf = (part: ContributionPart) => part.appointments ?? 0;
+
+const labelOf = (kind: Kind, parts: ContributionPart[]) => {
+  const count = kind === 'appointments' ? parts.reduce((total, part) => total + countOf(part), 0) : 0;
+  return `${KINDS[kind].label}${count > 0 ? ` (${formatCount(count)})` : ''}`;
+};
+
+function factsOf(kind: Kind, rows: Row[]): Facts {
+  const { amountKey } = KINDS[kind];
+  const facts: Facts = [
+    [
+      labelOf(
+        kind,
+        rows.map((row) => row.part),
+      ),
+      formatMoney(
+        sumParts(
+          rows.map((row) => row.part),
+          amountKey,
+        ),
+      ),
+    ],
+  ];
+  if (rows.length === 1) return facts;
+  return facts.concat(
+    rows
+      .filter(({ part }) => Number(part[amountKey]) !== 0)
+      .sort((a, b) => Number(b.part[amountKey]) - Number(a.part[amountKey]))
+      .map(({ name, note, part }) => [
+        `– ${name}${note ? `, ${note}` : ''}${kind === 'appointments' && countOf(part) > 0 ? ` (${formatCount(countOf(part))})` : ''}`,
+        formatMoney(part[amountKey]),
+      ]),
+  );
+}
+
+function Sources({ row }: { row: Row }) {
+  const kinds = (Object.keys(KINDS) as Kind[]).filter(
+    (kind) =>
+      Number(row.part[KINDS[kind].amountKey]) !== 0 || (kind === 'appointments' && countOf(row.part) > 0),
+  );
+  return (
+    <div className="mt-1 flex flex-wrap gap-x-1 text-xs text-muted-foreground tabular-nums">
+      {kinds.map((kind, index) => (
+        <span key={kind}>
+          {index > 0 ? '· ' : null}
+          <FactsTooltip title={row.name} facts={factsOf(kind, [row])}>
+            <span className="cursor-default hover:text-foreground">
+              {labelOf(kind, [row.part])} {formatMoney(row.part[KINDS[kind].amountKey])}
+            </span>
+          </FactsTooltip>
+        </span>
+      ))}
+    </div>
+  );
+}
 
 function StackedBar({
-  parts,
+  title,
+  rows,
   max,
   className,
   labelled = false,
 }: {
-  parts: ContributionPart[];
+  title: string;
+  rows: Row[];
   max: number;
   className: string;
   labelled?: boolean;
 }) {
-  const segments = segmentsOf(parts).filter(({ value }) => value > 0);
+  const segments = segmentsOf(rows.map((row) => row.part)).filter(({ value }) => value > 0);
   const filled = segments.reduce((total, { value }) => total + value, 0);
   return (
     <span className={cn('block overflow-hidden rounded-full bg-muted', className)}>
@@ -144,18 +189,18 @@ function StackedBar({
         className="flex h-full gap-0.5 overflow-hidden rounded-full"
         style={{
           width: max > 0 ? `${Math.min(100, (filled / max) * 100)}%` : 0,
-          minWidth: filled > 0 ? 6 : 0,
+          minWidth: filled > 0 ? segments.length * 6 : 0,
         }}
       >
         {segments.map(({ kind, value }) => (
-          <span
-            key={kind}
-            title={`${KINDS[kind].label}: ${formatMoney(value)}`}
-            className="@container flex min-w-0.5 basis-0 items-center justify-center overflow-hidden text-[11px] font-semibold whitespace-nowrap text-primary-foreground tabular-nums"
-            style={{ flexGrow: value, background: KINDS[kind].color }}
-          >
-            {labelled ? <SegmentLabel label={formatCompactMoney(value)} /> : null}
-          </span>
+          <FactsTooltip key={kind} title={title} facts={factsOf(kind, rows)}>
+            <span
+              className="@container flex min-w-1 basis-0 items-center justify-center overflow-hidden text-[11px] font-semibold whitespace-nowrap text-primary-foreground tabular-nums transition-opacity hover:opacity-80"
+              style={{ flexGrow: value, background: KINDS[kind].color }}
+            >
+              {labelled ? <SegmentLabel label={formatCompactMoney(value)} /> : null}
+            </span>
+          </FactsTooltip>
         ))}
       </span>
     </span>
@@ -184,7 +229,7 @@ function GroupRow({
         aria-expanded={open}
         aria-controls={detailId}
         onClick={onToggle}
-        className="group block w-full rounded-md text-left focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+        className="block w-full rounded-md text-left focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
       >
         <span className="flex items-center justify-between gap-3 text-sm font-semibold">
           <span className="truncate">{group.name}</span>
@@ -198,29 +243,24 @@ function GroupRow({
             />
           </span>
         </span>
-        <StackedBar
-          parts={group.rows.map((row) => row.part)}
-          max={highest}
-          className="mt-2 h-6 transition-opacity group-hover:opacity-90"
-          labelled
-        />
+        <StackedBar title={group.name} rows={group.rows} max={highest} className="mt-2 h-6" labelled />
       </button>
       {open ? (
         <ul id={detailId} className="mt-2 space-y-4 rounded-md border px-4 py-3">
-          {group.rows.map(({ id, name, note, part }) => (
-            <li key={id}>
+          {group.rows.map((row) => (
+            <li key={row.id}>
               <div className="flex items-baseline gap-3 text-sm">
                 <span className="min-w-0 flex-1">
-                  {name}
-                  {note ? <span className="ml-2 text-xs text-muted-foreground">{note}</span> : null}
+                  {row.name}
+                  {row.note ? <span className="ml-2 text-xs text-muted-foreground">{row.note}</span> : null}
                 </span>
-                <span className="font-medium tabular-nums">{formatMoney(part.amount)}</span>
+                <span className="font-medium tabular-nums">{formatMoney(row.part.amount)}</span>
                 <span className="w-12 text-right text-xs text-muted-foreground tabular-nums">
-                  {percent(Number(part.amount), total)}
+                  {percent(Number(row.part.amount), total)}
                 </span>
               </div>
-              <StackedBar parts={[part]} max={total} className="mt-1.5 h-2.5" />
-              <div className="mt-1 text-xs text-muted-foreground tabular-nums">{sourcesOf(part)}</div>
+              <StackedBar title={row.name} rows={[row]} max={total} className="mt-1.5 h-2.5" />
+              <Sources row={row} />
             </li>
           ))}
         </ul>
@@ -265,6 +305,25 @@ function ContributionBars({ data }: { data: Contribution }) {
   );
 }
 
+function withAppointments({ contribution, doctorsByBranch = [] }: DashboardData): Contribution | undefined {
+  if (!contribution) return undefined;
+  const counts = new Map(
+    doctorsByBranch.flatMap(({ branch, doctors }) =>
+      doctors.map((doctor) => [`${branch}-${doctor.doctorId}`, doctor.appointments]),
+    ),
+  );
+  return {
+    ...contribution,
+    branches: contribution.branches.map((share) => ({
+      ...share,
+      parts: share.parts.map((part) => ({
+        ...part,
+        appointments: part.appointments ?? counts.get(`${share.branch}-${part.doctorId}`) ?? 0,
+      })),
+    })),
+  };
+}
+
 export function RevenueContribution({
   year,
   period,
@@ -276,7 +335,7 @@ export function RevenueContribution({
 }) {
   const [picked, setPicked] = useState<string | null>(null);
   const query = useDashboard(year, picked ? monthPeriod(picked, overview.date) : period);
-  const contribution = query.currentData?.contribution;
+  const contribution = query.currentData && withAppointments(query.currentData);
   const label = picked ? formatDate(`${picked}-01`, 'MMMM yyyy') : periodLabel(overview);
 
   return (

@@ -54,7 +54,7 @@ export interface DashboardData {
         appointmentPay: string;
         officeSales: string;
         onlineSales: string;
-        appointments: number;
+        appointments?: number;
       }[];
     }[];
   };

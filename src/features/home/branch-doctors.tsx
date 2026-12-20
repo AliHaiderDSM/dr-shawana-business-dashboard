@@ -3,13 +3,13 @@ import { useState, type ReactNode } from 'react';
 import { Link } from 'react-router';
 import { ErrorState } from '@/components/shared/error-state';
 import { Skeleton } from '@/components/ui/skeleton';
-import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { formatCompactMoney, formatCount, formatDate, formatMoney } from '@/lib/format';
 import { cn } from '@/lib/utils';
 import { useDashboard, type DashboardData, type DashboardPeriod } from '@redux/features/home';
 import type { VisitingDoctorFigures } from '@redux/features/visiting-doctors';
 import { belongsToBranch, sumParts, type ContributionPart } from './contribution';
 import { isCustomPeriod, monthPeriod, periodLabel } from './constants';
+import { FactsTooltip, type Facts } from './facts-tooltip';
 import { MonthFilter } from './month-filter';
 
 type BranchGroup = NonNullable<DashboardData['doctorsByBranch']>[number];
@@ -28,8 +28,6 @@ function scaleMax(values: number[]) {
   const unit = 10 ** Math.floor(Math.log10(highest));
   return (SCALE_STEPS.find((step) => step * unit >= highest) ?? 10) * unit;
 }
-
-type Facts = [label: string, value: string][];
 
 interface Measure {
   value: number;
@@ -63,15 +61,6 @@ function MeasureLine({ value, bar, max, thin = false }: Measure) {
   );
 }
 
-function Fact({ label, value }: { label: string; value: string }) {
-  return (
-    <div className="flex justify-between gap-6">
-      <span className="opacity-75">{label}</span>
-      <span className="font-medium tabular-nums">{value}</span>
-    </div>
-  );
-}
-
 function HoverFacts({
   title,
   facts,
@@ -84,29 +73,17 @@ function HoverFacts({
   children: ReactNode;
 }) {
   return (
-    <Tooltip delayDuration={0} disableHoverableContent>
-      <TooltipTrigger asChild>
-        <button
-          type="button"
-          className={cn(
-            '-mx-2 block w-[calc(100%+1rem)] cursor-default rounded-md px-2 transition-colors hover:bg-muted/60 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none',
-            className,
-          )}
-        >
-          {children}
-        </button>
-      </TooltipTrigger>
-      <TooltipContent
-        side="top"
-        sideOffset={4}
-        className="pointer-events-none min-w-56 space-y-1 py-2 data-[state=closed]:animate-none"
+    <FactsTooltip title={title} facts={facts}>
+      <button
+        type="button"
+        className={cn(
+          '-mx-2 block w-[calc(100%+1rem)] cursor-default rounded-md px-2 transition-colors hover:bg-muted/60 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none',
+          className,
+        )}
       >
-        <div className="font-semibold">{title}</div>
-        {facts.map(([label, value]) => (
-          <Fact key={label} label={label} value={value} />
-        ))}
-      </TooltipContent>
-    </Tooltip>
+        {children}
+      </button>
+    </FactsTooltip>
   );
 }
 
