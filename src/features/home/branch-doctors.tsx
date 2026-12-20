@@ -147,10 +147,10 @@ function DoctorBar({ doctor, max }: { doctor: DoctorFigures; max: number }) {
       title={doctor.doctor}
       facts={[
         ['Office sales', formatMoney(office)],
-        ['Online sales, any branch', formatMoney(online)],
+        ['Online payments received', formatMoney(online)],
         ['Appointment pay', formatMoney(appointmentPay)],
         ['Appointments', formatCount(doctor.appointments)],
-        ['Bills in all branches', formatMoney(doctor.patientSales)],
+        ['Billed amount', formatMoney(doctor.patientSales)],
         ...billFacts(doctor),
         [`Commission (${Number(doctor.commissionPercent)}%)`, formatMoney(doctor.commission)],
       ]}
