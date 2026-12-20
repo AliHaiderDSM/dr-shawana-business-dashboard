@@ -2,7 +2,6 @@ import { ChevronDown } from 'lucide-react';
 import { useState } from 'react';
 import { ErrorState } from '@/components/shared/error-state';
 import { Skeleton } from '@/components/ui/skeleton';
-import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 import { formatCompactMoney, formatCount, formatDate, formatMoney } from '@/lib/format';
 import { cn } from '@/lib/utils';
 import { useDashboard, type DashboardData, type DashboardPeriod } from '@redux/features/home';
@@ -12,7 +11,6 @@ import { MonthFilter } from './month-filter';
 type Contribution = NonNullable<DashboardData['contribution']>;
 type BranchShare = Contribution['branches'][number];
 type Part = BranchShare['parts'][number];
-type View = 'revenue' | 'percentage';
 
 type Kind = 'appointments' | 'office' | 'online';
 type MoneyKey = 'amount' | 'appointmentPay' | 'officeSales' | 'onlineSales';
@@ -32,7 +30,6 @@ interface Group {
 }
 
 const OTHER = 'other';
-const VIEWS: Record<View, string> = { revenue: 'Revenue', percentage: 'Percentage' };
 const KINDS: Record<Kind, { label: string; color: string; amountKey: MoneyKey }> = {
   appointments: { label: 'Appointments', color: 'var(--chart-2)', amountKey: 'appointmentPay' },
   office: { label: 'Office sales', color: 'var(--chart-1)', amountKey: 'officeSales' },
@@ -127,14 +124,12 @@ function GroupRow({
   group,
   highest,
   total,
-  view,
   open,
   onToggle,
 }: {
   group: Group;
   highest: number;
   total: number;
-  view: View;
   open: boolean;
   onToggle: () => void;
 }) {
@@ -153,7 +148,10 @@ function GroupRow({
         <span className="flex items-center justify-between gap-3 text-sm font-semibold">
           <span className="truncate">{group.name}</span>
           <span className="flex items-center gap-2 tabular-nums">
-            {view === 'revenue' ? formatMoney(amount) : percent(amount, total)}
+            {formatMoney(amount)}
+            <span className="w-12 text-right text-xs font-medium text-muted-foreground">
+              {percent(amount, total)}
+            </span>
             <ChevronDown
               className={cn('size-4 text-muted-foreground transition-transform', open && 'rotate-180')}
             />
@@ -170,9 +168,7 @@ function GroupRow({
                 className="@container flex min-w-0.5 items-center justify-center overflow-hidden text-[11px] font-semibold whitespace-nowrap text-primary-foreground tabular-nums"
                 style={{ width: `${width}%`, background: color }}
               >
-                <SegmentLabel
-                  label={view === 'revenue' ? formatCompactMoney(value) : percent(value, total)}
-                />
+                <SegmentLabel label={formatCompactMoney(value)} />
               </span>
             ) : null;
           })}
@@ -217,7 +213,7 @@ function GroupRow({
   );
 }
 
-function ContributionBars({ data, view }: { data: Contribution; view: View }) {
+function ContributionBars({ data }: { data: Contribution }) {
   const [open, setOpen] = useState<string | null>(null);
   const total = Number(data.total);
   const branches = branchGroups(data.branches);
@@ -230,7 +226,6 @@ function ContributionBars({ data, view }: { data: Contribution; view: View }) {
       group={group}
       highest={highest}
       total={total}
-      view={view}
       open={open === group.id}
       onToggle={() => setOpen(open === group.id ? null : group.id)}
     />
@@ -263,7 +258,6 @@ export function RevenueContribution({
   period: DashboardPeriod;
   overview: DashboardData;
 }) {
-  const [view, setView] = useState<View>('revenue');
   const [picked, setPicked] = useState<string | null>(null);
   const query = useDashboard(year, picked ? monthPeriod(picked, overview.date) : period);
   const contribution = query.currentData?.contribution;
@@ -286,31 +280,11 @@ export function RevenueContribution({
       <div className="space-y-5 p-5">
         {contribution ? (
           <>
-            <div className="flex flex-wrap items-end justify-between gap-3">
-              <div>
-                <div className="text-xs text-muted-foreground">Total revenue</div>
-                <div className="mt-1 text-2xl font-semibold tabular-nums">
-                  {formatMoney(contribution.total)}
-                </div>
+            <div>
+              <div className="text-xs text-muted-foreground">Total revenue</div>
+              <div className="mt-1 text-2xl font-semibold tabular-nums">
+                {formatMoney(contribution.total)}
               </div>
-              <ToggleGroup
-                type="single"
-                variant="outline"
-                size="sm"
-                value={view}
-                onValueChange={(value) => value && setView(value as View)}
-                aria-label="Show contribution as"
-              >
-                {(Object.keys(VIEWS) as View[]).map((key) => (
-                  <ToggleGroupItem
-                    key={key}
-                    value={key}
-                    className="px-4 text-xs data-[state=on]:border-primary data-[state=on]:bg-primary-soft data-[state=on]:text-primary-soft-foreground"
-                  >
-                    {VIEWS[key]}
-                  </ToggleGroupItem>
-                ))}
-              </ToggleGroup>
             </div>
             <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground">
               {Object.values(KINDS).map(({ label: name, color }) => (
@@ -320,7 +294,7 @@ export function RevenueContribution({
                 </span>
               ))}
             </div>
-            <ContributionBars data={contribution} view={view} />
+            <ContributionBars data={contribution} />
           </>
         ) : query.error ? (
           <ErrorState error={query.error} onRetry={() => void query.refetch()} />

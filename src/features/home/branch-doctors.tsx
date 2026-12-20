@@ -1,5 +1,5 @@
 import { Building2 } from 'lucide-react';
-import { useState, type ComponentProps, type ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import { Link } from 'react-router';
 import { ErrorState } from '@/components/shared/error-state';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -29,60 +29,37 @@ function scaleMax(values: number[]) {
   return (SCALE_STEPS.find((step) => step * unit >= highest) ?? 10) * unit;
 }
 
+type Facts = [label: string, value: string][];
+
 interface Measure {
   value: number;
   bar: string;
+  max: number;
+  thin?: boolean;
 }
 
-function AmountBars({
-  label,
-  measures,
-  max,
-  total,
-  thin = false,
-}: {
-  label: ReactNode;
-  measures: Measure[];
-  max: number;
-  total?: number;
-  thin?: boolean;
-}) {
+function MeasureLine({ value, bar, max, thin = false }: Measure) {
   return (
-    <div className={ROW}>
-      <span className={cn('truncate text-left text-xs', thin ? 'text-muted-foreground' : 'font-medium')}>
-        {label}
+    <span className="grid grid-cols-[minmax(0,1fr)_6rem] items-center gap-x-3">
+      <span className={cn('block overflow-hidden rounded-sm bg-muted', thin ? 'h-2' : 'h-3')}>
+        <span
+          className={cn('block h-full rounded-r-sm transition-[width] duration-500', bar)}
+          style={{
+            width: `${Math.min(100, Math.max(0, (value / max) * 100))}%`,
+            minWidth: value > 0 ? 3 : 0,
+          }}
+        />
       </span>
-      <span className="col-span-2 space-y-1">
-        {measures.map(({ value, bar }) => (
-          <span key={bar} className="grid grid-cols-[minmax(0,1fr)_6rem] items-center gap-x-3">
-            <span className={cn('block overflow-hidden rounded-sm bg-muted', thin ? 'h-2' : 'h-3')}>
-              <span
-                className={cn('block h-full rounded-r-sm transition-[width] duration-500', bar)}
-                style={{
-                  width: `${Math.min(100, Math.max(0, (value / max) * 100))}%`,
-                  minWidth: value > 0 ? 3 : 0,
-                }}
-              />
-            </span>
-            <span
-              className={cn(
-                'text-right text-xs tabular-nums',
-                thin ? 'text-muted-foreground' : 'font-semibold',
-                value === 0 && 'font-normal text-muted-foreground',
-              )}
-            >
-              {formatMoney(value)}
-            </span>
-          </span>
-        ))}
-        {total === undefined ? null : (
-          <span className="flex justify-between gap-3 text-xs font-semibold tabular-nums">
-            <span>Total</span>
-            <span>{formatMoney(total)}</span>
-          </span>
+      <span
+        className={cn(
+          'text-right text-xs tabular-nums',
+          thin ? 'text-muted-foreground' : 'font-semibold',
+          value === 0 && 'font-normal text-muted-foreground',
         )}
+      >
+        {formatMoney(value)}
       </span>
-    </div>
+    </span>
   );
 }
 
@@ -95,19 +72,28 @@ function Fact({ label, value }: { label: string; value: string }) {
   );
 }
 
-function HoverBar({
+function HoverFacts({
   title,
   facts,
-  ...bar
-}: ComponentProps<typeof AmountBars> & { title: string; facts: [label: string, value: string][] }) {
+  className,
+  children,
+}: {
+  title: string;
+  facts: Facts;
+  className?: string;
+  children: ReactNode;
+}) {
   return (
     <Tooltip delayDuration={0} disableHoverableContent>
       <TooltipTrigger asChild>
         <button
           type="button"
-          className="-mx-2 block w-[calc(100%+1rem)] cursor-default rounded-md px-2 py-1.5 transition-colors hover:bg-muted/60 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+          className={cn(
+            '-mx-2 block w-[calc(100%+1rem)] cursor-default rounded-md px-2 transition-colors hover:bg-muted/60 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none',
+            className,
+          )}
         >
-          <AmountBars {...bar} />
+          {children}
         </button>
       </TooltipTrigger>
       <TooltipContent
@@ -124,6 +110,27 @@ function HoverBar({
   );
 }
 
+function HoverBar({
+  label,
+  title,
+  facts,
+  thin = false,
+  ...measure
+}: Measure & { label: string; title: string; facts: Facts }) {
+  return (
+    <HoverFacts title={title} facts={facts} className="py-1.5">
+      <span className={ROW}>
+        <span className={cn('truncate text-left text-xs', thin ? 'text-muted-foreground' : 'font-medium')}>
+          {label}
+        </span>
+        <span className="col-span-2">
+          <MeasureLine {...measure} thin={thin} />
+        </span>
+      </span>
+    </HoverFacts>
+  );
+}
+
 const billFacts = (doctor: DoctorFigures) =>
   (doctor.bills ?? []).map(({ branch, amount }): [string, string] => [
     branch ? `– completed in ${branch}` : '– not completed yet',
@@ -134,28 +141,47 @@ function DoctorBar({ doctor, max }: { doctor: DoctorFigures; max: number }) {
   const office = Number(doctor.officeSales ?? 0);
   const online = Number(doctor.onlineSales ?? 0);
   const appointmentPay = Number(doctor.revenue);
-  return (
-    <HoverBar
-      label={doctor.doctor}
-      measures={[
-        { value: office, bar: DOCTOR_SALES_BAR },
-        { value: online, bar: ONLINE_BAR },
-        { value: appointmentPay, bar: APPOINTMENT_BAR },
-      ]}
-      total={office + online + appointmentPay}
-      max={max}
-      thin
-      title={doctor.doctor}
-      facts={[
-        ['Office sales', formatMoney(office)],
-        ['Online payments received', formatMoney(online)],
+  const lines: { value: number; bar: string; facts: Facts }[] = [
+    { value: office, bar: DOCTOR_SALES_BAR, facts: [['Office sales', formatMoney(office)]] },
+    { value: online, bar: ONLINE_BAR, facts: [['Online payments received', formatMoney(online)]] },
+    {
+      value: appointmentPay,
+      bar: APPOINTMENT_BAR,
+      facts: [
         ['Appointment pay', formatMoney(appointmentPay)],
         ['Appointments', formatCount(doctor.appointments)],
-        ['Billed amount', formatMoney(doctor.patientSales)],
-        ...billFacts(doctor),
-        [`Commission (${Number(doctor.commissionPercent)}%)`, formatMoney(doctor.commission)],
-      ]}
-    />
+      ],
+    },
+  ];
+  const total = formatMoney(office + online + appointmentPay);
+  return (
+    <div className={cn(ROW, 'py-1.5')}>
+      <span className="truncate text-xs text-muted-foreground" title={doctor.doctor}>
+        {doctor.doctor}
+      </span>
+      <div className="col-span-2">
+        {lines.map(({ value, bar, facts }) => (
+          <HoverFacts key={bar} title={doctor.doctor} facts={facts} className="py-0.5">
+            <MeasureLine value={value} bar={bar} max={max} thin />
+          </HoverFacts>
+        ))}
+        <HoverFacts
+          title={doctor.doctor}
+          facts={[
+            ['Total', total],
+            ['Billed amount', formatMoney(doctor.patientSales)],
+            ...billFacts(doctor),
+            [`Commission (${Number(doctor.commissionPercent)}%)`, formatMoney(doctor.commission)],
+          ]}
+          className="py-0.5"
+        >
+          <span className="flex justify-between gap-3 text-xs font-semibold tabular-nums">
+            <span>Total</span>
+            <span>{total}</span>
+          </span>
+        </HoverFacts>
+      </div>
+    </div>
   );
 }
 
@@ -166,7 +192,8 @@ function OtherSales({ sales, max }: { sales: NonNullable<BranchGroup['otherOffic
       {sales.parts.length ? (
         <HoverBar
           label="Other office sales"
-          measures={[{ value: Number(sales.amount), bar: DOCTOR_SALES_BAR }]}
+          value={Number(sales.amount)}
+          bar={DOCTOR_SALES_BAR}
           max={max}
           thin
           title="Office sales outside the doctors above"
@@ -193,7 +220,8 @@ function OtherOnlineSales({ parts, max }: { parts: ContributionPart[]; max: numb
   return (
     <HoverBar
       label="Other online sales"
-      measures={[{ value: onlineOf(selling), bar: ONLINE_BAR }]}
+      value={onlineOf(selling)}
+      bar={ONLINE_BAR}
       max={max}
       thin
       title="Online sales outside the doctors above"
@@ -267,14 +295,16 @@ function BranchCard({
         <div>
           <HoverBar
             label="Office sales"
-            measures={[{ value: officeSales, bar: SALES_BAR }]}
+            value={officeSales}
+            bar={SALES_BAR}
             max={max}
             title={group.name}
             facts={[['Office sales', formatMoney(officeSales)]]}
           />
           <HoverBar
             label="Online sales"
-            measures={[{ value: onlineSales, bar: ONLINE_BAR }]}
+            value={onlineSales}
+            bar={ONLINE_BAR}
             max={max}
             title={group.name}
             facts={[
@@ -284,7 +314,8 @@ function BranchCard({
           />
           <HoverBar
             label="Appointment pay"
-            measures={[{ value: appointmentPay, bar: APPOINTMENT_BAR }]}
+            value={appointmentPay}
+            bar={APPOINTMENT_BAR}
             max={max}
             title={group.name}
             facts={[
