@@ -123,6 +123,12 @@ function HoverBar({
   );
 }
 
+const billFacts = (doctor: DoctorFigures) =>
+  (doctor.bills ?? []).map(({ branch, amount }): [string, string] => [
+    branch ? `– completed in ${branch}` : '– not completed yet',
+    formatMoney(amount),
+  ]);
+
 function DoctorBar({ doctor, max }: { doctor: DoctorFigures; max: number }) {
   const office = Number(doctor.officeSales ?? 0);
   const online = Number(doctor.onlineSales ?? 0);
@@ -144,7 +150,8 @@ function DoctorBar({ doctor, max }: { doctor: DoctorFigures; max: number }) {
         ['Online sales', formatMoney(online)],
         ['Appointment pay', formatMoney(appointmentPay)],
         ['Appointments', formatCount(doctor.appointments)],
-        ['All bills, paid or not', formatMoney(doctor.patientSales)],
+        ['Bills in all branches', formatMoney(doctor.patientSales)],
+        ...billFacts(doctor),
         [`Commission (${Number(doctor.commissionPercent)}%)`, formatMoney(doctor.commission)],
       ]}
     />

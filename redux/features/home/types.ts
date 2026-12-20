@@ -56,6 +56,7 @@ export interface DashboardData {
       commission: string;
       officeSales?: string;
       onlineSales?: string;
+      bills?: { branch: string | null; amount: string }[];
     }[];
     otherOfficeSales?: {
       amount: string;
