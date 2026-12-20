@@ -14,73 +14,46 @@ type BranchShare = Contribution['branches'][number];
 type Part = BranchShare['parts'][number];
 type View = 'revenue' | 'percentage';
 
+type Kind = 'appointments' | 'online' | 'office' | 'other';
+
 interface Segment {
-  id: string;
-  name: string;
+  kind: Kind;
   value: number;
-  color: string;
-  text: string;
-  sources: string;
-  people: { id: string; name: string; value: number }[];
 }
 
 const VIEWS: Record<View, string> = { revenue: 'Revenue', percentage: 'Percentage' };
-const SHADES = [100, 68, 45, 30, 20];
-const ONLINE_COLOR = 'var(--chart-4)';
-const OTHER_COLOR = 'color-mix(in oklab, var(--muted-foreground) 55%, var(--card))';
+const KINDS: Record<Kind, { label: string; color: string; text: string }> = {
+  appointments: { label: 'Appointments', color: 'var(--chart-2)', text: 'text-primary-foreground' },
+  online: { label: 'Online sales', color: 'var(--chart-4)', text: 'text-primary-foreground' },
+  office: { label: 'Office sales', color: 'var(--chart-1)', text: 'text-primary-foreground' },
+  other: {
+    label: 'Other (no doctor)',
+    color: 'color-mix(in oklab, var(--muted-foreground) 55%, var(--card))',
+    text: 'text-foreground',
+  },
+};
 
 const percent = (value: number, total: number, digits = 1) =>
   total > 0 ? `${((value / total) * 100).toFixed(digits)}%` : '—';
 
-const inClinic = (part: Part) => Number(part.amount) - Number(part.onlineSales);
-
-function peopleOf(parts: Part[], valueOf: (part: Part) => number) {
-  return parts
-    .map((part) => ({
-      id: part.doctorId ?? 'none',
-      name: part.doctor ?? 'No doctor',
-      value: valueOf(part),
-    }))
-    .filter((person) => person.value !== 0)
-    .sort((a, b) => b.value - a.value);
-}
-
-function groupOf(id: string, name: string, color: string, text: string, people: Segment['people']): Segment {
-  return {
-    id,
-    name,
-    color,
-    text,
-    people,
-    value: people.reduce((sum, person) => sum + person.value, 0),
-    sources: '',
-  };
-}
-
 function segmentsOf(parts: Part[]): Segment[] {
-  const seesPatients = (part: Part) => part.doctorId !== null && Number(part.appointmentPay) > 0;
-  const doctors = parts.filter(seesPatients).sort((a, b) => inClinic(b) - inClinic(a));
-  const rest = parts.filter((part) => !seesPatients(part));
-  return [
-    ...doctors.map((part, i) => ({
-      id: part.doctorId ?? '',
-      name: part.doctor ?? '',
-      value: inClinic(part),
-      color: `color-mix(in oklab, var(--primary) ${SHADES[i] ?? SHADES.at(-1)}%, var(--card))`,
-      text: i === 0 ? 'text-primary-foreground' : 'text-foreground',
-      sources: sourcesOf(part),
-      people: [],
-    })),
-    groupOf(
-      'online',
-      'Online sales',
-      ONLINE_COLOR,
-      'text-primary-foreground',
-      peopleOf(parts, (part) => Number(part.onlineSales)),
-    ),
-    groupOf('other', 'Other office sales', OTHER_COLOR, 'text-foreground', peopleOf(rest, inClinic)),
-  ].filter((segment) => segment.value !== 0);
+  const sum = (rows: Part[], key: 'amount' | 'appointmentPay' | 'onlineSales' | 'officeSales') =>
+    rows.reduce((total, part) => total + Number(part[key]), 0);
+  const credited = parts.filter((part) => part.doctorId);
+  const rest = parts.filter((part) => !part.doctorId);
+  const segments: Segment[] = [
+    { kind: 'appointments', value: sum(credited, 'appointmentPay') },
+    { kind: 'online', value: sum(credited, 'onlineSales') },
+    { kind: 'office', value: sum(credited, 'officeSales') },
+    { kind: 'other', value: sum(rest, 'amount') },
+  ];
+  return segments.filter((segment) => segment.value !== 0);
 }
+
+const doctorsFirst = (parts: Part[]) => [
+  ...parts.filter((part) => part.doctorId),
+  ...parts.filter((part) => !part.doctorId),
+];
 
 function SegmentLabel({ label }: { label: string }) {
   return (
@@ -94,6 +67,7 @@ function SegmentLabel({ label }: { label: string }) {
 function sourcesOf(part: Part) {
   return [
     ['Appointments', part.appointmentPay],
+    ['Online sales', part.onlineSales],
     ['Office sales', part.officeSales],
   ]
     .filter(([, value]) => Number(value) !== 0)
@@ -138,12 +112,13 @@ function BranchRow({
           </span>
         </span>
         <span className="mt-2 flex h-8 gap-0.5 overflow-hidden rounded-md bg-muted transition-opacity group-hover:opacity-90">
-          {segments.map(({ id, name, value, color, text }) => {
+          {segments.map(({ kind, value }) => {
+            const { label, color, text } = KINDS[kind];
             const width = highest > 0 ? Math.max(0, (value / highest) * 100) : 0;
             return width > 0 ? (
               <span
-                key={id}
-                title={`${name}: ${formatMoney(value)}`}
+                key={kind}
+                title={`${label}: ${formatMoney(value)}`}
                 className={cn(
                   '@container flex min-w-0.5 items-center justify-center overflow-hidden text-[11px] font-semibold whitespace-nowrap tabular-nums',
                   text,
@@ -160,39 +135,29 @@ function BranchRow({
       </button>
       {open ? (
         <ul id={detailId} className="mt-2 space-y-4 rounded-md border px-4 py-3">
-          {segments.map(({ id, name, value, color, sources, people }) => (
-            <li key={id}>
+          {doctorsFirst(share.parts).map((part) => (
+            <li key={part.doctorId ?? 'none'}>
               <div className="flex items-baseline gap-3 text-sm">
-                <span className="min-w-0 flex-1 truncate">{name}</span>
-                <span className="font-medium tabular-nums">{formatMoney(value)}</span>
+                <span className="min-w-0 flex-1 truncate">{part.doctor ?? KINDS.other.label}</span>
+                <span className="font-medium tabular-nums">{formatMoney(part.amount)}</span>
                 <span className="w-12 text-right text-xs text-muted-foreground tabular-nums">
-                  {percent(value, total)}
+                  {percent(Number(part.amount), total)}
                 </span>
               </div>
-              <div className="mt-1.5 h-3 overflow-hidden rounded-sm bg-muted">
-                <div
-                  className="h-full rounded-r-sm"
-                  style={{
-                    width: total > 0 ? `${Math.max(0, (value / total) * 100)}%` : 0,
-                    minWidth: value > 0 ? 3 : 0,
-                    background: color,
-                  }}
-                />
+              <div className="mt-1.5 flex h-3 overflow-hidden rounded-sm bg-muted">
+                {segmentsOf([part]).map(({ kind, value }) => (
+                  <div
+                    key={kind}
+                    title={`${KINDS[kind].label}: ${formatMoney(value)}`}
+                    style={{
+                      width: total > 0 ? `${Math.max(0, (value / total) * 100)}%` : 0,
+                      minWidth: value > 0 ? 3 : 0,
+                      background: KINDS[kind].color,
+                    }}
+                  />
+                ))}
               </div>
-              {sources ? (
-                <div className="mt-1 text-xs text-muted-foreground tabular-nums">{sources}</div>
-              ) : null}
-              {people.length ? (
-                <ul className="mt-2 space-y-1 border-l-2 pl-3 text-xs text-muted-foreground">
-                  {people.map((person) => (
-                    <li key={person.id} className="flex gap-3 tabular-nums">
-                      <span className="min-w-0 flex-1 truncate">{person.name}</span>
-                      <span>{formatMoney(person.value)}</span>
-                      <span className="w-12 text-right">{percent(person.value, total)}</span>
-                    </li>
-                  ))}
-                </ul>
-              ) : null}
+              <div className="mt-1 text-xs text-muted-foreground tabular-nums">{sourcesOf(part)}</div>
             </li>
           ))}
         </ul>
@@ -246,7 +211,7 @@ export function RevenueContribution({
         <div>
           <h2 className="text-sm font-semibold">Revenue contribution</h2>
           <p className="mt-0.5 text-xs text-muted-foreground">
-            {label}, by branch and doctor. Online sales count in the branch of the doctor.
+            {label}. Open a branch to see its doctors. Online sales count in the branch of the doctor.
           </p>
         </div>
         <MonthFilter
@@ -284,6 +249,14 @@ export function RevenueContribution({
                   </ToggleGroupItem>
                 ))}
               </ToggleGroup>
+            </div>
+            <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground">
+              {Object.values(KINDS).map(({ label: name, color }) => (
+                <span key={name} className="inline-flex items-center gap-1.5">
+                  <span className="size-2.5 rounded-xs" style={{ background: color }} />
+                  {name}
+                </span>
+              ))}
             </div>
             <ContributionBars data={contribution} view={view} />
           </>
