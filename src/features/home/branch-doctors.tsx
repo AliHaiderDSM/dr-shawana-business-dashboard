@@ -32,13 +32,13 @@ interface Measure {
   value: number;
   bar: string;
   max: number;
-  thin?: boolean;
+  muted?: boolean;
 }
 
-function MeasureLine({ value, bar, max, thin = false }: Measure) {
+function MeasureLine({ value, bar, max, muted = false }: Measure) {
   return (
     <span className="grid grid-cols-[minmax(0,1fr)_6rem] items-center gap-x-3">
-      <span className={cn('block overflow-hidden rounded-sm bg-bar-track', thin ? 'h-2' : 'h-3')}>
+      <span className="block h-2 overflow-hidden rounded-sm bg-bar-track">
         <span
           className={cn('block h-full rounded-r-sm transition-[width] duration-500', bar)}
           style={{
@@ -50,7 +50,7 @@ function MeasureLine({ value, bar, max, thin = false }: Measure) {
       <span
         className={cn(
           'text-right text-xs tabular-nums',
-          thin ? 'text-muted-foreground' : 'font-semibold',
+          muted ? 'text-muted-foreground' : 'font-semibold',
           value === 0 && 'font-normal text-muted-foreground',
         )}
       >
@@ -90,17 +90,14 @@ function HoverBar({
   label,
   title,
   facts,
-  thin = false,
   ...measure
 }: Measure & { label: string; title: string; facts: Facts }) {
   return (
     <HoverFacts title={title} facts={facts} className="py-1.5">
       <span className={ROW}>
-        <span className={cn('truncate text-left text-xs', thin ? 'text-muted-foreground' : 'font-medium')}>
-          {label}
-        </span>
+        <span className="truncate text-left text-xs font-medium">{label}</span>
         <span className="col-span-2">
-          <MeasureLine {...measure} thin={thin} />
+          <MeasureLine {...measure} />
         </span>
       </span>
     </HoverFacts>
@@ -141,7 +138,7 @@ function DoctorBar({ part, figures, max }: { part: ContributionPart; figures?: D
       <div className="col-span-2">
         {lines.map(({ value, bar, facts }) => (
           <HoverFacts key={bar} title={name} facts={facts} className="py-0.5">
-            <MeasureLine value={value} bar={bar} max={max} thin />
+            <MeasureLine value={value} bar={bar} max={max} muted />
           </HoverFacts>
         ))}
         <HoverFacts
@@ -286,10 +283,12 @@ export function BranchDoctors({
   year,
   period,
   overview,
+  lastCard,
 }: {
   year: number;
   period: DashboardPeriod;
   overview: DashboardData;
+  lastCard?: ReactNode;
 }) {
   const [picked, setPicked] = useState<string | null>(null);
   const query = useDashboard(year, picked ? monthPeriod(picked, overview.date) : period);
@@ -359,8 +358,10 @@ export function BranchDoctors({
               max={max}
             />
           ))}
+          {lastCard}
         </div>
       )}
+      {groups.length === 0 ? lastCard : null}
     </section>
   );
 }

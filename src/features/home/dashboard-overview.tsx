@@ -19,7 +19,6 @@ import {
   BarChart,
   CartesianGrid,
   Cell,
-  Legend,
   Line,
   LineChart,
   Pie,
@@ -840,103 +839,6 @@ function RevenueSplitChart({ data }: { data: DashboardData }) {
   );
 }
 
-type BranchPoint = { branch: string; name: string; sales: number; appointments: number };
-
-function BranchTooltip({
-  active,
-  label,
-  points,
-}: {
-  active?: boolean;
-  label?: string | number;
-  points: BranchPoint[];
-}) {
-  if (!active) return null;
-  const point = points.find((p) => p.branch === label);
-  if (!point) return null;
-  return (
-    <div style={TOOLTIP_STYLE} className="min-w-52 space-y-1 px-3 py-2">
-      <div className="font-semibold">{point.name}</div>
-      <div className="flex justify-between gap-6">
-        <span className="flex items-center gap-2 text-muted-foreground">
-          <span className="size-2.5 rounded-full" style={{ background: SERIES.sales.color }} />
-          Office sales
-        </span>
-        <span className="tabular-nums">{formatMoney(point.sales)}</span>
-      </div>
-      <div className="flex justify-between gap-6">
-        <span className="flex items-center gap-2 text-muted-foreground">
-          <span className="size-2.5 rounded-full" style={{ background: SERIES.appointments.color }} />
-          Appointments
-        </span>
-        <span className="tabular-nums">{formatMoney(point.appointments)}</span>
-      </div>
-    </div>
-  );
-}
-
-function BranchRevenue({ rows, label }: { rows: NonNullable<DashboardData['byBranch']>; label: string }) {
-  const points: BranchPoint[] = rows.map((r) => ({
-    branch: r.branch,
-    name: r.name,
-    sales: Number(r.officeSalesMonth),
-    appointments: Number(r.appointmentsMonth),
-  }));
-  return (
-    <ChartCard
-      title="Revenue by branch"
-      description={`${label}, completed office sales and appointment payments`}
-      className="xl:col-span-2"
-    >
-      <div className="h-64">
-        <ResponsiveContainer width="100%" height="100%">
-          <BarChart
-            data={points}
-            margin={{ top: 8, right: 12, bottom: 0, left: 4 }}
-            barCategoryGap="28%"
-            barGap={4}
-          >
-            <CartesianGrid stroke="var(--chart-grid)" vertical={false} />
-            <XAxis dataKey="branch" tick={AXIS_TICK} tickLine={false} axisLine={false} />
-            <YAxis
-              tick={AXIS_TICK}
-              tickLine={false}
-              axisLine={false}
-              width={64}
-              tickFormatter={(v: number) => formatCompactMoney(v)}
-              domain={[0, (max: number) => Math.max(max, 1000)]}
-            />
-            <Tooltip
-              cursor={{ fill: 'var(--muted)', opacity: 0.5 }}
-              content={<BranchTooltip points={points} />}
-            />
-            <Legend
-              verticalAlign="top"
-              align="right"
-              iconType="circle"
-              wrapperStyle={{ fontSize: 12, paddingBottom: 12 }}
-            />
-            <Bar
-              dataKey="sales"
-              name="Office sales"
-              fill={SERIES.sales.color}
-              radius={[4, 4, 0, 0]}
-              maxBarSize={40}
-            />
-            <Bar
-              dataKey="appointments"
-              name={SERIES.appointments.label}
-              fill={SERIES.appointments.color}
-              radius={[4, 4, 0, 0]}
-              maxBarSize={40}
-            />
-          </BarChart>
-        </ResponsiveContainer>
-      </div>
-    </ChartCard>
-  );
-}
-
 function OnlineSalesCard({
   online,
   label,
@@ -1202,8 +1104,11 @@ export function DashboardOverview() {
       <PendingDeliveries key="pending" count={data.pendingDeliveries} />
     ) : null;
   const today = isSuperAdmin ? <BookedToday key="today" allBranches={data.scope === 'all_branches'} /> : null;
+  const branchRows = hasCharts && data.byBranch?.length ? data.byBranch : null;
+  const topProducts = data.charts.productSales ? <TopProducts key="top" /> : null;
+  const branchInsights = [topProducts, today, data.doctorsByBranch ? null : pending].filter(Boolean);
   const insights = [
-    data.charts.productSales ? <TopProducts key="top" /> : null,
+    topProducts,
     data.scope === 'branch' && data.stock ? <StockAlerts key="stock" data={data} /> : null,
     pending && today ? (
       <div
@@ -1261,19 +1166,23 @@ export function DashboardOverview() {
           <RevenueSplit overview={data} year={year} period={period} />
         </div>
       ) : null}
-      {insights.length ? (
+      {insights.length && !branchRows ? (
         <div className={cn('grid gap-6 lg:grid-cols-2', insights.length > 2 && 'xl:grid-cols-3')}>
           {insights}
         </div>
       ) : null}
-      {hasCharts && data.byBranch?.length ? (
+      {branchRows ? (
         <section className="space-y-6">
           <div className="grid gap-6 xl:grid-cols-3">
-            <BranchRevenue rows={data.byBranch} label={periodLabel(data)} />
+            {branchInsights.length ? (
+              <div className={cn('grid gap-6 xl:col-span-2', branchInsights.length > 1 && 'lg:grid-cols-2')}>
+                {branchInsights}
+              </div>
+            ) : null}
             {data.onlineSales ? (
               <OnlineSalesCard online={data.onlineSales} label={periodLabel(data)} />
             ) : (
-              <OnlineSalesByBranch rows={data.byBranch} label={periodLabel(data)} />
+              <OnlineSalesByBranch rows={branchRows} label={periodLabel(data)} />
             )}
           </div>
           {(data.visitingDoctors ?? []).map((figures) => (
@@ -1284,7 +1193,9 @@ export function DashboardOverview() {
               period={period}
             />
           ))}
-          {data.doctorsByBranch ? <BranchDoctors year={year} period={period} overview={data} /> : null}
+          {data.doctorsByBranch ? (
+            <BranchDoctors year={year} period={period} overview={data} lastCard={pending} />
+          ) : null}
           {data.contribution ? <RevenueContribution year={year} period={period} overview={data} /> : null}
         </section>
       ) : null}
