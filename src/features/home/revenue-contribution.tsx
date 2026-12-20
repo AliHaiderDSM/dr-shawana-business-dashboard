@@ -21,9 +21,27 @@ const OTHER_COLOR = 'color-mix(in oklab, var(--muted-foreground) 55%, var(--card
 const percent = (value: number, total: number, digits = 1) =>
   total > 0 ? `${((value / total) * 100).toFixed(digits)}%` : '—';
 
+const hasAppointmentPay = (part: Part) => part.doctorId !== null && Number(part.appointmentPay) > 0;
+
+function mergedParts(parts: Part[]): Part[] {
+  if (!parts.length) return [];
+  const sum = (key: 'amount' | 'appointmentPay' | 'officeSales' | 'onlineSales') =>
+    String(parts.reduce((total, part) => total + Number(part[key]), 0));
+  return [
+    {
+      doctorId: null,
+      doctor: null,
+      amount: sum('amount'),
+      appointmentPay: sum('appointmentPay'),
+      officeSales: sum('officeSales'),
+      onlineSales: sum('onlineSales'),
+    },
+  ];
+}
+
 function shadedParts(parts: Part[]) {
-  const doctors = parts.filter((p) => p.doctorId);
-  const others = parts.filter((p) => !p.doctorId);
+  const doctors = parts.filter(hasAppointmentPay);
+  const others = mergedParts(parts.filter((part) => !hasAppointmentPay(part)));
   return [
     ...doctors.map((part, i) => ({
       part,
@@ -33,7 +51,7 @@ function shadedParts(parts: Part[]) {
     })),
     ...others.map((part) => ({
       part,
-      name: 'No doctor',
+      name: 'Other sales',
       color: OTHER_COLOR,
       text: 'text-foreground',
     })),
