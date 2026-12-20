@@ -147,7 +147,7 @@ function DoctorBar({ doctor, max }: { doctor: DoctorFigures; max: number }) {
       title={doctor.doctor}
       facts={[
         ['Office sales', formatMoney(office)],
-        ['Online sales', formatMoney(online)],
+        ['Online sales, any branch', formatMoney(online)],
         ['Appointment pay', formatMoney(appointmentPay)],
         ['Appointments', formatCount(doctor.appointments)],
         ['Bills in all branches', formatMoney(doctor.patientSales)],
