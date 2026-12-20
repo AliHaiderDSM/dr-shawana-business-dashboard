@@ -1107,6 +1107,12 @@ export function DashboardOverview() {
   const branchRows = hasCharts && data.byBranch?.length ? data.byBranch : null;
   const topProducts = data.charts.productSales ? <TopProducts key="top" /> : null;
   const branchInsights = [topProducts, today, data.doctorsByBranch ? null : pending].filter(Boolean);
+  const onlineSales = data.onlineSales ? (
+    <OnlineSalesCard online={data.onlineSales} label={periodLabel(data)} />
+  ) : branchRows ? (
+    <OnlineSalesByBranch rows={branchRows} label={periodLabel(data)} />
+  ) : null;
+  const sideCard = data.doctorsByBranch ? pending : onlineSales;
   const insights = [
     topProducts,
     data.scope === 'branch' && data.stock ? <StockAlerts key="stock" data={data} /> : null,
@@ -1175,15 +1181,17 @@ export function DashboardOverview() {
         <section className="space-y-6">
           <div className="grid gap-6 xl:grid-cols-3">
             {branchInsights.length ? (
-              <div className={cn('grid gap-6 xl:col-span-2', branchInsights.length > 1 && 'lg:grid-cols-2')}>
+              <div
+                className={cn(
+                  'grid gap-6',
+                  sideCard ? 'xl:col-span-2' : 'xl:col-span-3',
+                  branchInsights.length > 1 && 'lg:grid-cols-2',
+                )}
+              >
                 {branchInsights}
               </div>
             ) : null}
-            {data.onlineSales ? (
-              <OnlineSalesCard online={data.onlineSales} label={periodLabel(data)} />
-            ) : (
-              <OnlineSalesByBranch rows={branchRows} label={periodLabel(data)} />
-            )}
+            {sideCard}
           </div>
           {(data.visitingDoctors ?? []).map((figures) => (
             <VisitingDoctorCard
@@ -1194,9 +1202,13 @@ export function DashboardOverview() {
             />
           ))}
           {data.doctorsByBranch ? (
-            <BranchDoctors year={year} period={period} overview={data} lastCard={pending} />
+            <BranchDoctors year={year} period={period} overview={data} lastCard={onlineSales} />
           ) : null}
-          {data.contribution ? <RevenueContribution year={year} period={period} overview={data} /> : null}
+          {data.contribution ? (
+            <div className="mb-60">
+              <RevenueContribution year={year} period={period} overview={data} />
+            </div>
+          ) : null}
         </section>
       ) : null}
     </div>
