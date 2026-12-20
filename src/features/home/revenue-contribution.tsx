@@ -17,7 +17,6 @@ type View = 'revenue' | 'percentage';
 const VIEWS: Record<View, string> = { revenue: 'Revenue', percentage: 'Percentage' };
 const SHADES = [100, 68, 45, 30, 20];
 const OTHER_COLOR = 'color-mix(in oklab, var(--muted-foreground) 55%, var(--card))';
-const LABEL_MIN_WIDTH = 8;
 
 const percent = (value: number, total: number, digits = 1) =>
   total > 0 ? `${((value / total) * 100).toFixed(digits)}%` : '—';
@@ -39,6 +38,15 @@ function shadedParts(parts: Part[]) {
       text: 'text-foreground',
     })),
   ];
+}
+
+function SegmentLabel({ label }: { label: string }) {
+  return (
+    <>
+      <span className="hidden @min-[3.5rem]:inline">{label}</span>
+      <span className="hidden @min-[2.75rem]:inline @min-[3.5rem]:hidden">{label.replace(/^\D+/, '')}</span>
+    </>
+  );
 }
 
 function sourcesOf(part: Part) {
@@ -97,36 +105,46 @@ function BranchRow({
                 key={part.doctorId ?? 'none'}
                 title={`${name}: ${formatMoney(value)}`}
                 className={cn(
-                  'flex min-w-0.5 items-center justify-center overflow-hidden text-xs font-semibold whitespace-nowrap tabular-nums',
+                  '@container flex min-w-0.5 items-center justify-center overflow-hidden text-[11px] font-semibold whitespace-nowrap tabular-nums',
                   text,
                 )}
                 style={{ width: `${width}%`, background: color }}
               >
-                {width < LABEL_MIN_WIDTH
-                  ? null
-                  : view === 'revenue'
-                    ? formatCompactMoney(value)
-                    : percent(value, total)}
+                <SegmentLabel
+                  label={view === 'revenue' ? formatCompactMoney(value) : percent(value, total)}
+                />
               </span>
             ) : null;
           })}
         </span>
       </button>
       {open ? (
-        <ul id={detailId} className="mt-2 space-y-2.5 rounded-md bg-muted/60 px-4 py-3">
-          {parts.map(({ part, name, color }) => (
-            <li key={part.doctorId ?? 'none'} className="flex items-center gap-3 text-sm">
-              <span className="size-2.5 shrink-0 rounded-full" style={{ background: color }} />
-              <span className="min-w-0 flex-1">
-                <span className="block truncate">{name}</span>
-                <span className="block text-xs text-muted-foreground tabular-nums">{sourcesOf(part)}</span>
-              </span>
-              <span className="font-medium tabular-nums">{formatMoney(part.amount)}</span>
-              <span className="w-14 text-right text-xs text-muted-foreground tabular-nums">
-                {percent(Number(part.amount), amount)}
-              </span>
-            </li>
-          ))}
+        <ul id={detailId} className="mt-2 space-y-4 rounded-md border px-4 py-3">
+          {parts.map(({ part, name, color }) => {
+            const value = Number(part.amount);
+            return (
+              <li key={part.doctorId ?? 'none'}>
+                <div className="flex items-baseline gap-3 text-sm">
+                  <span className="min-w-0 flex-1 truncate">{name}</span>
+                  <span className="font-medium tabular-nums">{formatMoney(value)}</span>
+                  <span className="w-12 text-right text-xs text-muted-foreground tabular-nums">
+                    {percent(value, total)}
+                  </span>
+                </div>
+                <div className="mt-1.5 h-3 overflow-hidden rounded-sm bg-muted">
+                  <div
+                    className="h-full rounded-r-sm"
+                    style={{
+                      width: total > 0 ? `${Math.max(0, (value / total) * 100)}%` : 0,
+                      minWidth: value > 0 ? 3 : 0,
+                      background: color,
+                    }}
+                  />
+                </div>
+                <div className="mt-1 text-xs text-muted-foreground tabular-nums">{sourcesOf(part)}</div>
+              </li>
+            );
+          })}
         </ul>
       ) : null}
     </li>
