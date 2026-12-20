@@ -27,7 +27,7 @@ const KINDS: Record<Kind, { label: string; color: string; text: string }> = {
   online: { label: 'Online sales', color: 'var(--chart-4)', text: 'text-primary-foreground' },
   office: { label: 'Office sales', color: 'var(--chart-1)', text: 'text-primary-foreground' },
   other: {
-    label: 'Other (no doctor)',
+    label: 'Other',
     color: 'color-mix(in oklab, var(--muted-foreground) 55%, var(--card))',
     text: 'text-foreground',
   },
@@ -36,24 +36,30 @@ const KINDS: Record<Kind, { label: string; color: string; text: string }> = {
 const percent = (value: number, total: number, digits = 1) =>
   total > 0 ? `${((value / total) * 100).toFixed(digits)}%` : '—';
 
+const sum = (parts: Part[], key: 'amount' | 'appointmentPay' | 'onlineSales' | 'officeSales') =>
+  parts.reduce((total, part) => total + Number(part[key]), 0);
+
+const hasOwnRow = (part: Part) => part.doctorId !== null && Number(part.appointmentPay) !== 0;
+
 function segmentsOf(parts: Part[]): Segment[] {
-  const sum = (rows: Part[], key: 'amount' | 'appointmentPay' | 'onlineSales' | 'officeSales') =>
-    rows.reduce((total, part) => total + Number(part[key]), 0);
-  const credited = parts.filter((part) => part.doctorId);
-  const rest = parts.filter((part) => !part.doctorId);
+  const listed = parts.filter(hasOwnRow);
+  const others = parts.filter((part) => !hasOwnRow(part));
   const segments: Segment[] = [
-    { kind: 'appointments', value: sum(credited, 'appointmentPay') },
-    { kind: 'online', value: sum(credited, 'onlineSales') },
-    { kind: 'office', value: sum(credited, 'officeSales') },
-    { kind: 'other', value: sum(rest, 'amount') },
+    { kind: 'appointments', value: sum(listed, 'appointmentPay') },
+    { kind: 'online', value: sum(listed, 'onlineSales') },
+    { kind: 'office', value: sum(listed, 'officeSales') },
+    { kind: 'other', value: sum(others, 'amount') },
   ];
   return segments.filter((segment) => segment.value !== 0);
 }
 
-const doctorsFirst = (parts: Part[]) => [
-  ...parts.filter((part) => part.doctorId),
-  ...parts.filter((part) => !part.doctorId),
-];
+function rowsOf(parts: Part[]) {
+  const others = parts.filter((part) => !hasOwnRow(part));
+  const rows = parts
+    .filter(hasOwnRow)
+    .map((part) => ({ id: part.doctorId, name: part.doctor, parts: [part] }));
+  return others.length ? [...rows, { id: 'other', name: KINDS.other.label, parts: others }] : rows;
+}
 
 function SegmentLabel({ label }: { label: string }) {
   return (
@@ -64,16 +70,19 @@ function SegmentLabel({ label }: { label: string }) {
   );
 }
 
-function sourcesOf(part: Part) {
+function sourcesOf(parts: Part[]) {
   return [
-    ['Appointments', part.appointmentPay],
-    ['Online sales', part.onlineSales],
-    ['Office sales', part.officeSales],
+    { label: 'Appointments', value: sum(parts, 'appointmentPay') },
+    { label: 'Online sales', value: sum(parts, 'onlineSales') },
+    { label: 'Office sales', value: sum(parts, 'officeSales') },
   ]
-    .filter(([, value]) => Number(value) !== 0)
-    .map(([label, value]) => `${label} ${formatMoney(value)}`)
+    .filter(({ value }) => value !== 0)
+    .map(({ label, value }) => `${label} ${formatMoney(value)}`)
     .join(' · ');
 }
+
+const namesOf = (parts: Part[]) =>
+  parts.map((part) => `${part.doctor ?? 'No doctor'} ${formatMoney(part.amount)}`).join(' · ');
 
 function BranchRow({
   share,
@@ -135,17 +144,17 @@ function BranchRow({
       </button>
       {open ? (
         <ul id={detailId} className="mt-2 space-y-4 rounded-md border px-4 py-3">
-          {doctorsFirst(share.parts).map((part) => (
-            <li key={part.doctorId ?? 'none'}>
+          {rowsOf(share.parts).map(({ id, name, parts }) => (
+            <li key={id}>
               <div className="flex items-baseline gap-3 text-sm">
-                <span className="min-w-0 flex-1 truncate">{part.doctor ?? KINDS.other.label}</span>
-                <span className="font-medium tabular-nums">{formatMoney(part.amount)}</span>
+                <span className="min-w-0 flex-1 truncate">{name}</span>
+                <span className="font-medium tabular-nums">{formatMoney(sum(parts, 'amount'))}</span>
                 <span className="w-12 text-right text-xs text-muted-foreground tabular-nums">
-                  {percent(Number(part.amount), total)}
+                  {percent(sum(parts, 'amount'), total)}
                 </span>
               </div>
               <div className="mt-1.5 flex h-3 overflow-hidden rounded-sm bg-muted">
-                {segmentsOf([part]).map(({ kind, value }) => (
+                {segmentsOf(parts).map(({ kind, value }) => (
                   <div
                     key={kind}
                     title={`${KINDS[kind].label}: ${formatMoney(value)}`}
@@ -157,7 +166,10 @@ function BranchRow({
                   />
                 ))}
               </div>
-              <div className="mt-1 text-xs text-muted-foreground tabular-nums">{sourcesOf(part)}</div>
+              <div className="mt-1 text-xs text-muted-foreground tabular-nums">{sourcesOf(parts)}</div>
+              {id === 'other' ? (
+                <div className="mt-0.5 text-xs text-muted-foreground tabular-nums">{namesOf(parts)}</div>
+              ) : null}
             </li>
           ))}
         </ul>
@@ -211,7 +223,7 @@ export function RevenueContribution({
         <div>
           <h2 className="text-sm font-semibold">Revenue contribution</h2>
           <p className="mt-0.5 text-xs text-muted-foreground">
-            {label}. Open a branch to see its doctors. Online sales count in the branch of the doctor.
+            {label}. Open a branch to see its doctors. Doctors without appointment pay are in Other.
           </p>
         </div>
         <MonthFilter
