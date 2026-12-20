@@ -64,6 +64,7 @@ import {
   VisitingDoctorTotals,
 } from '@/features/visiting-doctors/visiting-doctor-chart';
 import { BranchDoctors } from './branch-doctors';
+import { DoctorComparison } from './doctor-comparison';
 import { isCustomPeriod, monthPeriod, periodLabel } from './constants';
 import { BranchComparison, PendingDeliveries, StockAlerts, TopProducts } from './dashboard-insights';
 import { MonthFilter } from './month-filter';
@@ -1284,6 +1285,7 @@ export function DashboardOverview() {
               period={period}
             />
           ))}
+          {data.doctorComparison ? <DoctorComparison year={year} period={period} overview={data} /> : null}
           {data.doctorsByBranch ? <BranchDoctors year={year} period={period} overview={data} /> : null}
         </section>
       ) : null}
