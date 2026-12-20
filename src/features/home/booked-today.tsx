@@ -1,9 +1,11 @@
+import { useState } from 'react';
 import { ErrorState } from '@/components/shared/error-state';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { formatCount, formatDate, formatMoney } from '@/lib/format';
 import { cn } from '@/lib/utils';
-import { useBookedToday } from '@redux/features/home';
+import { useBookedToday, type BookedTodayData } from '@redux/features/home';
+import { DateStepper } from './date-stepper';
 
 interface TodayRow {
   key: string;
@@ -39,7 +41,7 @@ function Fact({ label, value }: { label: string; value: string }) {
   );
 }
 
-function TodayBar({ row, max }: { row: TodayRow; max: number }) {
+function TodayBar({ row, max, day }: { row: TodayRow; max: number; day: string }) {
   const total = receivedBy(row);
   const width = (value: number) => `${max > 0 ? Math.max(0, (value / max) * 100) : 0}%`;
   return (
@@ -75,7 +77,9 @@ function TodayBar({ row, max }: { row: TodayRow; max: number }) {
         sideOffset={4}
         className="pointer-events-none min-w-52 space-y-1 py-2 data-[state=closed]:animate-none"
       >
-        <div className="font-semibold">{row.name}, booked today</div>
+        <div className="font-semibold">
+          {row.name}, booked {day}
+        </div>
         {row.facts.map((fact) => (
           <Fact key={fact.label} {...fact} />
         ))}
@@ -84,11 +88,15 @@ function TodayBar({ row, max }: { row: TodayRow; max: number }) {
   );
 }
 
-export function BookedToday({ allBranches }: { allBranches: boolean }) {
-  const { data, error, refetch } = useBookedToday();
-  if (error && !data) return <ErrorState error={error} onRetry={() => void refetch()} />;
-  if (!data) return <Skeleton className="min-h-80 rounded-xl" />;
-
+function BookedFigures({
+  data,
+  allBranches,
+  past,
+}: {
+  data: BookedTodayData;
+  allBranches: boolean;
+  past: boolean;
+}) {
   const sales = Number(data.salesAmount);
   const payments = Number(data.appointmentsAmount);
   const branches = data.branches.map((b) => {
@@ -119,29 +127,57 @@ export function BookedToday({ allBranches }: { allBranches: boolean }) {
   const max = Math.max(0, ...rows.map(receivedBy));
 
   return (
+    <>
+      <div className="text-3xl font-semibold tracking-tight tabular-nums">
+        {formatMoney(sales + payments)}
+      </div>
+      <p className="mt-1 text-xs text-muted-foreground tabular-nums">
+        {past ? 'The day before' : 'Yesterday, full day'}: {formatMoney(data.yesterdayAmount)}
+      </p>
+      <div className="mt-4 space-y-1.5">
+        <LegendAmount bar={SALES_BAR} label="Sales" amount={sales} />
+        <LegendAmount bar={APPOINTMENT_BAR} label="Appointments" amount={payments} />
+      </div>
+      <div className="mt-4 space-y-1 border-t pt-3">
+        {rows.map((row) => (
+          <TodayBar
+            key={row.key}
+            row={row}
+            max={max}
+            day={past ? `on ${formatDate(data.date, 'dd MMM yyyy')}` : 'today'}
+          />
+        ))}
+      </div>
+    </>
+  );
+}
+
+export function BookedToday({ allBranches }: { allBranches: boolean }) {
+  const [date, setDate] = useState<string | null>(null);
+  const { currentData, error, refetch } = useBookedToday(date);
+  return (
     <section className="flex flex-col rounded-xl border bg-card shadow-xs">
       <header className="border-b px-5 py-4">
-        <h2 className="text-sm font-semibold">Booked today</h2>
+        <h2 className="text-sm font-semibold">
+          {date ? `Booked on ${formatDate(date, 'dd MMM yyyy')}` : 'Booked today'}
+        </h2>
         <p className="mt-0.5 text-xs text-muted-foreground">
-          Entered on {formatDate(data.date, 'EEE, dd MMM')}, for any date
+          {currentData
+            ? `Entered on ${formatDate(currentData.date, 'EEE, dd MMM')}, for any date`
+            : 'Loading'}
         </p>
       </header>
       <div className="flex flex-1 flex-col p-5">
-        <div className="text-3xl font-semibold tracking-tight tabular-nums">
-          {formatMoney(sales + payments)}
+        <div className="mb-4">
+          <DateStepper unit="day" date={date} onChange={setDate} />
         </div>
-        <p className="mt-1 text-xs text-muted-foreground tabular-nums">
-          Yesterday, full day: {formatMoney(data.yesterdayAmount)}
-        </p>
-        <div className="mt-4 space-y-1.5">
-          <LegendAmount bar={SALES_BAR} label="Sales" amount={sales} />
-          <LegendAmount bar={APPOINTMENT_BAR} label="Appointments" amount={payments} />
-        </div>
-        <div className="mt-4 space-y-1 border-t pt-3">
-          {rows.map((row) => (
-            <TodayBar key={row.key} row={row} max={max} />
-          ))}
-        </div>
+        {currentData ? (
+          <BookedFigures data={currentData} allBranches={allBranches} past={date !== null} />
+        ) : error ? (
+          <ErrorState error={error} onRetry={() => void refetch()} />
+        ) : (
+          <Skeleton className="h-56 w-full" />
+        )}
       </div>
     </section>
   );

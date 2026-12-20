@@ -38070,12 +38070,14 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** The six most sold products by units: today, this month or this year (all branches for the Super Admin without ?branchId=) */
+        /** The six most sold products by units in one day, month or year, by default the current one (all branches for the Super Admin without ?branchId=) */
         get: {
             parameters: {
                 query?: {
-                    /** @description today, this month or this year */
+                    /** @description One day (today), one month or one year, around `date` */
                     range?: "today" | "month" | "year";
+                    /** @description A day in the day, month or year to show (default, and for a later date: today) */
+                    date?: string;
                     branchId?: string;
                 };
                 header?: never;
@@ -38159,10 +38161,12 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Super Admin: sales and appointments entered today, whatever their own date, with the money received on them, per branch (yesterdayAmount is the same figure for the day before) */
+        /** Super Admin: sales and appointments entered today or on ?date=, whatever their own date, with the money received on them, per branch (yesterdayAmount is the same figure for the day before) */
         get: {
             parameters: {
                 query?: {
+                    /** @description The day to show (default, and for a later date: today) */
+                    date?: string;
                     branchId?: string;
                 };
                 header?: never;

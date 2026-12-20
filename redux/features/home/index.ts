@@ -27,9 +27,13 @@ export const homeApi = baseApi.injectEndpoints({
         ),
       providesTags: ['dashboard'],
     }),
-    getBookedToday: build.query<BookedTodayData, void>({
-      queryFn: () =>
-        fromApi<BookedTodayData>(() => unwrap(api.GET('/branch/dashboard/booked-today')).then((r) => r.data)),
+    getBookedToday: build.query<BookedTodayData, string | null>({
+      queryFn: (date) =>
+        fromApi<BookedTodayData>(() =>
+          unwrap(api.GET('/branch/dashboard/booked-today', { params: { query: date ? { date } : {} } })).then(
+            (r) => r.data,
+          ),
+        ),
       providesTags: ['dashboard'],
     }),
     getDailyRevenue: build.query<DailyRevenueData, string>({
@@ -41,12 +45,14 @@ export const homeApi = baseApi.injectEndpoints({
         ),
       providesTags: ['dashboard'],
     }),
-    getTopProducts: build.query<TopProductsData, TopProductsRange>({
-      queryFn: (range) =>
+    getTopProducts: build.query<TopProductsData, { range: TopProductsRange; date: string | null }>({
+      queryFn: ({ range, date }) =>
         fromApi<TopProductsData>(() =>
-          unwrap(api.GET('/branch/dashboard/top-products', { params: { query: { range } } })).then(
-            (r) => r.data as unknown as TopProductsData,
-          ),
+          unwrap(
+            api.GET('/branch/dashboard/top-products', {
+              params: { query: { range, ...(date ? { date } : {}) } },
+            }),
+          ).then((r) => r.data as unknown as TopProductsData),
         ),
       providesTags: ['dashboard'],
     }),
@@ -61,8 +67,8 @@ export const {
   useGetDailyRevenueQuery,
 } = homeApi;
 
-export function useBookedToday() {
-  return useGetBookedTodayQuery(undefined, {
+export function useBookedToday(date: string | null) {
+  return useGetBookedTodayQuery(date, {
     pollingInterval: 60_000,
     skipPollingIfUnfocused: true,
     refetchOnFocus: true,
@@ -84,12 +90,15 @@ export function useComparedRevenue(months: string[]) {
   return [first, second, third, fourth, fifth].slice(0, Math.min(months.length, MAX_COMPARISONS));
 }
 
-export function useTopProducts(range: TopProductsRange) {
-  return useGetTopProductsQuery(range, {
-    pollingInterval: 60_000,
-    skipPollingIfUnfocused: true,
-    refetchOnFocus: true,
-  });
+export function useTopProducts(range: TopProductsRange, date: string | null) {
+  return useGetTopProductsQuery(
+    { range, date },
+    {
+      pollingInterval: 60_000,
+      skipPollingIfUnfocused: true,
+      refetchOnFocus: true,
+    },
+  );
 }
 
 export function useDashboard(year: number, period: DashboardPeriod = {}) {
