@@ -13,12 +13,13 @@ import { MonthFilter } from './month-filter';
 
 type BranchGroup = NonNullable<DashboardData['doctorsByBranch']>[number];
 type BranchTotals = NonNullable<DashboardData['byBranch']>[number];
+type ContributionPart = NonNullable<DashboardData['contribution']>['branches'][number]['parts'][number];
 type DoctorFigures = BranchGroup['doctors'][number];
 
 const SALES_BAR = 'bg-chart-1';
 const APPOINTMENT_BAR = 'bg-chart-2';
 const DOCTOR_SALES_BAR = 'bg-chart-3';
-const DOCTOR_ONLINE_BAR = 'bg-chart-4';
+const ONLINE_BAR = 'bg-chart-4';
 const ROW = 'grid grid-cols-[8.5rem_minmax(0,1fr)_6rem] items-center gap-x-3';
 const SCALE_STEPS = [1, 1.5, 2, 2.5, 3, 4, 5, 6, 8, 10];
 
@@ -138,7 +139,7 @@ function DoctorBar({ doctor, max }: { doctor: DoctorFigures; max: number }) {
       label={doctor.doctor}
       measures={[
         { value: office, bar: DOCTOR_SALES_BAR },
-        { value: online, bar: DOCTOR_ONLINE_BAR },
+        { value: online, bar: ONLINE_BAR },
         { value: appointmentPay, bar: APPOINTMENT_BAR },
       ]}
       total={office + online + appointmentPay}
@@ -181,6 +182,26 @@ function OtherSales({ sales, max }: { sales: NonNullable<BranchGroup['otherOffic
   );
 }
 
+const onlineOf = (parts: ContributionPart[]) =>
+  parts.reduce((total, part) => total + Number(part.onlineSales), 0);
+
+function OtherOnlineSales({ parts, max }: { parts: ContributionPart[]; max: number }) {
+  const selling = parts
+    .filter((part) => Number(part.onlineSales) !== 0)
+    .sort((a, b) => Number(b.onlineSales) - Number(a.onlineSales));
+  if (!selling.length) return null;
+  return (
+    <HoverBar
+      label="Other online sales"
+      measures={[{ value: onlineOf(selling), bar: ONLINE_BAR }]}
+      max={max}
+      thin
+      title="Online sales outside the doctors above"
+      facts={selling.map((part) => [part.doctor ?? 'No doctor', formatMoney(part.onlineSales)])}
+    />
+  );
+}
+
 function ScaleAxis({ max }: { max: number }) {
   return (
     <div className={cn(ROW, 'text-[11px] text-muted-foreground tabular-nums')} aria-hidden>
@@ -216,17 +237,21 @@ const paidDoctors = (group: BranchGroup) =>
 function BranchCard({
   group,
   totals,
+  parts,
   visiting,
   max,
 }: {
   group: BranchGroup;
   totals?: BranchTotals;
+  parts: ContributionPart[];
   visiting: VisitingDoctorFigures[];
   max: number;
 }) {
   const doctors = paidDoctors(group);
   const officeSales = Number(totals?.officeSalesMonth ?? 0);
   const appointmentPay = Number(totals?.appointmentsMonth ?? 0);
+  const onlineSales = onlineOf(parts);
+  const otherParts = parts.filter((part) => !doctors.some((d) => d.doctorId === part.doctorId));
   return (
     <section className="flex flex-col rounded-xl border bg-card shadow-xs">
       <header className="flex items-center gap-3 px-5 pt-4 pb-3">
@@ -245,10 +270,16 @@ function BranchCard({
             measures={[{ value: officeSales, bar: SALES_BAR }]}
             max={max}
             title={group.name}
+            facts={[['Office sales', formatMoney(officeSales)]]}
+          />
+          <HoverBar
+            label="Online sales"
+            measures={[{ value: onlineSales, bar: ONLINE_BAR }]}
+            max={max}
+            title={group.name}
             facts={[
-              ['Office sales', formatMoney(totals?.officeSalesMonth ?? 0)],
-              ['Online sales', formatMoney(totals?.onlineSalesMonth ?? 0)],
-              ['All sales', formatMoney(totals?.salesMonth ?? 0)],
+              ['Online sales', formatMoney(onlineSales)],
+              ['Online orders booked here', formatMoney(totals?.onlineSalesMonth ?? 0)],
             ]}
           />
           <HoverBar
@@ -264,7 +295,7 @@ function BranchCard({
           />
           <div className="mt-1 flex justify-between gap-3 border-t pt-2 text-sm font-semibold">
             <span>Total</span>
-            <span className="tabular-nums">{formatMoney(officeSales + appointmentPay)}</span>
+            <span className="tabular-nums">{formatMoney(officeSales + onlineSales + appointmentPay)}</span>
           </div>
         </div>
         {doctors.length ? (
@@ -273,6 +304,7 @@ function BranchCard({
               <DoctorBar key={d.doctorId} doctor={d} max={max} />
             ))}
             {group.otherOfficeSales ? <OtherSales sales={group.otherOfficeSales} max={max} /> : null}
+            <OtherOnlineSales parts={otherParts} max={max} />
           </div>
         ) : null}
         <div className="mt-auto space-y-3 pt-2">
@@ -309,12 +341,14 @@ export function BranchDoctors({
   const data = query.currentData;
   const groups = data?.doctorsByBranch ?? [];
   const totalsOf = new Map((data?.byBranch ?? []).map((b) => [b.branch, b]));
+  const partsOf = new Map((data?.contribution?.branches ?? []).map((b) => [b.branch, b.parts]));
   const max = scaleMax(
     groups.flatMap((g) => {
       const totals = totalsOf.get(g.branch);
       return [
         Number(totals?.officeSalesMonth ?? 0),
         Number(totals?.appointmentsMonth ?? 0),
+        onlineOf(partsOf.get(g.branch) ?? []),
         ...paidDoctors(g).flatMap((d) => [
           Number(d.revenue),
           Number(d.officeSales ?? 0),
@@ -331,15 +365,16 @@ export function BranchDoctors({
         <div>
           <h3 className="text-base font-semibold">By Branch</h3>
           <p className="mt-0.5 text-xs text-muted-foreground">
-            {label}. Sales count once fully paid and approved. Every bar uses the same scale.
+            {label}. Sales count once fully paid and approved, online sales in the branch of the doctor. Every
+            bar uses the same scale.
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
           <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted-foreground">
             <LegendItem bar={SALES_BAR} label="Office sales" />
+            <LegendItem bar={ONLINE_BAR} label="Online sales" />
             <LegendItem bar={APPOINTMENT_BAR} label="Appointment pay" />
             <LegendItem bar={DOCTOR_SALES_BAR} label="Doctor’s office sales" />
-            <LegendItem bar={DOCTOR_ONLINE_BAR} label="Doctor’s online sales" />
           </div>
           <MonthFilter
             month={picked ?? (isCustomPeriod(overview) ? '' : overview.month)}
@@ -368,6 +403,7 @@ export function BranchDoctors({
               key={group.branch}
               group={group}
               totals={totalsOf.get(group.branch)}
+              parts={partsOf.get(group.branch) ?? []}
               visiting={data.visitingDoctors ?? []}
               max={max}
             />
