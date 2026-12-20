@@ -1,20 +1,12 @@
 import { AlertTriangle, ArrowUpRight, PackageCheck, Truck } from 'lucide-react';
 import { useState, type ReactNode } from 'react';
 import { Link } from 'react-router';
-import { StatusBadge } from '@/components/shared/status-badge';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 import { useStockBalances } from '@redux/features/inventory';
-import { useAuth } from '@/lib/auth/auth-context';
-import { formatCount, formatMoney, formatQuantity } from '@/lib/format';
-import { getRegion } from '@/lib/region';
-import {
-  useBranchCodes,
-  useTopProducts,
-  type DashboardData,
-  type TopProductsRange,
-} from '@redux/features/home';
+import { formatCount, formatQuantity } from '@/lib/format';
+import { useTopProducts, type DashboardData, type TopProductsRange } from '@redux/features/home';
 
 const RANGES: { value: TopProductsRange; label: string; description: string }[] = [
   { value: 'today', label: 'Day', description: 'Units sold today' },
@@ -174,73 +166,5 @@ export function PendingDeliveries({ count }: { count: number }) {
         </Button>
       </div>
     </Card>
-  );
-}
-
-export function BranchComparison({
-  rows,
-  label,
-}: {
-  rows: NonNullable<DashboardData['byBranch']>;
-  label: string;
-}) {
-  const { setBranchId } = useAuth();
-  const clinic = getRegion().clinic;
-  const total = (r: (typeof rows)[number]) => Number(r.salesMonth) + Number(r.appointmentsMonth);
-  const sorted = [...rows].sort((a, b) => total(b) - total(a));
-  return (
-    <section className="rounded-xl border bg-card shadow-xs xl:col-span-3">
-      <header className="border-b px-5 py-4">
-        <h2 className="text-sm font-semibold">Branch comparison</h2>
-        <p className="mt-0.5 text-xs text-muted-foreground">{label}. Open a branch to work inside it.</p>
-      </header>
-      <div className="overflow-x-auto">
-        <table className="w-full text-sm">
-          <thead>
-            <tr className="border-b bg-muted/50 text-xs text-muted-foreground">
-              <th className="px-5 py-2 text-left font-medium">Branch</th>
-              <th className="px-5 py-2 text-right font-medium">Sales</th>
-              {clinic ? <th className="px-5 py-2 text-right font-medium">Appointments</th> : null}
-              <th className="px-5 py-2 text-right font-medium">Total</th>
-              <th className="px-5 py-2" />
-            </tr>
-          </thead>
-          <tbody>
-            {sorted.map((row, index) => (
-              <tr key={row.branch} className="border-b last:border-b-0">
-                <td className="px-5 py-3">
-                  <div className="flex items-center gap-2">
-                    <StatusBadge tone={index === 0 && total(row) > 0 ? 'success' : 'neutral'} dot={false}>
-                      {row.branch}
-                    </StatusBadge>
-                    <span className="font-medium">{row.name}</span>
-                  </div>
-                </td>
-                <td className="px-5 py-3 text-right tabular-nums">{formatMoney(row.salesMonth)}</td>
-                {clinic ? (
-                  <td className="px-5 py-3 text-right tabular-nums">{formatMoney(row.appointmentsMonth)}</td>
-                ) : null}
-                <td className="px-5 py-3 text-right font-semibold tabular-nums">{formatMoney(total(row))}</td>
-                <td className="px-5 py-3 text-right">
-                  <BranchLink code={row.branch} onOpen={setBranchId} />
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-    </section>
-  );
-}
-
-function BranchLink({ code, onOpen }: { code: string; onOpen: (id: string) => void }) {
-  const { branches } = useBranchCodes();
-  const id = branches.get(code);
-  if (!id) return null;
-  return (
-    <Button variant="ghost" size="sm" onClick={() => onOpen(id)}>
-      Open
-      <ArrowUpRight />
-    </Button>
   );
 }

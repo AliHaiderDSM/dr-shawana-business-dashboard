@@ -1,5 +1,4 @@
 import { baseApi, fromApi } from '@redux/api/baseApi';
-import { BRANCH_OPTIONS_STALE_SECONDS, useGetBranchOptionsQuery } from '@redux/features/branches';
 import { api, unwrap } from '@/lib/api/client';
 import type {
   BookedTodayData,
@@ -98,11 +97,4 @@ export function useDashboard(year: number, period: DashboardPeriod = {}) {
     { year, from: period.from ?? null, to: period.to ?? null },
     { pollingInterval: 60_000, skipPollingIfUnfocused: true, refetchOnFocus: true },
   );
-}
-
-export function useBranchCodes() {
-  const query = useGetBranchOptionsQuery(undefined, {
-    refetchOnMountOrArgChange: BRANCH_OPTIONS_STALE_SECONDS,
-  });
-  return { branches: new Map((query.data ?? []).map((b) => [b.code, b.id])) };
 }

@@ -65,7 +65,7 @@ import {
 } from '@/features/visiting-doctors/visiting-doctor-chart';
 import { BranchDoctors } from './branch-doctors';
 import { isCustomPeriod, monthPeriod, periodLabel } from './constants';
-import { BranchComparison, PendingDeliveries, StockAlerts, TopProducts } from './dashboard-insights';
+import { PendingDeliveries, StockAlerts, TopProducts } from './dashboard-insights';
 import { MonthFilter } from './month-filter';
 import { RevenueContribution } from './revenue-contribution';
 import { BookedToday } from './booked-today';
@@ -1275,7 +1275,6 @@ export function DashboardOverview() {
             ) : (
               <OnlineSalesByBranch rows={data.byBranch} label={periodLabel(data)} />
             )}
-            <BranchComparison rows={data.byBranch} label={periodLabel(data)} />
           </div>
           {(data.visitingDoctors ?? []).map((figures) => (
             <VisitingDoctorCard
