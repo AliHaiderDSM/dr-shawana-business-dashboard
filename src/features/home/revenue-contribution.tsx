@@ -5,21 +5,24 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { formatCompactMoney, formatCount, formatDate, formatMoney } from '@/lib/format';
 import { cn } from '@/lib/utils';
 import { useDashboard, type DashboardData, type DashboardPeriod } from '@redux/features/home';
+import {
+  belongsToBranch,
+  sumParts,
+  type BranchShare,
+  type Contribution,
+  type ContributionPart,
+  type MoneyKey,
+} from './contribution';
 import { isCustomPeriod, monthPeriod, periodLabel } from './constants';
 import { MonthFilter } from './month-filter';
 
-type Contribution = NonNullable<DashboardData['contribution']>;
-type BranchShare = Contribution['branches'][number];
-type Part = BranchShare['parts'][number];
-
 type Kind = 'appointments' | 'office' | 'online';
-type MoneyKey = 'amount' | 'appointmentPay' | 'officeSales' | 'onlineSales';
 
 interface Row {
   id: string;
   name: string;
   note?: string;
-  part: Part;
+  part: ContributionPart;
 }
 
 interface Group {
@@ -39,19 +42,15 @@ const KINDS: Record<Kind, { label: string; color: string; amountKey: MoneyKey }>
 const percent = (value: number, total: number, digits = 1) =>
   total > 0 ? `${((value / total) * 100).toFixed(digits)}%` : '—';
 
-const sum = (parts: Part[], key: MoneyKey) => parts.reduce((total, part) => total + Number(part[key]), 0);
-
-const belongsToBranch = (part: Part) => part.doctorId !== null && Number(part.appointmentPay) !== 0;
-
-const segmentsOf = (parts: Part[]) =>
+const segmentsOf = (parts: ContributionPart[]) =>
   (Object.keys(KINDS) as Kind[])
-    .map((kind) => ({ kind, value: sum(parts, KINDS[kind].amountKey) }))
+    .map((kind) => ({ kind, value: sumParts(parts, KINDS[kind].amountKey) }))
     .filter(({ value }) => value !== 0);
 
 const groupOf = (id: string, name: string, rows: Row[]): Group => ({
   id,
   name,
-  amount: sum(
+  amount: sumParts(
     rows.map((row) => row.part),
     'amount',
   ),
@@ -93,10 +92,10 @@ function otherGroup(branches: BranchShare[]) {
       part: {
         doctorId: null,
         doctor: null,
-        amount: String(sum(unassigned, 'amount')),
-        appointmentPay: String(sum(unassigned, 'appointmentPay')),
-        officeSales: String(sum(unassigned, 'officeSales')),
-        onlineSales: String(sum(unassigned, 'onlineSales')),
+        amount: String(sumParts(unassigned, 'amount')),
+        appointmentPay: String(sumParts(unassigned, 'appointmentPay')),
+        officeSales: String(sumParts(unassigned, 'officeSales')),
+        onlineSales: String(sumParts(unassigned, 'onlineSales')),
         appointments: 0,
       },
     });
@@ -112,13 +111,56 @@ function SegmentLabel({ label }: { label: string }) {
   );
 }
 
-const sourcesOf = (part: Part) =>
-  segmentsOf([part])
-    .map(({ kind, value }) => `${KINDS[kind].label} ${formatMoney(value)}`)
+const sourcesOf = (part: ContributionPart) =>
+  (Object.keys(KINDS) as Kind[])
+    .map((kind) => ({
+      kind,
+      value: Number(part[KINDS[kind].amountKey]),
+      count: kind === 'appointments' ? part.appointments : 0,
+    }))
+    .filter(({ value, count }) => value !== 0 || count > 0)
+    .map(
+      ({ kind, value, count }) =>
+        `${KINDS[kind].label}${count > 0 ? ` (${formatCount(count)})` : ''} ${formatMoney(value)}`,
+    )
     .join(' · ');
 
-const countOf = ({ appointments }: Part) =>
-  `${formatCount(appointments)} ${appointments === 1 ? 'appointment' : 'appointments'}`;
+function StackedBar({
+  parts,
+  max,
+  className,
+  labelled = false,
+}: {
+  parts: ContributionPart[];
+  max: number;
+  className: string;
+  labelled?: boolean;
+}) {
+  const segments = segmentsOf(parts).filter(({ value }) => value > 0);
+  const filled = segments.reduce((total, { value }) => total + value, 0);
+  return (
+    <span className={cn('block overflow-hidden rounded-full bg-muted', className)}>
+      <span
+        className="flex h-full gap-0.5 overflow-hidden rounded-full"
+        style={{
+          width: max > 0 ? `${Math.min(100, (filled / max) * 100)}%` : 0,
+          minWidth: filled > 0 ? 6 : 0,
+        }}
+      >
+        {segments.map(({ kind, value }) => (
+          <span
+            key={kind}
+            title={`${KINDS[kind].label}: ${formatMoney(value)}`}
+            className="@container flex min-w-0.5 basis-0 items-center justify-center overflow-hidden text-[11px] font-semibold whitespace-nowrap text-primary-foreground tabular-nums"
+            style={{ flexGrow: value, background: KINDS[kind].color }}
+          >
+            {labelled ? <SegmentLabel label={formatCompactMoney(value)} /> : null}
+          </span>
+        ))}
+      </span>
+    </span>
+  );
+}
 
 function GroupRow({
   group,
@@ -134,7 +176,6 @@ function GroupRow({
   onToggle: () => void;
 }) {
   const { amount } = group;
-  const segments = segmentsOf(group.rows.map((row) => row.part));
   const detailId = `contribution-${group.id}`;
   return (
     <div>
@@ -157,22 +198,12 @@ function GroupRow({
             />
           </span>
         </span>
-        <span className="mt-2 flex h-8 gap-0.5 overflow-hidden rounded-md bg-muted transition-opacity group-hover:opacity-90">
-          {segments.map(({ kind, value }) => {
-            const { label, color } = KINDS[kind];
-            const width = highest > 0 ? Math.max(0, (value / highest) * 100) : 0;
-            return width > 0 ? (
-              <span
-                key={kind}
-                title={`${label}: ${formatMoney(value)}`}
-                className="@container flex min-w-0.5 items-center justify-center overflow-hidden text-[11px] font-semibold whitespace-nowrap text-primary-foreground tabular-nums"
-                style={{ width: `${width}%`, background: color }}
-              >
-                <SegmentLabel label={formatCompactMoney(value)} />
-              </span>
-            ) : null;
-          })}
-        </span>
+        <StackedBar
+          parts={group.rows.map((row) => row.part)}
+          max={highest}
+          className="mt-2 h-6 transition-opacity group-hover:opacity-90"
+          labelled
+        />
       </button>
       {open ? (
         <ul id={detailId} className="mt-2 space-y-4 rounded-md border px-4 py-3">
@@ -181,9 +212,6 @@ function GroupRow({
               <div className="flex items-baseline gap-3 text-sm">
                 <span className="min-w-0 flex-1">
                   {name}
-                  {part.appointments > 0 ? (
-                    <span className="ml-2 text-xs text-muted-foreground tabular-nums">{countOf(part)}</span>
-                  ) : null}
                   {note ? <span className="ml-2 text-xs text-muted-foreground">{note}</span> : null}
                 </span>
                 <span className="font-medium tabular-nums">{formatMoney(part.amount)}</span>
@@ -191,19 +219,7 @@ function GroupRow({
                   {percent(Number(part.amount), total)}
                 </span>
               </div>
-              <div className="mt-1.5 flex h-3 overflow-hidden rounded-sm bg-muted">
-                {segmentsOf([part]).map(({ kind, value }) => (
-                  <div
-                    key={kind}
-                    title={`${KINDS[kind].label}: ${formatMoney(value)}`}
-                    style={{
-                      width: total > 0 ? `${Math.max(0, (value / total) * 100)}%` : 0,
-                      minWidth: value > 0 ? 3 : 0,
-                      background: KINDS[kind].color,
-                    }}
-                  />
-                ))}
-              </div>
+              <StackedBar parts={[part]} max={total} className="mt-1.5 h-2.5" />
               <div className="mt-1 text-xs text-muted-foreground tabular-nums">{sourcesOf(part)}</div>
             </li>
           ))}
