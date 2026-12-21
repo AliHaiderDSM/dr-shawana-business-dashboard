@@ -509,7 +509,7 @@ export function useOrderActions() {
         }
         description={
           confirm?.kind === 'returned'
-            ? 'Everything on the order goes to the returns section for inspection. Stock changes only after inspection.'
+            ? 'Only when the whole parcel came back: every product on the order goes to the returns section for inspection, and stock changes only after inspection. If only some products came back, do not use this; add a return in Returns with just those products.'
             : 'The parcel reached the customer.'
         }
         confirmLabel={confirm?.kind === 'returned' ? 'Mark returned' : 'Mark delivered'}
