@@ -7,6 +7,7 @@ export const TAG_TYPES = [
   'auth',
   'branches',
   'categories',
+  'cities',
   'clinical',
   'company',
   'consultations',
