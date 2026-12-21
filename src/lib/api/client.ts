@@ -28,13 +28,7 @@ export class ApiError extends Error {
 
 export const AUTH_EXPIRED_EVENT = 'dsm:auth-expired';
 
-const BRANCHLESS_PREFIXES = [
-  '/auth/',
-  '/admin/',
-  '/health',
-  '/branch/reports/',
-  '/branch/discount-requests',
-];
+const BRANCHLESS_PREFIXES = ['/auth/', '/admin/', '/health', '/branch/reports/', '/branch/discount-requests'];
 const OVERVIEW_PATHS = [
   '/branch/dashboard',
   '/branch/dashboard/booked-today',
@@ -136,6 +130,9 @@ const BOOKING_PATHS = [
   /^\/branch\/(consultations|prescriptions|prescription-catalog|patients)(\/.*)?$/,
   /^\/branch\/doctors\/(options|[^/]+\/slots)$/,
   /^\/branch\/account-sheets\/options$/,
+  /^\/branch\/sales\/([0-9a-f-]{36}(\/.*)?|doctors|online-catalog)$/,
+  /^\/branch\/(products|categories)(\/.*)?$/,
+  /^\/branch\/inventory\/(stock|items)(\/.*)?$/,
 ];
 
 function withBookingBranch(href: string, branchId: string): string {

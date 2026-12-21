@@ -67,15 +67,17 @@ type ChangeableSale = Pick<SaleListItem, 'createdBy'> & { branchId?: string; bra
 
 export function useCanChangeSale() {
   const { me, can, isSuperAdmin } = useAuth();
+  const everyBranch = Boolean(me?.profile.canBookAllBranches);
   const ownBranches = new Set([me?.branch?.id, ...(me?.visitingBranches ?? []).map((b) => b.id)]);
-  const inOwnBranch = (sale: ChangeableSale) => {
+  const elsewhere = (sale: ChangeableSale) => {
     const branchId = sale.branchId ?? sale.branch?.id;
-    return isSuperAdmin || !branchId || ownBranches.has(branchId);
+    return !isSuperAdmin && Boolean(branchId) && !ownBranches.has(branchId);
   };
-  return (sale: ChangeableSale, action: 'update' | 'delete') =>
-    can(`sales.${action}`) &&
-    inOwnBranch(sale) &&
-    (!OWN_ONLY.has(me?.role ?? '') || sale.createdBy === me?.profile.id);
+  return (sale: ChangeableSale, action: 'update' | 'delete') => {
+    if (!can(`sales.${action}`)) return false;
+    if (elsewhere(sale)) return everyBranch;
+    return !OWN_ONLY.has(me?.role ?? '') || sale.createdBy === me?.profile.id;
+  };
 }
 
 export function SalesPage() {
@@ -416,7 +418,7 @@ export function SalesPage() {
                       !canChange(s, 'update') ||
                       s.deliveryStatus === 'returned' ||
                       s.deliveryStatus === 'cancelled',
-                    onSelect: () => void navigate(`/sales/${s.id}/edit`),
+                    onSelect: () => open(s, `/sales/${s.id}/edit`),
                   },
                   {
                     label: 'Dispatch',

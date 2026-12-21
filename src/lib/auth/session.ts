@@ -58,7 +58,11 @@ let warehouseId: string | null = null;
 const VIEW_BRANCH_KEY = 'dsm.viewBranch';
 const BOOKING_BRANCH_KEY = 'dsm.bookingBranch';
 let leftBookingBranch = false;
-const BOOKING_PAGES = [/^\/appointments\/[^/]+(\/consultation)?$/, /^\/prescriptions\/(new|[^/]+\/edit)$/];
+const BOOKING_PAGES = [
+  /^\/appointments\/[^/]+(\/consultation)?$/,
+  /^\/prescriptions\/(new|[^/]+\/edit)$/,
+  /^\/sales\/(?!new$)[^/]+(\/edit)?$/,
+];
 
 function booking(): { branchId: string; path: string } | null {
   try {

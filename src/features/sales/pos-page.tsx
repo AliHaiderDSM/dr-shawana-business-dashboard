@@ -63,6 +63,9 @@ import { useAskDiscountMutation, useDiscountRequests } from '@redux/features/dis
 import { DiscountApproval } from './discount-approval';
 import { findItemBySerial } from '@redux/features/inventory';
 import { earlierBatchProblem } from '@/features/inventory/constants';
+import { branchStore } from '@/lib/auth/session';
+import { clearApiCacheKeepingMe } from '@redux/features/auth';
+import { useAppDispatch } from '@redux/hooks';
 
 const FREE_DISCOUNT_PERCENT = 5;
 
@@ -1086,8 +1089,21 @@ function PosForm({ sale }: { sale?: Sale }) {
 export function PosPage() {
   const { id } = useParams();
   const sale = salesApi.useDetail(id);
+  const { me, isSuperAdmin } = useAuth();
+  const dispatch = useAppDispatch();
+  const saleBranchId = sale.data?.branchId ?? null;
+  const elsewhere =
+    !isSuperAdmin &&
+    Boolean(me?.profile.canBookAllBranches) &&
+    saleBranchId !== null &&
+    saleBranchId !== me?.branch?.id;
+  const switching = elsewhere && branchStore.bookingBranch() !== saleBranchId;
 
-  if (id && sale.isLoading) return <DetailSkeleton />;
+  useEffect(() => {
+    if (switching && branchStore.setBookingBranch(saleBranchId)) dispatch(clearApiCacheKeepingMe());
+  }, [switching, saleBranchId, dispatch]);
+
+  if (id && (sale.isLoading || switching)) return <DetailSkeleton />;
   if (id && (sale.error || !sale.data))
     return <ErrorState error={sale.error} onRetry={() => void sale.refetch()} />;
 
