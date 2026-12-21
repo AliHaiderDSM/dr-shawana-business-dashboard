@@ -149,7 +149,10 @@ function withBranch(href: string): string {
   const otherBranch = branchStore.otherBranchView();
   if (otherBranch) {
     const url = new URL(href, window.location.origin);
-    if (!/^\/branch\/(appointments|sales)\//.test(apiPath(url)) || url.searchParams.has('branchId'))
+    if (
+      !/^\/branch\/((appointments|sales)\/|replacements$)/.test(apiPath(url)) ||
+      url.searchParams.has('branchId')
+    )
       return href;
     url.searchParams.set('branchId', otherBranch);
     return url.toString();

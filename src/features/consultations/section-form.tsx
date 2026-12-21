@@ -78,14 +78,16 @@ function CheckGroupField({
         };
         return (
           <FormItem>
-            <FormLabel>
+            <FormLabel className={cn(field.groups.some((g) => g.title) && 'text-base font-semibold')}>
               {field.label}
               {field.required ? <span className="text-destructive">*</span> : null}
             </FormLabel>
             <div className="space-y-4">
               {field.groups.map((group, index) => (
                 <div key={group.title ?? index} className="space-y-2">
-                  {group.title ? <div className="text-sm font-semibold">{group.title}</div> : null}
+                  {group.title ? (
+                    <div className="text-xs font-medium text-muted-foreground">{group.title}</div>
+                  ) : null}
                   <div className="grid gap-x-4 gap-y-2 sm:grid-cols-2 xl:grid-cols-3">
                     {group.options.map(([value, label]) => (
                       <label
