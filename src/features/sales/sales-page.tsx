@@ -63,10 +63,19 @@ const CLINIC_ONLY_COLUMNS = new Set(['labels', 'refund']);
 const returnLabel = (s: SaleListItem) =>
   Number(s.returnedQty) >= Number(s.totalQty) ? 'Returned' : `${formatQuantity(s.returnedQty)} returned`;
 
+type ChangeableSale = Pick<SaleListItem, 'createdBy'> & { branchId?: string; branch?: { id: string } | null };
+
 export function useCanChangeSale() {
-  const { me, can } = useAuth();
-  return (sale: Pick<SaleListItem, 'createdBy'>, action: 'update' | 'delete') =>
-    can(`sales.${action}`) && (!OWN_ONLY.has(me?.role ?? '') || sale.createdBy === me?.profile.id);
+  const { me, can, isSuperAdmin } = useAuth();
+  const ownBranches = new Set([me?.branch?.id, ...(me?.visitingBranches ?? []).map((b) => b.id)]);
+  const inOwnBranch = (sale: ChangeableSale) => {
+    const branchId = sale.branchId ?? sale.branch?.id;
+    return isSuperAdmin || !branchId || ownBranches.has(branchId);
+  };
+  return (sale: ChangeableSale, action: 'update' | 'delete') =>
+    can(`sales.${action}`) &&
+    inOwnBranch(sale) &&
+    (!OWN_ONLY.has(me?.role ?? '') || sale.createdBy === me?.profile.id);
 }
 
 export function SalesPage() {

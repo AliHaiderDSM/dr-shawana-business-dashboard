@@ -15,7 +15,7 @@ import { useNavigate, useSearchParams } from 'react-router';
 import { DataTable } from '@/components/shared/data-table';
 import { DateRangeFilter, enumOptions, FilterSelect } from '@/components/shared/list-filters';
 import { PageHeader } from '@/components/shared/page-header';
-import { PatientAppIcon } from '@/components/shared/patient-app-icon';
+import { APP_STATUS_LABELS, PatientAppBadge } from '@/components/shared/patient-app-icon';
 import { PatientId } from '@/components/shared/patient-id';
 import { RowActions } from '@/components/shared/row-actions';
 import { serialColumn } from '@/components/shared/serial-column';
@@ -200,11 +200,16 @@ export function AppointmentsPage() {
           <div className="flex items-center gap-1.5">
             <PatientName name={row.original.patient?.name} />
             <PatientId no={row.original.patient?.patientNo} className="text-xs" />
-            <PatientAppIcon app={row.original.patient?.app} />
           </div>
           <div className="text-xs text-muted-foreground">{row.original.patient?.phone ?? ''}</div>
         </div>
       ),
+    },
+    {
+      id: 'app',
+      header: 'App',
+      accessorFn: (a) => APP_STATUS_LABELS[a.patient?.app.status ?? 'not_invited'],
+      cell: ({ row }) => <PatientAppBadge app={row.original.patient?.app} />,
     },
     {
       id: 'doctor',

@@ -75,6 +75,13 @@ const STATUS_STYLES: Record<CalendarEntry['status'], string> = {
   cancelled: 'border-border bg-muted text-muted-foreground line-through',
 };
 
+const APP_EDGE: Partial<Record<string, string>> = {
+  active: 'border-l-4 border-l-success',
+  invited: 'border-l-4 border-l-warning',
+};
+
+const appEdge = (entry: CalendarEntry) => APP_EDGE[entry.patient?.app.status ?? ''];
+
 function minutes(time: string) {
   const [h = 0, m = 0] = time.split(':').map(Number);
   return h * 60 + m;
@@ -160,6 +167,7 @@ function TimeGrid({
                       className={cn(
                         'absolute overflow-hidden rounded-md border px-2 py-1 text-left text-xs shadow-xs transition-shadow hover:z-10 hover:shadow-md',
                         STATUS_STYLES[entry.status],
+                        appEdge(entry),
                       )}
                       style={{
                         top,
@@ -268,6 +276,7 @@ function MonthGrid({
                     className={cn(
                       'truncate rounded border px-1.5 py-0.5 text-left text-xs transition-shadow hover:shadow-sm',
                       STATUS_STYLES[entry.status],
+                      appEdge(entry),
                     )}
                   >
                     <span className="font-medium tabular-nums">{timeLabel(entry.timeFrom)}</span>{' '}
@@ -443,6 +452,14 @@ export function AppointmentCalendar({
             {STATUS_LABELS[status]}
           </span>
         ))}
+        <span className="inline-flex items-center gap-1.5">
+          <span className="size-3 rounded-sm border border-l-4 border-l-success" />
+          Uses the app
+        </span>
+        <span className="inline-flex items-center gap-1.5">
+          <span className="size-3 rounded-sm border border-l-4 border-l-warning" />
+          App code given
+        </span>
         <span className="sm:ml-auto">The badge shows the visit: New, Follow up or Repeat</span>
       </div>
       {calendar.isLoading ? (

@@ -23288,7 +23288,7 @@ export interface paths {
                                 /** @enum {string} */
                                 status: "open" | "completed";
                                 /** @enum {string|null} */
-                                category: "serious" | "moderate" | "mild" | "follow_up" | null;
+                                category: "celebrity" | "male_patient" | "transgender" | "cancer_survivor" | "medical_professional" | "vip" | "complex_case" | "challenging" | "serious" | "moderate" | "mild" | "follow_up" | null;
                                 /** Format: uuid */
                                 appointmentId: string;
                                 appointment: {
@@ -23765,7 +23765,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Set the consultation category (serious, moderate, mild, follow_up) or clear it */
+        /** Set the visit category (celebrity, male patient, VIP, …) or clear it */
         post: {
             parameters: {
                 query?: {
@@ -24435,7 +24435,7 @@ export interface paths {
         get: {
             parameters: {
                 query?: {
-                    category?: "serious" | "moderate" | "mild" | "follow_up";
+                    category?: "celebrity" | "male_patient" | "transgender" | "cancer_survivor" | "medical_professional" | "vip" | "complex_case" | "challenging" | "serious" | "moderate" | "mild" | "follow_up";
                 };
                 header?: never;
                 path: {
@@ -41406,7 +41406,7 @@ export interface components {
         };
         ConsultationCategoryChange: {
             /** @enum {string|null} */
-            category: "serious" | "moderate" | "mild" | "follow_up" | null;
+            category: "celebrity" | "male_patient" | "transgender" | "cancer_survivor" | "medical_professional" | "vip" | "complex_case" | "challenging" | null;
         };
         Consultation: {
             /** Format: uuid */
@@ -41416,7 +41416,7 @@ export interface components {
             /** @enum {string} */
             status: "open" | "completed";
             /** @enum {string|null} */
-            category: "serious" | "moderate" | "mild" | "follow_up" | null;
+            category: "celebrity" | "male_patient" | "transgender" | "cancer_survivor" | "medical_professional" | "vip" | "complex_case" | "challenging" | "serious" | "moderate" | "mild" | "follow_up" | null;
             /** Format: uuid */
             appointmentId: string;
             appointment: {
@@ -42239,7 +42239,7 @@ export interface components {
             /** @enum {string} */
             status: "open" | "completed";
             /** @enum {string|null} */
-            category: "serious" | "moderate" | "mild" | "follow_up" | null;
+            category: "celebrity" | "male_patient" | "transgender" | "cancer_survivor" | "medical_professional" | "vip" | "complex_case" | "challenging" | "serious" | "moderate" | "mild" | "follow_up" | null;
             /** Format: uuid */
             appointmentId: string;
             appointment: {
@@ -42370,7 +42370,7 @@ export interface components {
                 /** Format: uuid */
                 consultationId: string | null;
                 /** @enum {string|null} */
-                category: "serious" | "moderate" | "mild" | "follow_up" | null;
+                category: "celebrity" | "male_patient" | "transgender" | "cancer_survivor" | "medical_professional" | "vip" | "complex_case" | "challenging" | "serious" | "moderate" | "mild" | "follow_up" | null;
             }[];
             sales: {
                 /** Format: uuid */
@@ -42391,6 +42391,14 @@ export interface components {
                 sales: number;
                 salesTotal: string;
                 categoryCounts: {
+                    celebrity?: number;
+                    male_patient?: number;
+                    transgender?: number;
+                    cancer_survivor?: number;
+                    medical_professional?: number;
+                    vip?: number;
+                    complex_case?: number;
+                    challenging?: number;
                     serious?: number;
                     moderate?: number;
                     mild?: number;

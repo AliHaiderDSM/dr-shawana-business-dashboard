@@ -21,17 +21,15 @@ import {
 } from '@redux/features/patient-activity';
 import { formatDate, formatMoney } from '@/lib/format';
 import { cn } from '@/lib/utils';
-
-const CATEGORIES: { value: NonNullable<PatientActivityCategory>; label: string; tone: string }[] = [
-  { value: 'serious', label: 'Serious', tone: 'border-destructive bg-destructive-soft text-destructive' },
-  { value: 'moderate', label: 'Moderate', tone: 'border-warning bg-warning-soft text-warning' },
-  { value: 'mild', label: 'Mild', tone: 'border-info bg-info-soft text-info' },
-  { value: 'follow_up', label: 'Follow up', tone: 'border-primary bg-primary-soft text-primary' },
-];
+import {
+  OLD_VISIT_CATEGORIES,
+  VISIT_CATEGORIES,
+  visitCategoryOf,
+} from '@/features/consultations/visit-categories';
 
 function CategoryBadge({ category }: { category: PatientActivityCategory }) {
   if (!category) return <span className="text-muted-foreground">—</span>;
-  const option = CATEGORIES.find((c) => c.value === category);
+  const option = visitCategoryOf(category);
   if (!option) return <span className="text-muted-foreground">—</span>;
   return (
     <span className={cn('rounded-full border px-2 py-0.5 text-xs font-medium', option.tone)}>
@@ -172,7 +170,12 @@ export function PatientActivityPage() {
                 >
                   All
                 </button>
-                {CATEGORIES.map((option) => {
+                {[
+                  ...VISIT_CATEGORIES,
+                  ...OLD_VISIT_CATEGORIES.filter(
+                    (c) => (activity.data?.summary.categoryCounts[c.value] ?? 0) > 0 || category === c.value,
+                  ),
+                ].map((option) => {
                   const active = category === option.value;
                   const count = activity.data?.summary.categoryCounts[option.value] ?? 0;
                   return (
@@ -198,7 +201,9 @@ export function PatientActivityPage() {
             {activity.data.appointments.length === 0 ? (
               <EmptyState
                 title="No appointments"
-                description={category ? 'No visits match this category.' : 'This patient has no appointments yet.'}
+                description={
+                  category ? 'No visits match this category.' : 'This patient has no appointments yet.'
+                }
               />
             ) : (
               <div className="overflow-x-auto">
@@ -237,7 +242,11 @@ export function PatientActivityPage() {
             )}
           </Panel>
 
-          <Panel title="Sales" description="Every sale billed to this patient, in any branch." bodyClassName="p-0">
+          <Panel
+            title="Sales"
+            description="Every sale billed to this patient, in any branch."
+            bodyClassName="p-0"
+          >
             {activity.data.sales.length === 0 ? (
               <EmptyState title="No sales" description="This patient has no sales yet." />
             ) : (

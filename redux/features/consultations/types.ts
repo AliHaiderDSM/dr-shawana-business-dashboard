@@ -1,3 +1,4 @@
+import type { paths } from '@/lib/api/schema';
 import type { Schemas } from '@/lib/api/types';
 import type {
   ClinicGetResponse,
@@ -45,10 +46,15 @@ export interface SetConsultationStatusArg {
 }
 
 export type ConsultationCategory = NonNullable<Consultation['category']>;
+export type SettableConsultationCategory = NonNullable<
+  NonNullable<
+    paths['/branch/consultations/{id}/category']['post']['requestBody']
+  >['content']['application/json']['category']
+>;
 
 export interface SetConsultationCategoryArg {
   consultation: Pick<Consultation, 'id' | 'appointmentId'>;
-  category: Consultation['category'];
+  category: SettableConsultationCategory | null;
 }
 
 export type StartedConsultation = ClinicPostResponse<'/branch/appointments/{id}/consultation'>['data'];
