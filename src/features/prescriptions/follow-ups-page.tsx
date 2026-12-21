@@ -1,18 +1,21 @@
 import type { ColumnDef } from '@tanstack/react-table';
 import { differenceInCalendarDays, parseISO } from 'date-fns';
 import { CalendarPlus, Eye, Printer, UserRound } from 'lucide-react';
+import { useState } from 'react';
 import { useNavigate } from 'react-router';
 import { DataTable } from '@/components/shared/data-table';
-import { DateRangeFilter, FilterSelect } from '@/components/shared/list-filters';
+import { DateRangeFilter, FilterCombobox, FilterSelect } from '@/components/shared/list-filters';
 import { PageHeader } from '@/components/shared/page-header';
 import { PatientId } from '@/components/shared/patient-id';
 import { RowActions } from '@/components/shared/row-actions';
 import { StatusBadge, type Tone } from '@/components/shared/status-badge';
 import { TruncatedText } from '@/components/shared/truncated-text';
-import { useListState } from '@/hooks/use-list-state';
+import { Input } from '@/components/ui/input';
+import { useListState, type ListState } from '@/hooks/use-list-state';
 import { useAuth } from '@/lib/auth/auth-context';
 import { formatDate, isoDate } from '@/lib/format';
 import { doctorsApi } from '@redux/features/doctors';
+import { useListOccupationsQuery } from '@redux/features/occupations';
 import { useGetFollowUpsQuery, type FollowUpPatient } from '@redux/features/prescriptions';
 
 function dueLabel(followupDate: string): { text: string; tone: Tone } {
@@ -24,12 +27,30 @@ function dueLabel(followupDate: string): { text: string; tone: Tone } {
   return { text: `${-days} days overdue`, tone: 'danger' };
 }
 
+function CityFilter({ list }: { list: ListState }) {
+  const [value, setValue] = useState(list.filters.city ?? '');
+  const apply = () => list.setFilter('city', value.trim() || undefined);
+  return (
+    <Input
+      value={value}
+      placeholder="City"
+      aria-label="City"
+      className="h-9 w-32"
+      onChange={(e) => setValue(e.target.value)}
+      onBlur={apply}
+      onKeyDown={(e) => e.key === 'Enter' && apply()}
+    />
+  );
+}
+
 export function FollowUpsPage() {
   const navigate = useNavigate();
   const { me, can } = useAuth();
   const list = useListState({ defaultSort: 'followupDate' });
   const query = useGetFollowUpsQuery(list.query);
   const doctors = doctorsApi.useOptions({}, me?.role !== 'doctor');
+  const occupations = useListOccupationsQuery(undefined, { skip: !can('consultations.view') });
+  const occupationOptions = (occupations.data ?? []).map((o) => ({ value: o.name, label: o.name }));
 
   const columns: ColumnDef<FollowUpPatient, unknown>[] = [
     {
@@ -42,7 +63,11 @@ export function FollowUpsPage() {
         return (
           <div className="whitespace-nowrap">
             <div className="font-medium">{formatDate(row.original.followupDate)}</div>
-            {row.original.nextAppointment ? null : (
+            {row.original.followUpDone ? (
+              <StatusBadge tone="success" className="mt-1">
+                Follow up done
+              </StatusBadge>
+            ) : row.original.nextAppointment ? null : (
               <StatusBadge tone={due.tone} className="mt-1">
                 {due.text}
               </StatusBadge>
@@ -73,6 +98,21 @@ export function FollowUpsPage() {
       cell: ({ row }) => row.original.patient.city ?? '—',
     },
     {
+      id: 'occupation',
+      header: 'Occupation',
+      accessorFn: (r) => r.patient.occupation ?? '',
+      cell: ({ row }) => (
+        <div className="max-w-44">
+          <div className="truncate">{row.original.patient.occupation ?? '—'}</div>
+          {row.original.patient.husbandOccupation ? (
+            <div className="truncate text-xs text-muted-foreground">
+              Husband: {row.original.patient.husbandOccupation}
+            </div>
+          ) : null}
+        </div>
+      ),
+    },
+    {
       id: 'doctor',
       header: 'Doctor',
       accessorFn: (r) => r.doctor.name,
@@ -96,7 +136,11 @@ export function FollowUpsPage() {
       cell: ({ row }) =>
         row.original.nextAppointment ? (
           <div className="whitespace-nowrap">
-            <StatusBadge tone="success">Booked</StatusBadge>
+            {row.original.followUpDone ? (
+              <StatusBadge tone="success">Visited</StatusBadge>
+            ) : (
+              <StatusBadge tone="info">Booked</StatusBadge>
+            )}
             <div className="mt-1 text-xs text-muted-foreground">
               {formatDate(row.original.nextAppointment.date)} · {row.original.nextAppointment.timeFrom}
             </div>
@@ -145,7 +189,7 @@ export function FollowUpsPage() {
     <>
       <PageHeader
         title="Follow-up Patients"
-        description="Each patient's follow up date from their latest prescription. Call the ones not booked yet and book their next appointment."
+        description="Each patient's follow up date from their latest prescription. Green rows came back for their follow up. Call the ones not booked yet and book their next appointment."
       />
       <DataTable
         columns={columns}
@@ -160,6 +204,7 @@ export function FollowUpsPage() {
         inlineToolbar
         exportFileName="follow-up-patients"
         onRowClick={(r) => void navigate(`/patients/${r.patient.id}`)}
+        rowClassName={(r) => (r.followUpDone ? 'bg-success-soft hover:bg-success-soft' : undefined)}
         emptyTitle="No follow-ups"
         emptyDescription="Follow up dates come from prescriptions. Change the dates or filters."
         toolbar={
@@ -168,13 +213,35 @@ export function FollowUpsPage() {
             <FilterSelect
               list={list}
               name="state"
-              allLabel="Booked or not"
+              allLabel="Any status"
               className="w-40"
               options={[
                 { value: 'not_booked', label: 'Not booked' },
                 { value: 'booked', label: 'Booked' },
+                { value: 'done', label: 'Follow up done' },
               ]}
             />
+            <CityFilter list={list} />
+            {can('consultations.view') ? (
+              <>
+                <FilterCombobox
+                  list={list}
+                  name="occupation"
+                  allLabel="Occupation"
+                  className="w-40"
+                  contentClassName="w-64"
+                  options={occupationOptions}
+                />
+                <FilterCombobox
+                  list={list}
+                  name="husbandOccupation"
+                  allLabel="Husband occupation"
+                  className="w-44"
+                  contentClassName="w-64"
+                  options={occupationOptions}
+                />
+              </>
+            ) : null}
             {me?.role === 'doctor' ? null : (
               <FilterSelect
                 list={list}

@@ -27433,8 +27433,14 @@ export interface paths {
                     from?: string;
                     to?: string;
                     doctorId?: string;
-                    /** @description booked: the patient already has an appointment after the prescription; not_booked: not yet */
-                    state?: "booked" | "not_booked";
+                    /** @description not_booked: no appointment after the prescription yet; booked: the next appointment is booked; done: the next appointment is completed (the follow up happened) */
+                    state?: "not_booked" | "booked" | "done";
+                    /** @description Part of the patient city */
+                    city?: string;
+                    /** @description Occupation, any case */
+                    occupation?: string;
+                    /** @description Husband's occupation, any case */
+                    husbandOccupation?: string;
                     branchId?: string;
                 };
                 header?: never;
@@ -43340,7 +43346,12 @@ export interface components {
                 name: string;
                 phone: string;
                 city: string | null;
+                /** @description From the latest basic information that has one */
+                occupation: string | null;
+                husbandOccupation: string | null;
             };
+            /** @description The next appointment after the prescription is completed */
+            followUpDone: boolean;
             doctor: {
                 /** Format: uuid */
                 id: string;

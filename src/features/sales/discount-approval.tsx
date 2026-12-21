@@ -3,6 +3,9 @@ import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import { type DiscountRequest } from '@redux/features/discount-requests';
 
+export const approvedDiscountLimit = (request: Pick<DiscountRequest, 'unitPrice' | 'discountPercent'>) =>
+  (Number(request.unitPrice) * (Number(request.discountPercent) + 0.005)) / 100 + 0.005;
+
 export function DiscountApproval({
   approval,
   asking,

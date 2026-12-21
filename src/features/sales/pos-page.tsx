@@ -60,7 +60,7 @@ import {
 import { PosCatalog, type CatalogPick } from './pos-catalog';
 import { BillPreviewDialog } from './bill-preview-dialog';
 import { useAskDiscountMutation, useDiscountRequests } from '@redux/features/discount-requests';
-import { DiscountApproval } from './discount-approval';
+import { approvedDiscountLimit, DiscountApproval } from './discount-approval';
 import { findItemBySerial } from '@redux/features/inventory';
 import { earlierBatchProblem } from '@/features/inventory/constants';
 import { branchStore } from '@/lib/auth/session';
@@ -313,7 +313,7 @@ function PosForm({ sale }: { sale?: Sale }) {
     if (sale && percent <= Number(sale.discountPercent) && amount <= Number(sale.discountAmount) + 0.005)
       return { needed: false as const };
     const request = values.overallRequestId ? requestById.get(values.overallRequestId) : undefined;
-    const fits = request && request.scope === 'sale' && amount <= Number(request.discountAmount) + 0.005;
+    const fits = request && request.scope === 'sale' && amount <= approvedDiscountLimit(request);
     return { needed: true as const, request: fits ? request : undefined };
   };
   const hasDispatch = useHasDispatch();

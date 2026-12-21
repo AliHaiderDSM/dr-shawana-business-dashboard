@@ -66,7 +66,7 @@ import {
 } from './payment-fields';
 import { useReceivingAccounts } from '@redux/features/appointments';
 import { useAskDiscountMutation, useDiscountRequests } from '@redux/features/discount-requests';
-import { DiscountApproval } from '@/features/sales/discount-approval';
+import { approvedDiscountLimit, DiscountApproval } from '@/features/sales/discount-approval';
 import { toastError } from '@/lib/api/errors';
 
 const schema = z
@@ -338,8 +338,7 @@ export function AppointmentFormSheet({
     if (appointment && discountAmount <= Number(appointment.discountAmount) + 0.005)
       return { needed: false as const };
     const fits =
-      discountRequest?.scope === 'appointment' &&
-      discountAmount <= Number(discountRequest.discountAmount) + 0.005;
+      discountRequest?.scope === 'appointment' && discountAmount <= approvedDiscountLimit(discountRequest);
     return { needed: true as const, request: fits ? discountRequest : undefined };
   })();
   const askForDiscount = () => {
