@@ -20,7 +20,13 @@ export type OptionSource =
   'doctors' | 'products' | 'categories' | 'suppliers' | 'accounts' | 'staff' | 'expenseCategories';
 
 export type ReportFilter =
-  | { kind: 'enum'; key: string; label: string; options: readonly { value: string; label: string }[] }
+  | {
+      kind: 'enum';
+      key: string;
+      label: string;
+      options: readonly { value: string; label: string }[];
+      allLabel?: string;
+    }
   | {
       kind: 'source';
       key: string;
@@ -153,6 +159,13 @@ export const REPORTS: ReportDef[] = [
     rowView: 'sale',
     allBranchesForRoles: ['payment_approver'],
     filters: [
+      {
+        kind: 'enum',
+        key: 'layout',
+        label: 'View',
+        allLabel: 'Sale-wise',
+        options: [{ value: 'summary', label: 'Product-wise totals' }],
+      },
       { kind: 'text', key: 'customer', label: 'Customer or phone' },
       { kind: 'text', key: 'patientCity', label: 'Customer city' },
       source('productId', 'Product', 'products'),

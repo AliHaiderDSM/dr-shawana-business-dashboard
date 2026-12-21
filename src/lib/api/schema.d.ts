@@ -36583,8 +36583,8 @@ export interface paths {
                     createdFrom?: string;
                     createdTo?: string;
                     createdBy?: string;
-                    /** @description list: one Products cell per sale; products: posSoft layout with a name, Qty and Price column for every product; lines: one full row per product (the sale discount, received and remaining are shared over the products), a total row after each sale, and each replacement below its sale */
-                    layout?: "list" | "products" | "lines";
+                    /** @description list: one Products cell per sale; summary: one row per product with its sales, units and amount (same sales as the list, so the units add up to the list Total Qty); products: posSoft layout with a name, Qty and Price column for every product; lines: one full row per product (the sale discount, received and remaining are shared over the products), a total row after each sale, and each replacement below its sale */
+                    layout?: "list" | "summary" | "products" | "lines";
                 };
                 header?: never;
                 path?: never;

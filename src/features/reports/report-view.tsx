@@ -352,7 +352,7 @@ function ReportBody({ report, standalone }: { report: ReportDef; standalone?: bo
   const exportFromServer = () => {
     if (downloading) return;
     setDownloading(true);
-    downloadReportExcel(report.key, data.data?.title ?? report.title, { ...query, ...report.exportQuery })
+    downloadReportExcel(report.key, data.data?.title ?? report.title, { ...report.exportQuery, ...query })
       .catch(toastError)
       .finally(() => setDownloading(false));
   };
@@ -458,7 +458,7 @@ function ReportBody({ report, standalone }: { report: ReportDef; standalone?: bo
                       key={filter.key}
                       list={list}
                       name={filter.key}
-                      allLabel={`Any ${filter.label.toLowerCase()}`}
+                      allLabel={filter.allLabel ?? `Any ${filter.label.toLowerCase()}`}
                       options={filter.options}
                     />
                   ),
