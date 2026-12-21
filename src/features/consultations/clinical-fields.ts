@@ -22,7 +22,7 @@ export type FieldDef =
   | (Base & { kind: 'occupation' })
   | (Base & {
       kind: 'checks';
-      groups: { title?: string; options: readonly Choice[] }[];
+      groups: { title?: string; single?: boolean; options: readonly Choice[] }[];
       severityKey?: string;
     })
   | (Base & { kind: 'mrs' })
@@ -46,6 +46,8 @@ const choices = (...items: string[]): Choice[] =>
   });
 
 const is = (key: string, value: string) => (v: FormValues) => v[key] === value;
+const ticked = (key: string, value: string) => (v: FormValues) =>
+  Array.isArray(v[key]) && (v[key] as unknown[]).includes(value);
 const YES_NO_OCCASIONAL = choices('yes:Yes', 'no:No', 'occasionally:Occasionally');
 
 const yesNo = (key: string, label: string, extra: Partial<Base> = {}): FieldDef => ({
@@ -195,6 +197,13 @@ export const SECTIONS: Record<SectionKey, SectionDef> = {
           'not_applicable:Not applicable',
           'other:Other',
         ),
+      },
+      {
+        kind: 'text',
+        key: 'improvementCauseOther',
+        label: 'Other reason',
+        wide: true,
+        when: is('improvementCause', 'other'),
       },
       yesNo('utiAntibiotics', 'Needed antibiotics for a UTI since your last consultation?'),
       heading('h-adverse', 'Adverse events'),
@@ -758,9 +767,23 @@ export const SECTIONS: Record<SectionKey, SectionDef> = {
               'endometriosis:Endometriosis',
               'adenomyosis:Adenomyosis',
               'ovarian_cyst:Ovarian Cyst',
+              'aub:AUB (Abnormal Uterine Bleeding)',
+              'dub:DUB (Dysfunctional Uterine Bleeding)',
+              'uterine_fibroids:Uterine Fibroids',
+              'endometrial_polyp:Endometrial Polyp',
+              'cervical_polyp:Cervical Polyp',
+              'thickened_endometrium:Thickened Endometrium',
+              'other:Other',
             ),
           },
         ],
+      },
+      {
+        kind: 'text',
+        key: 'diagnosesOther',
+        label: 'Other diagnosis',
+        wide: true,
+        when: ticked('diagnoses', 'other'),
       },
       {
         kind: 'checks',
@@ -786,17 +809,39 @@ export const SECTIONS: Record<SectionKey, SectionDef> = {
         ],
       },
       {
+        kind: 'text',
+        key: 'complaintsOther',
+        label: 'Other complaint',
+        wide: true,
+        when: ticked('complaints', 'other'),
+      },
+      {
         kind: 'checks',
         key: 'clinicalStatus',
         label: 'Clinical status',
         wide: true,
         groups: [
           {
+            title: 'Treatment adherence',
+            single: true,
+            options: choices(
+              'fully_adherent:Fully adherent',
+              'partially_adherent:Partially adherent',
+              'non_adherent:Non-adherent',
+              'adherence_not_assessed:Unable to assess',
+            ),
+          },
+          {
+            title: 'Clinical progress',
+            single: true,
             options: choices(
               'improved:Improved',
+              'partially_improved:Partially improved',
               'not_improved:Not improved',
-              'unchanged_improved:No change (improved)',
-              'unchanged_not_improved:No change (not improved)',
+              'stable_after_improvement:Stable after improvement',
+              'deteriorated_after_improvement:Deteriorated after improvement',
+              'deteriorated:Deteriorated',
+              'fluctuating:Fluctuating clinical response',
             ),
           },
         ],
@@ -824,11 +869,50 @@ export const SECTIONS: Record<SectionKey, SectionDef> = {
         wide: true,
         groups: [
           {
+            title: 'ERT (Estrogen Replacement Therapy)',
+            single: true,
+            options: choices('start_ert:Start ERT', 'stop_ert:Stop ERT', 'ert_dose_change:Dose change'),
+          },
+          {
+            title: 'TRT (Testosterone Replacement Therapy)',
+            single: true,
+            options: choices('start_trt:Start TRT', 'stop_trt:Stop TRT', 'trt_dose_change:Dose change'),
+          },
+          {
+            title: 'Progesterone Therapy',
+            single: true,
             options: choices(
-              'start_bhrt:Start BHRT',
-              'continue_bhrt:Continue BHRT',
-              'stop_therapy:Stop therapy',
-              'change_formulation:Change formulation',
+              'start_progesterone:Start Progesterone',
+              'stop_progesterone:Stop Progesterone',
+              'progesterone_dose_change:Dose change',
+            ),
+          },
+          {
+            title: 'BHRT (Bioidentical Hormone Replacement Therapy)',
+            single: true,
+            options: choices('start_bhrt:Start BHRT', 'stop_bhrt:Stop BHRT'),
+          },
+          {
+            title: 'Vaginal Therapy',
+            single: true,
+            options: choices(
+              'start_vaginal:Start Vaginal Therapy',
+              'stop_vaginal:Stop Vaginal Therapy',
+              'vaginal_dose_change:Dose change',
+            ),
+          },
+          {
+            title: 'GLP-1 Therapy',
+            single: true,
+            options: choices(
+              'start_glp1:Start GLP-1',
+              'stop_glp1:Stop GLP-1',
+              'glp1_dose_change:Dose change',
+            ),
+          },
+          {
+            title: 'Other',
+            options: choices(
               'labs_ordered:Labs ordered',
               'imaging_ordered:Imaging ordered',
               'lifestyle_counseling:Lifestyle counseling',

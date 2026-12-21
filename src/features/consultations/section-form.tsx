@@ -65,9 +65,10 @@ function CheckGroupField({
         const selected = new Set((f.value as string[] | undefined) ?? []);
         const known = new Set(field.groups.flatMap((g) => g.options.map(([v]) => v)));
         const older = [...selected].filter((v) => !known.has(v));
-        const toggle = (value: string, checked: boolean, groupValues: string[]) => {
+        const toggle = (value: string, checked: boolean, groupValues: string[], single = false) => {
           const next = new Set(selected);
           if (checked) {
+            if (single) for (const v of groupValues) next.delete(v);
             const none = groupValues.find((v) => v.startsWith('no_'));
             if (value === none) for (const v of groupValues) next.delete(v);
             else if (none) next.delete(none);
@@ -103,6 +104,7 @@ function CheckGroupField({
                               value,
                               checked === true,
                               group.options.map(([v]) => v),
+                              group.single,
                             )
                           }
                           className="mt-0.5"

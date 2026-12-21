@@ -41721,6 +41721,8 @@ export interface components {
             /** @default null */
             adverseEventDetails: string | null;
             /** @default null */
+            improvementCauseOther: string | null;
+            /** @default null */
             adverseEventOther: string | null;
             /**
              * @default null
@@ -42162,15 +42164,19 @@ export interface components {
             /** @default [] */
             menopauseType: ("natural" | "surgical" | "induced" | "poi")[];
             /** @default [] */
-            diagnoses: ("osteopenia" | "osteoporosis" | "pcos" | "pms_pmdd" | "endometriosis" | "adenomyosis" | "ovarian_cyst")[];
+            diagnoses: ("osteopenia" | "osteoporosis" | "pcos" | "pms_pmdd" | "endometriosis" | "adenomyosis" | "ovarian_cyst" | "aub" | "dub" | "uterine_fibroids" | "endometrial_polyp" | "cervical_polyp" | "thickened_endometrium" | "other")[];
+            /** @default null */
+            diagnosesOther: string | null;
             /** @default [] */
             complaints: ("vasomotor" | "gsm" | "musculoskeletal_disorder" | "hsdd" | "mood" | "sleep_disorder" | "cognitive" | "weight_metabolic" | "hair_loss" | "acne" | "other")[];
+            /** @default null */
+            complaintsOther: string | null;
             /** @default [] */
-            clinicalStatus: ("improved" | "not_improved" | "unchanged_improved" | "unchanged_not_improved" | "stable" | "worsened" | "no_change")[];
+            clinicalStatus: ("fully_adherent" | "partially_adherent" | "non_adherent" | "adherence_not_assessed" | "improved" | "partially_improved" | "not_improved" | "stable_after_improvement" | "deteriorated_after_improvement" | "deteriorated" | "fluctuating" | "unchanged_improved" | "unchanged_not_improved" | "stable" | "worsened" | "no_change")[];
             /** @default [] */
             bloodLevels: ("increased" | "not_increased" | "same_no_effect" | "same_increased_results")[];
             /** @default [] */
-            treatmentPlan: ("start_bhrt" | "continue_bhrt" | "stop_therapy" | "change_formulation" | "labs_ordered" | "imaging_ordered" | "lifestyle_counseling" | "referred_to_specialist")[];
+            treatmentPlan: ("start_ert" | "stop_ert" | "ert_dose_change" | "start_trt" | "stop_trt" | "trt_dose_change" | "start_progesterone" | "stop_progesterone" | "progesterone_dose_change" | "start_bhrt" | "stop_bhrt" | "start_vaginal" | "stop_vaginal" | "vaginal_dose_change" | "start_glp1" | "stop_glp1" | "glp1_dose_change" | "continue_bhrt" | "stop_therapy" | "change_formulation" | "labs_ordered" | "imaging_ordered" | "lifestyle_counseling" | "referred_to_specialist")[];
             /** @default null */
             plan: string | null;
         };
