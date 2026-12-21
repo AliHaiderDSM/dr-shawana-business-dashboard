@@ -15,6 +15,7 @@ import { useNavigate, useSearchParams } from 'react-router';
 import { DataTable } from '@/components/shared/data-table';
 import { DateRangeFilter, enumOptions, FilterSelect } from '@/components/shared/list-filters';
 import { PageHeader } from '@/components/shared/page-header';
+import { PatientAppIcon } from '@/components/shared/patient-app-icon';
 import { PatientId } from '@/components/shared/patient-id';
 import { RowActions } from '@/components/shared/row-actions';
 import { serialColumn } from '@/components/shared/serial-column';
@@ -199,6 +200,7 @@ export function AppointmentsPage() {
           <div className="flex items-center gap-1.5">
             <PatientName name={row.original.patient?.name} />
             <PatientId no={row.original.patient?.patientNo} className="text-xs" />
+            <PatientAppIcon app={row.original.patient?.app} />
           </div>
           <div className="text-xs text-muted-foreground">{row.original.patient?.phone ?? ''}</div>
         </div>
@@ -232,7 +234,9 @@ export function AppointmentsPage() {
         Number(row.original.discountAmount) > 0 ? (
           <span className="tabular-nums">
             {formatMoney(row.original.discountAmount)}
-            <span className="block text-xs text-muted-foreground">{Number(row.original.discountPercent)}%</span>
+            <span className="block text-xs text-muted-foreground">
+              {Number(row.original.discountPercent)}%
+            </span>
           </span>
         ) : (
           <span className="text-muted-foreground">—</span>
@@ -275,7 +279,7 @@ export function AppointmentsPage() {
           header: 'Action',
           meta: { align: 'right', hideable: false },
           cell: ({ row }) => (
-            <div className="whitespace-nowrap text-right leading-tight">
+            <div className="text-right leading-tight whitespace-nowrap">
               <div className="text-xs font-medium text-destructive">Deleted</div>
               <div className="text-xs">{row.original.deletedByName ?? '—'}</div>
               <div className="text-xs text-muted-foreground">

@@ -30,6 +30,7 @@ import {
 } from 'recharts';
 import { DateRangePicker } from '@/components/shared/date-range-picker';
 import { ErrorState } from '@/components/shared/error-state';
+import { PatientAppIcon } from '@/components/shared/patient-app-icon';
 import { PatientId } from '@/components/shared/patient-id';
 import { StatusBadge } from '@/components/shared/status-badge';
 import { Button } from '@/components/ui/button';
@@ -986,6 +987,7 @@ function TodayAppointments() {
                   <span className="flex items-center gap-1.5">
                     <span className="truncate text-sm font-medium">{a.patient?.name}</span>
                     <PatientId no={a.patient?.patientNo} className="text-xs" />
+                    <PatientAppIcon app={a.patient?.app} />
                   </span>
                   <span className="mt-1 flex flex-wrap items-center gap-1.5">
                     <span className="text-xs text-muted-foreground tabular-nums">

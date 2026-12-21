@@ -110,7 +110,7 @@ export const SECTIONS: Record<SectionKey, SectionDef> = {
         when: (v) => v.maritalStatus !== 'single' && v.hasKids === 'yes',
       },
       { kind: 'text', key: 'education', label: 'Education' },
-      { kind: 'text', key: 'occupation', label: 'Occupation', required: true },
+      { kind: 'occupation', key: 'occupation', label: 'Occupation', required: true },
       {
         kind: 'occupation',
         key: 'husbandOccupation',

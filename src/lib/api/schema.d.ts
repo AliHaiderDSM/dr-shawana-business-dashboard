@@ -40220,6 +40220,13 @@ export interface components {
             /** Format: date-time */
             updatedAt: string;
         };
+        /** @description Whether the patient uses the patient app */
+        AppointmentPatientApp: {
+            /** @enum {string} */
+            status: "active" | "invited" | "disabled" | "not_invited";
+            /** Format: date-time */
+            lastLoginAt: string | null;
+        };
         AppointmentPaymentInput: {
             /** @enum {string} */
             method: "cash" | "online";
@@ -40465,6 +40472,7 @@ export interface components {
                 phone: string;
                 city: string;
                 bhrtStatus: string;
+                app: components["schemas"]["AppointmentPatientApp"];
             } | null;
             patientCity: string | null;
             /** Format: uuid */
@@ -40579,6 +40587,7 @@ export interface components {
                 phone: string;
                 city: string;
                 bhrtStatus: string;
+                app: components["schemas"]["AppointmentPatientApp"];
             } | null;
             patientCity: string | null;
             /** Format: uuid */
@@ -40694,6 +40703,7 @@ export interface components {
                 id: string;
                 patientNo: number;
                 name: string;
+                app: components["schemas"]["AppointmentPatientApp"];
             };
             doctor: {
                 /** Format: uuid */
@@ -40764,6 +40774,7 @@ export interface components {
                 name: string;
                 phone: string;
                 city: string | null;
+                app: components["schemas"]["AppointmentPatientApp"];
             } | null;
             doctor: {
                 /** Format: uuid */
