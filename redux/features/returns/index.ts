@@ -76,6 +76,11 @@ const requestSetReturnRefund = ({ returnId, refund }: SetReturnRefundArgs) =>
     api.PUT('/branch/returns/{id}/refund', { params: { path: { id: returnId } }, body: { refund } }),
   ).then((r) => r.data);
 
+const requestNotReceived = ({ returnId, itemId }: { returnId: string; itemId: string }) =>
+  unwrap(
+    api.DELETE('/branch/returns/{id}/items/{itemId}', { params: { path: { id: returnId, itemId } } }),
+  ).then((r) => (r && 'data' in r ? r.data : null));
+
 const requestRemoveReturn = (id: string) =>
   unwrap(api.DELETE('/branch/returns/{id}', { params: { path: { id } } }));
 
@@ -186,6 +191,10 @@ export const returnsApi = baseApi.injectEndpoints({
       queryFn: (args) => toApi(() => requestSetReturnRefund(args)),
       invalidatesTags: invalidate,
     }),
+    markNotReceived: build.mutation<Result<typeof requestNotReceived>, { returnId: string; itemId: string }>({
+      queryFn: (args) => toApi(() => requestNotReceived(args)),
+      invalidatesTags: invalidate,
+    }),
     removeReturn: build.mutation<unknown, string>({
       queryFn: (id) => toApi(() => requestRemoveReturn(id)),
       invalidatesTags: invalidate,
@@ -247,6 +256,7 @@ export const {
   useDecideReturnItemMutation,
   useSetReturnRefundMutation,
   useRemoveReturnMutation,
+  useMarkNotReceivedMutation,
   useGetReplacementsQuery,
   useGetReplacementQuery,
   useCreateReplacementMutation,

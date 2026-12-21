@@ -7,6 +7,7 @@ import {
   FlaskConical,
   Loader2,
   PackageCheck,
+  PackageX,
   Pencil,
   ShieldAlert,
   Trash2,
@@ -40,6 +41,7 @@ import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
+  DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { Input } from '@/components/ui/input';
@@ -55,6 +57,7 @@ import { useAuth } from '@/lib/auth/auth-context';
 import { formatDate, formatDateTime, formatMoney, formatQuantity, isoDate } from '@/lib/format';
 import {
   useRemoveReturnMutation,
+  useMarkNotReceivedMutation,
   useDecideReturnItemMutation,
   useResolveReturnItemMutation,
   useReturn,
@@ -308,6 +311,8 @@ export function ReturnDetailPage() {
   const [inspecting, setInspecting] = useState<{ item: ReturnItem; outcome: Outcome } | null>(null);
   const [refundOpen, setRefundOpen] = useState(false);
   const [removing, setRemoving] = useState(false);
+  const [markNotReceived] = useMarkNotReceivedMutation();
+  const [notReceived, setNotReceived] = useState<ReturnItem | null>(null);
 
   if (query.isLoading) return <DetailSkeleton />;
   if (query.error || !query.data)
@@ -535,6 +540,15 @@ export function ReturnDetailPage() {
                                   {o.label}
                                 </DropdownMenuItem>
                               ))}
+                              {item.disposition === 'pending' && can('returns.delete') ? (
+                                <>
+                                  <DropdownMenuSeparator />
+                                  <DropdownMenuItem onSelect={() => setNotReceived(item)}>
+                                    <PackageX />
+                                    Not received
+                                  </DropdownMenuItem>
+                                </>
+                              ) : null}
                             </DropdownMenuContent>
                           </DropdownMenu>
                         </div>
@@ -628,6 +642,28 @@ export function ReturnDetailPage() {
         />
       ) : null}
       {refundOpen ? <RefundDialog record={r} onClose={() => setRefundOpen(false)} /> : null}
+      <ConfirmDialog
+        open={notReceived !== null}
+        onOpenChange={(open) => !open && setNotReceived(null)}
+        title={`${notReceived?.product?.name ?? 'This item'} did not come back?`}
+        description={
+          r.items.length === 1
+            ? 'It is the only item, so the whole return is removed. The customer keeps it as sold and stock does not change.'
+            : `It is taken off ${r.returnNo}. The customer keeps it as sold and stock does not change.${r.sale?.saleType === 'online' ? ' If the sale was marked Returned it becomes Delivered, because the customer kept part of the parcel.' : ''}`
+        }
+        confirmLabel="Not received"
+        onConfirm={() =>
+          notReceived
+            ? markNotReceived({ returnId: r.id, itemId: notReceived.id })
+                .unwrap()
+                .then((saved) => {
+                  toast.success(`${notReceived.product?.name ?? 'Item'} taken off the return`);
+                  if (!saved) void navigate('/returns');
+                })
+                .catch(toastError)
+            : undefined
+        }
+      />
       <ConfirmDialog
         open={removing}
         onOpenChange={setRemoving}
