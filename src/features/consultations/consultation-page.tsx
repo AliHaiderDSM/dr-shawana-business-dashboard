@@ -129,7 +129,7 @@ function CategoryPicker({ consultation }: { consultation: Consultation }) {
   );
   return (
     <div className="flex flex-wrap items-center gap-1.5">
-      <span className="text-xs font-medium text-muted-foreground">Visit category</span>
+      <span className="mr-1 text-sm font-medium">Visit category</span>
       {VISIT_CATEGORIES.map((option) => {
         const active = current === option.value;
         return chip(
@@ -195,7 +195,6 @@ function PatientHeader({
               : ''}{' '}
             · {consultation.doctor?.name}
           </div>
-          {can('consultations.update') ? <CategoryPicker consultation={consultation} /> : null}
         </div>
         {can('consultations.update') ? (
           <Button
@@ -451,7 +450,14 @@ function Workspace({
       case 'basic_info':
         return (
           <div className="space-y-6">
-            <div className="rounded-xl border bg-card p-6 shadow-xs">{sectionPanel('basic_info')}</div>
+            <div className="rounded-xl border bg-card p-6 shadow-xs">
+              {sectionPanel('basic_info')}
+              {can('consultations.update') ? (
+                <div className="mt-6 border-t pt-5">
+                  <CategoryPicker consultation={consultation} />
+                </div>
+              ) : null}
+            </div>
             <VisitHistory
               history={history.data}
               loading={history.isLoading}

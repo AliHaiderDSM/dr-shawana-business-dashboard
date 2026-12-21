@@ -27415,6 +27415,101 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/branch/prescriptions/follow-ups": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Follow-up patients: the latest prescription of each patient with its follow up date, oldest date first, and whether the next appointment is booked (doctors see only their own) */
+        get: {
+            parameters: {
+                query?: {
+                    page?: number;
+                    pageSize?: number;
+                    search?: string;
+                    sort?: "followupDate" | "-followupDate" | "date" | "-date";
+                    from?: string;
+                    to?: string;
+                    doctorId?: string;
+                    /** @description booked: the patient already has an appointment after the prescription; not_booked: not yet */
+                    state?: "booked" | "not_booked";
+                    branchId?: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Page */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: components["schemas"]["FollowUpPatient"][];
+                            meta: components["schemas"]["PageMeta"];
+                        };
+                    };
+                };
+                /** @description Validation error */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Not authenticated */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Not allowed */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Not found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Conflict */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/admin/prescriptions": {
         parameters: {
             query?: never;
@@ -43179,7 +43274,7 @@ export interface components {
              * Format: date
              * @example 2026-09-30
              */
-            followupDate?: string | null;
+            followupDate: string;
             /** @default [] */
             items: {
                 /** Format: uuid */
@@ -43212,7 +43307,7 @@ export interface components {
              * Format: date
              * @example 2026-09-30
              */
-            followupDate?: string | null;
+            followupDate?: string;
             items?: {
                 /** Format: uuid */
                 catalogItemId?: string;
@@ -43224,6 +43319,42 @@ export interface components {
                 instructions?: string | null;
                 optional?: boolean;
             }[];
+        };
+        FollowUpPatient: {
+            /** Format: uuid */
+            prescriptionId: string;
+            prescriptionNo: number;
+            /** Format: uuid */
+            consultationId: string | null;
+            /**
+             * Format: date
+             * @description Date of the prescription (the visit)
+             */
+            date: string;
+            /** Format: date */
+            followupDate: string;
+            patient: {
+                /** Format: uuid */
+                id: string;
+                patientNo: number;
+                name: string;
+                phone: string;
+                city: string | null;
+            };
+            doctor: {
+                /** Format: uuid */
+                id: string;
+                name: string;
+            };
+            /** @description First appointment of the patient in this branch after the prescription, if any */
+            nextAppointment: {
+                /** Format: uuid */
+                id: string;
+                /** Format: date */
+                date: string;
+                timeFrom: string;
+                status: string;
+            } | null;
         };
         PrescriptionCatalogItem: {
             /** Format: uuid */

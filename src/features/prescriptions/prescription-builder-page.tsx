@@ -42,25 +42,30 @@ interface ItemState {
   instructions: string;
 }
 
-const schema = z.object({
-  patientId: z.string().min(1, 'Choose a patient'),
-  doctorId: z.string().min(1, 'Choose a doctor'),
-  date: z.string().min(1, 'Choose a date'),
-  diagnosis: requiredText(5000, 'Diagnosis'),
-  followupDate: z.string(),
-  planTreatment: optionalText(50000),
-  notes: z.object({
-    blood: optionalText(5000),
-    imaging: optionalText(5000),
-    supplements: optionalText(5000),
-    skinCare: optionalText(5000),
-    hairCare: optionalText(5000),
-  }),
-  items: z.record(
-    z.string(),
-    z.object({ selected: z.boolean(), dose: z.string().max(2000), instructions: z.string().max(5000) }),
-  ),
-});
+const schema = z
+  .object({
+    patientId: z.string().min(1, 'Choose a patient'),
+    doctorId: z.string().min(1, 'Choose a doctor'),
+    date: z.string().min(1, 'Choose a date'),
+    diagnosis: requiredText(5000, 'Diagnosis'),
+    followupDate: z.string().min(1, 'Choose the follow up date'),
+    planTreatment: optionalText(50000),
+    notes: z.object({
+      blood: optionalText(5000),
+      imaging: optionalText(5000),
+      supplements: optionalText(5000),
+      skinCare: optionalText(5000),
+      hairCare: optionalText(5000),
+    }),
+    items: z.record(
+      z.string(),
+      z.object({ selected: z.boolean(), dose: z.string().max(2000), instructions: z.string().max(5000) }),
+    ),
+  })
+  .refine((v) => !v.date || !v.followupDate || v.followupDate >= v.date, {
+    message: 'The follow up date cannot be before the prescription date',
+    path: ['followupDate'],
+  });
 
 type Values = z.input<typeof schema>;
 
@@ -237,7 +242,7 @@ function Builder({
       diagnosis: values.diagnosis,
       notes: values.notes,
       planTreatment: values.planTreatment,
-      followupDate: values.followupDate || null,
+      followupDate: values.followupDate,
       items: [...chosen, ...legacy],
     };
     const body: PrescriptionInput = prescription
@@ -440,7 +445,13 @@ function Builder({
               )}
             />
             <div className="max-w-xs">
-              <TextField control={form.control} name="followupDate" label="Follow up date" type="date" />
+              <TextField
+                control={form.control}
+                name="followupDate"
+                label="Follow up date"
+                type="date"
+                required
+              />
             </div>
           </div>
         </Panel>

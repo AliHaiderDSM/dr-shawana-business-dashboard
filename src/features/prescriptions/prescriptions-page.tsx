@@ -210,9 +210,7 @@ export function PrescriptionsPage() {
               <Hash className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
               <Input
                 value={list.filters.patientNo ?? ''}
-                onChange={(e) =>
-                  list.setFilter('patientNo', e.target.value.replace(/\D/g, '') || undefined)
-                }
+                onChange={(e) => list.setFilter('patientNo', e.target.value.replace(/\D/g, '') || undefined)}
                 placeholder="Patient ID"
                 inputMode="numeric"
                 className="h-9 w-32 pl-9 tabular-nums"

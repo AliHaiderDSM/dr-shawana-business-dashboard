@@ -1,4 +1,5 @@
 import {
+  PhoneCall,
   PackageX,
   BadgePercent,
   ArrowDownToLine,
@@ -280,6 +281,14 @@ export const MENU: MenuGroup[] = [
         path: '/prescriptions',
         icon: FileHeart,
         anyOf: ['prescriptions.view'],
+        scope: 'branch',
+      },
+      {
+        key: 'follow-ups',
+        label: 'Follow-up Patients',
+        path: '/follow-ups',
+        icon: PhoneCall,
+        anyOf: ['prescriptions.view', 'appointments.view'],
         scope: 'branch',
       },
       {

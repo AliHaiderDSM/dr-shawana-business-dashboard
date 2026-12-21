@@ -287,6 +287,12 @@ export const screenRoutes: ScreenRoute[] = [
     scope: 'branch',
   },
   {
+    path: 'follow-ups',
+    element: page(() => import('@/features/prescriptions/follow-ups-page'), 'FollowUpsPage'),
+    anyOf: ['prescriptions.view', 'appointments.view'],
+    scope: 'branch',
+  },
+  {
     path: 'prescriptions',
     element: page(() => import('@/features/prescriptions/prescriptions-page'), 'PrescriptionsPage'),
     anyOf: ['prescriptions.view'],

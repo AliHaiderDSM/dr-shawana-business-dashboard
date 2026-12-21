@@ -3,6 +3,7 @@ import { createCrud } from '@redux/api/crud';
 import { api, unwrap } from '@/lib/api/client';
 import type {
   AllBranchesPrescriptionPage,
+  FollowUpPage,
   Prescription,
   PrescriptionCatalog,
   PrescriptionInput,
@@ -26,6 +27,13 @@ export const prescriptionsQueryApi = baseApi.injectEndpoints({
           unwrap(api.GET('/admin/prescriptions', { params: { query } })),
         ),
       providesTags: ['prescriptions'],
+    }),
+    getFollowUps: build.query<FollowUpPage, Record<string, unknown>>({
+      queryFn: (query) =>
+        fromApi<FollowUpPage>(() =>
+          unwrap(api.GET('/branch/prescriptions/follow-ups', { params: { query } })),
+        ),
+      providesTags: ['prescriptions', 'appointments'],
     }),
     getPrescriptionCatalog: build.query<PrescriptionCatalog, void>({
       queryFn: () =>
@@ -59,6 +67,7 @@ export const prescriptionsQueryApi = baseApi.injectEndpoints({
 export const {
   useGetAllBranchesPrescriptionsQuery,
   useGetAllBranchesPrescriptionPrintQuery,
+  useGetFollowUpsQuery,
   useGetPrescriptionCatalogQuery,
   useGetPrescriptionPrintQuery,
 } = prescriptionsQueryApi;

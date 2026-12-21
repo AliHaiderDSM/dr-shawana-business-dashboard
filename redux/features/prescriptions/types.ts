@@ -3,6 +3,8 @@ import type { ClinicGetResponse } from '@redux/features/patients/types';
 
 export type Prescription = Schemas['Prescription'];
 export type AllBranchesPrescriptionPage = ClinicGetResponse<'/admin/prescriptions'>;
+export type FollowUpPage = ClinicGetResponse<'/branch/prescriptions/follow-ups'>;
+export type FollowUpPatient = Schemas['FollowUpPatient'];
 export type AllBranchesPrescription = AllBranchesPrescriptionPage['data'][number];
 export type PrescriptionInput = Schemas['CreatePrescription'];
 export type PrescriptionUpdate = Schemas['UpdatePrescription'];
