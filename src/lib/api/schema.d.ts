@@ -42157,6 +42157,8 @@ export interface components {
                 /** @default null */
                 abnormalDetails: string | null;
             };
+            /** @default [] */
+            hormonalTrends: ("levels_increased" | "levels_decreased" | "levels_unchanged" | "improved_stable" | "improved_then_declined" | "declined_then_improved" | "fluctuating" | "target_achieved" | "target_not_achieved" | "above_target")[];
         };
         Section_clinical_assessment: {
             /** @default [] */

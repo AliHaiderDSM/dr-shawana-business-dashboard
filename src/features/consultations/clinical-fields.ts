@@ -706,6 +706,28 @@ export const SECTIONS: Record<SectionKey, SectionDef> = {
       { kind: 'scan', key: 'dexaScan', label: 'DEXA scan', wide: true },
       { kind: 'scan', key: 'mammogram', label: 'Mammogram', wide: true },
       { kind: 'scan', key: 'breastUltrasound', label: 'Breast ultrasound', wide: true },
+      {
+        kind: 'checks',
+        key: 'hormonalTrends',
+        label: 'Hormonal Trends (Blood Work)',
+        wide: true,
+        groups: [
+          {
+            options: choices(
+              'levels_increased:Levels increased',
+              'levels_decreased:Levels decreased',
+              'levels_unchanged:Levels unchanged',
+              'improved_stable:Improved and remained stable',
+              'improved_then_declined:Improved initially, then declined',
+              'declined_then_improved:Declined initially, then improved',
+              'fluctuating:Fluctuating levels',
+              'target_achieved:Target levels achieved',
+              'target_not_achieved:Target levels not achieved',
+              'above_target:Above target range',
+            ),
+          },
+        ],
+      },
     ],
   },
   clinical_assessment: {
@@ -842,22 +864,6 @@ export const SECTIONS: Record<SectionKey, SectionDef> = {
               'deteriorated_after_improvement:Deteriorated after improvement',
               'deteriorated:Deteriorated',
               'fluctuating:Fluctuating clinical response',
-            ),
-          },
-        ],
-      },
-      {
-        kind: 'checks',
-        key: 'bloodLevels',
-        label: 'Blood levels',
-        wide: true,
-        groups: [
-          {
-            options: choices(
-              'increased:Increased',
-              'not_increased:Not increased',
-              'same_no_effect:Same (no effect)',
-              'same_increased_results:Same (with increased results)',
             ),
           },
         ],
