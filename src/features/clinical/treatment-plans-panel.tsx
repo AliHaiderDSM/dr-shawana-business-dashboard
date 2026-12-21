@@ -1,4 +1,5 @@
 import {
+  CalendarClock,
   ChevronDown,
   ExternalLink,
   FileHeart,
@@ -10,14 +11,19 @@ import {
 import type { LucideIcon } from 'lucide-react';
 import { useState, type ReactNode } from 'react';
 import { Link } from 'react-router';
+import { toast } from 'sonner';
 import { EmptyState } from '@/components/shared/empty-state';
 import { ErrorState } from '@/components/shared/error-state';
 import { Panel } from '@/components/shared/panel';
 import { RichTextView, richTextIsEmpty } from '@/components/shared/rich-text';
 import { StatusBadge } from '@/components/shared/status-badge';
 import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { toastError } from '@/lib/api/errors';
+import { useAuth } from '@/lib/auth/auth-context';
 import { formatDate } from '@/lib/format';
 import { cn } from '@/lib/utils';
 import { useTreatmentPlans, type TreatmentPlan } from '@redux/features/clinical';
@@ -225,6 +231,111 @@ function PrescriptionsTimeline({ patientId }: { patientId: string }) {
   );
 }
 
+function FollowUpEditor({ prescription }: { prescription: Prescription }) {
+  const { can } = useAuth();
+  const [save, saveState] = prescriptionsApi.useSave();
+  const [value, setValue] = useState(prescription.followupDate ?? '');
+  const changed = Boolean(value) && value !== prescription.followupDate;
+  const tooEarly = Boolean(value) && value < prescription.date;
+
+  const submit = () => {
+    void save({ id: prescription.id, body: { followupDate: value } })
+      .unwrap()
+      .then(() => toast.success('Follow up date updated'))
+      .catch((error) => toastError(error));
+  };
+
+  return (
+    <div className="space-y-4 rounded-lg border bg-card p-4">
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div className="space-y-1">
+          <div className="text-xs text-muted-foreground">Current follow up date</div>
+          <div className="text-lg font-semibold">
+            {prescription.followupDate ? formatDate(prescription.followupDate) : 'Not set'}
+          </div>
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-0.5 text-xs text-muted-foreground">
+            <span>
+              From PRE#{prescription.prescriptionNo} · {formatDate(prescription.date)}
+            </span>
+            {prescription.doctor?.name ? (
+              <span className="flex items-center gap-1.5">
+                <Stethoscope className="size-3.5" />
+                {prescription.doctor.name}
+              </span>
+            ) : null}
+          </div>
+        </div>
+        <Button asChild variant="outline" size="sm">
+          <Link to="/follow-ups">
+            <ExternalLink />
+            Follow-up patients
+          </Link>
+        </Button>
+      </div>
+      {can('prescriptions.update') ? (
+        <div className="flex flex-wrap items-end gap-3 border-t pt-4">
+          <div className="space-y-1.5">
+            <Label htmlFor={`followup-${prescription.id}`}>Change follow up date</Label>
+            <Input
+              id={`followup-${prescription.id}`}
+              type="date"
+              min={prescription.date}
+              value={value}
+              onChange={(event) => setValue(event.target.value)}
+              className="w-48"
+            />
+          </div>
+          <Button onClick={submit} disabled={!changed || tooEarly || saveState.isLoading}>
+            {saveState.isLoading ? 'Saving…' : 'Save'}
+          </Button>
+          {tooEarly ? (
+            <p className="w-full text-sm text-destructive">
+              The follow up date cannot be before the prescription date.
+            </p>
+          ) : null}
+        </div>
+      ) : null}
+    </div>
+  );
+}
+
+function FollowUpTab({ patientId }: { patientId: string }) {
+  const list = prescriptionsApi.useList({ patientId, page: 1, pageSize: 100, sort: '-date' });
+  if (list.isLoading) return <Skeleton className="h-28 w-full" />;
+  if (list.error) return <ErrorState error={list.error} onRetry={() => void list.refetch()} />;
+  const [latest, ...earlier] = list.data?.data ?? [];
+  if (!latest)
+    return (
+      <EmptyState
+        icon={CalendarClock}
+        title="No follow up yet"
+        description="The follow up date comes from the patient's latest prescription."
+      />
+    );
+  const history = earlier.filter((p) => p.followupDate);
+  return (
+    <div className="space-y-4">
+      <FollowUpEditor key={`${latest.id}-${latest.followupDate}`} prescription={latest} />
+      {history.length ? (
+        <div className="space-y-2">
+          <SectionTitle>Earlier follow up dates</SectionTitle>
+          <ul className="divide-y rounded-lg border text-sm">
+            {history.map((p) => (
+              <li key={p.id} className="flex flex-wrap items-center justify-between gap-2 px-4 py-2">
+                <span className="font-medium">{formatDate(p.followupDate)}</span>
+                <span className="text-xs text-muted-foreground">
+                  PRE#{p.prescriptionNo} · {formatDate(p.date)}
+                  {p.doctor?.name ? ` · ${p.doctor.name}` : ''}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ) : null}
+    </div>
+  );
+}
+
 export function TreatmentPlansPanel({
   patientId,
   withPrescriptions = false,
@@ -232,6 +343,8 @@ export function TreatmentPlansPanel({
   patientId: string;
   withPrescriptions?: boolean;
 }) {
+  const { can } = useAuth();
+  const canViewPrescriptions = can('prescriptions.view');
   const plans = useTreatmentPlans(patientId);
   const all = plans.data ?? [];
   const written = all.filter((p) => !richTextIsEmpty(p.plan));
@@ -271,6 +384,12 @@ export function TreatmentPlansPanel({
               <NotebookPen />
               Plan of treatment ({written.length})
             </TabsTrigger>
+            {canViewPrescriptions ? (
+              <TabsTrigger value="followup">
+                <CalendarClock />
+                Follow up
+              </TabsTrigger>
+            ) : null}
           </TabsList>
           <TabsContent value="medicines" className="mt-4">
             <Timeline
@@ -353,6 +472,11 @@ export function TreatmentPlansPanel({
               )}
             />
           </TabsContent>
+          {canViewPrescriptions ? (
+            <TabsContent value="followup" className="mt-4">
+              <FollowUpTab patientId={patientId} />
+            </TabsContent>
+          ) : null}
         </Tabs>
       )}
     </Panel>
