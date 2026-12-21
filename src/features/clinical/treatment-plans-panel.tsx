@@ -5,7 +5,9 @@ import {
   FileHeart,
   FlaskConical,
   NotebookPen,
+  Pencil,
   Pill,
+  Plus,
   Stethoscope,
 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
@@ -28,6 +30,7 @@ import { formatDate } from '@/lib/format';
 import { cn } from '@/lib/utils';
 import { useTreatmentPlans, type TreatmentPlan } from '@redux/features/clinical';
 import { NOTE_LABELS, PRINT_ORDER } from '@/features/prescriptions/constants';
+import { PlanSheet, type PlanFocus } from './plan-sheet';
 import { prescriptionsApi, type NoteKey, type Prescription } from '@redux/features/prescriptions';
 
 const wasEdited = (plan: TreatmentPlan) =>
@@ -122,6 +125,17 @@ function Timeline<T>({
 
 const updatedBadge = (plan: TreatmentPlan) =>
   wasEdited(plan) ? <StatusBadge tone="info">Updated {formatDate(plan.updatedAt)}</StatusBadge> : null;
+
+function AddBar({ label, onAdd }: { label: string; onAdd: () => void }) {
+  return (
+    <div className="mb-3 flex justify-end">
+      <Button size="sm" onClick={onAdd}>
+        <Plus />
+        {label}
+      </Button>
+    </div>
+  );
+}
 
 function SectionTitle({ children }: { children: ReactNode }) {
   return (
@@ -343,7 +357,9 @@ export function TreatmentPlansPanel({
   patientId: string;
   withPrescriptions?: boolean;
 }) {
-  const { can } = useAuth();
+  const { can, me } = useAuth();
+  const isDoctor = me?.role === 'doctor';
+  const [sheet, setSheet] = useState<{ focus: PlanFocus; plan?: TreatmentPlan } | null>(null);
   const canViewPrescriptions = can('prescriptions.view');
   const plans = useTreatmentPlans(patientId);
   const all = plans.data ?? [];
@@ -351,10 +367,27 @@ export function TreatmentPlansPanel({
   const medicines = all.filter((p) => p.medicines.length);
   const bloodWork = all.filter((p) => p.bloodWork.length);
 
+  const entryBadge = (plan: TreatmentPlan, focus: PlanFocus, title: string) => (
+    <>
+      {updatedBadge(plan)}
+      {isDoctor && plan.editable ? (
+        <Button
+          variant="ghost"
+          size="sm"
+          aria-label={`Edit ${title} of ${formatDate(plan.date)}`}
+          onClick={() => setSheet({ focus, plan })}
+        >
+          <Pencil />
+          Edit
+        </Button>
+      ) : null}
+    </>
+  );
+
   return (
     <Panel
       title="Treatment history"
-      description="What the doctors wrote for this patient in the doctor app, newest first."
+      description="What the doctors wrote for this patient here or in the doctor app, newest first."
     >
       {plans.isLoading ? (
         <div className="space-y-3">
@@ -392,18 +425,21 @@ export function TreatmentPlansPanel({
             ) : null}
           </TabsList>
           <TabsContent value="medicines" className="mt-4">
+            {isDoctor ? (
+              <AddBar label="Add medicines" onAdd={() => setSheet({ focus: 'medicines' })} />
+            ) : null}
             <Timeline
               items={medicines}
               icon={Pill}
               emptyTitle="No medicines yet"
-              emptyDescription="Medicines added in the doctor app show here."
+              emptyDescription="Medicines added by the doctor show here."
               render={(plan, index) => (
                 <Entry
                   key={plan.id}
                   date={plan.date}
                   doctor={plan.doctor}
                   summary={plural(plan.medicines.length, 'medicine')}
-                  badge={updatedBadge(plan)}
+                  badge={entryBadge(plan, 'medicines', 'medicines')}
                   defaultOpen={index === 0}
                   latest={index === 0}
                 >
@@ -420,18 +456,19 @@ export function TreatmentPlansPanel({
             />
           </TabsContent>
           <TabsContent value="blood" className="mt-4">
+            {isDoctor ? <AddBar label="Add blood tests" onAdd={() => setSheet({ focus: 'blood' })} /> : null}
             <Timeline
               items={bloodWork}
               icon={FlaskConical}
               emptyTitle="No blood work yet"
-              emptyDescription="Blood tests added in the doctor app show here."
+              emptyDescription="Blood tests added by the doctor show here."
               render={(plan, index) => (
                 <Entry
                   key={plan.id}
                   date={plan.date}
                   doctor={plan.doctor}
                   summary={plural(plan.bloodWork.length, 'test')}
-                  badge={updatedBadge(plan)}
+                  badge={entryBadge(plan, 'blood', 'blood work')}
                   defaultOpen={index === 0}
                   latest={index === 0}
                 >
@@ -452,18 +489,19 @@ export function TreatmentPlansPanel({
             </TabsContent>
           ) : null}
           <TabsContent value="plan" className="mt-4">
+            {isDoctor ? <AddBar label="Add plan" onAdd={() => setSheet({ focus: 'plan' })} /> : null}
             <Timeline
               items={written}
               icon={NotebookPen}
               emptyTitle="No plans of treatment yet"
-              emptyDescription="Plans of treatment written in the doctor app show here."
+              emptyDescription="Plans of treatment written by the doctor show here."
               render={(plan, index) => (
                 <Entry
                   key={plan.id}
                   date={plan.date}
                   doctor={plan.doctor}
                   summary="Plan of treatment"
-                  badge={updatedBadge(plan)}
+                  badge={entryBadge(plan, 'plan', 'plan of treatment')}
                   defaultOpen={index === 0}
                   latest={index === 0}
                 >
@@ -479,6 +517,14 @@ export function TreatmentPlansPanel({
           ) : null}
         </Tabs>
       )}
+      {sheet ? (
+        <PlanSheet
+          patientId={patientId}
+          focus={sheet.focus}
+          existing={sheet.plan}
+          onClose={() => setSheet(null)}
+        />
+      ) : null}
     </Panel>
   );
 }

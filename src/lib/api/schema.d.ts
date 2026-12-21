@@ -22577,7 +22577,7 @@ export interface paths {
                     };
                     content: {
                         "application/json": {
-                            data?: unknown;
+                            data: components["schemas"]["DoctorPlanOptions"];
                         };
                     };
                 };
@@ -25338,7 +25338,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Plans of treatment the doctors wrote in the doctor app for this patient in this branch, with medicines and blood tests, newest first */
+        /** Plans of treatment the doctors wrote in the doctor app or the dashboard for this patient in this branch, with medicines and blood tests, newest first */
         get: {
             parameters: {
                 query?: {
@@ -41713,6 +41713,24 @@ export interface components {
             /** @description Ticked medicines and blood tests from GET /doctor/plan-options; the whole list is replaced */
             catalogItemIds: string[];
         };
+        DoctorPlanOptions: {
+            medicines: {
+                /** Format: uuid */
+                id: string;
+                category: string;
+                groupName: string;
+                name: string;
+                dose: string | null;
+            }[];
+            bloodWork: {
+                /** Format: uuid */
+                id: string;
+                category: string;
+                groupName: string;
+                name: string;
+                dose: string | null;
+            }[];
+        };
         DoctorRemarks: {
             /** @description Clinical remarks as HTML (bold, italic, lists), the same as the dashboard */
             remarks: string | null;
@@ -43141,16 +43159,22 @@ export interface components {
             /** @description Plan of treatment as HTML */
             plan: string | null;
             doctor: string | null;
+            /** @description The signed-in doctor wrote this plan and can change it with PUT /doctor/plans/{planId} */
+            editable: boolean;
             /** Format: date-time */
             createdAt: string;
             /** Format: date-time */
             updatedAt: string;
             medicines: {
+                /** Format: uuid */
+                catalogItemId: string;
                 name: string;
                 dose: string | null;
                 groupName: string;
             }[];
             bloodWork: {
+                /** Format: uuid */
+                catalogItemId: string;
                 name: string;
                 groupName: string;
             }[];

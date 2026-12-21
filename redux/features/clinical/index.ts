@@ -5,8 +5,10 @@ import type {
   AddBhrtArg,
   AddBloodWorkArg,
   AddMedicalRecordFilesArg,
+  AddTreatmentPlanArg,
   BhrtLog,
   BloodWorkResponse,
+  PlanOptions,
   TreatmentPlan,
   CreateMedicalRecordArg,
   MedicalRecord,
@@ -26,6 +28,7 @@ import type {
   ReportSummaryFileArg,
   ReportSummaryFileUrl,
   UpdateBloodWorkArg,
+  UpdateTreatmentPlanArg,
 } from './types';
 
 export * from './types';
@@ -51,6 +54,24 @@ export const clinicalApi = baseApi.injectEndpoints({
           ).then((r) => r.data),
         ),
       providesTags: ['clinical'],
+    }),
+    getPlanOptions: build.query<PlanOptions, void>({
+      queryFn: () => fromApi<PlanOptions>(() => unwrap(api.GET('/doctor/plan-options')).then((r) => r.data)),
+      providesTags: ['clinical'],
+    }),
+    addTreatmentPlan: build.mutation<unknown, AddTreatmentPlanArg>({
+      queryFn: ({ patientId, body }) =>
+        toApi<unknown>(() =>
+          unwrap(api.POST('/doctor/patients/{patientId}/plans', { params: { path: { patientId } }, body })),
+        ),
+      invalidatesTags: (_r, error, { patientId }) => (error ? [] : patientTags(patientId)),
+    }),
+    updateTreatmentPlan: build.mutation<unknown, UpdateTreatmentPlanArg>({
+      queryFn: ({ planId, body }) =>
+        toApi<unknown>(() =>
+          unwrap(api.PUT('/doctor/plans/{planId}', { params: { path: { planId } }, body })),
+        ),
+      invalidatesTags: (_r, error, { patientId }) => (error ? [] : patientTags(patientId)),
     }),
     getBloodWork: build.query<BloodWorkResponse, string>({
       queryFn: (patientId) =>
@@ -239,6 +260,9 @@ export const {
   useAddBhrtMutation,
   useGetMedicalRecordsQuery,
   useGetTreatmentPlansQuery,
+  useGetPlanOptionsQuery,
+  useAddTreatmentPlanMutation,
+  useUpdateTreatmentPlanMutation,
   useCreateMedicalRecordMutation,
   useRemoveMedicalRecordMutation,
   useAddMedicalRecordFilesMutation,

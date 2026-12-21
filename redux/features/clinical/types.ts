@@ -29,6 +29,18 @@ export type LabReportSummary = Schemas['LabReportSummary'];
 
 export type BloodWorkResponse = ClinicGetResponse<'/branch/patients/{id}/blood-work'>['data'];
 export type TreatmentPlan = Schemas['TreatmentPlan'];
+export type PlanOptions = Schemas['DoctorPlanOptions'];
+export type PlanOption = PlanOptions['medicines'][number];
+
+export interface AddTreatmentPlanArg {
+  patientId: string;
+  body: Schemas['DoctorTreatmentPlan'];
+}
+
+export interface UpdateTreatmentPlanArg extends AddTreatmentPlanArg {
+  planId: string;
+}
+
 export type BhrtLog = ClinicGetResponse<'/branch/patients/{id}/bhrt'>['data'];
 export type MedicalRecordList = ClinicGetResponse<'/branch/patients/{id}/medical-records'>['data'];
 export type ReportSummaries = ClinicGetResponse<'/branch/patients/{id}/report-summaries'>['data'];
