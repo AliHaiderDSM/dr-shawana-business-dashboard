@@ -37,7 +37,7 @@ export function useInWarehouse() {
 export function useSeesEveryBranchSale() {
   const { me } = useAuth();
   const inWarehouse = useInWarehouse();
-  return inWarehouse || me?.role === 'payment_approver';
+  return inWarehouse || me?.role === 'payment_approver' || Boolean(me?.profile.canBookAllBranches);
 }
 
 export function useInDispatch() {
