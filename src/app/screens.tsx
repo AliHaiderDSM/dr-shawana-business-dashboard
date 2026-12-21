@@ -534,7 +534,7 @@ export const printRoutes: ScreenRoute[] = [
   {
     path: 'prescription/:id',
     element: page(() => import('@/features/prescriptions/prescription-print'), 'PrescriptionPrint'),
-    anyOf: ['prescriptions.view'],
+    anyOf: ['prescriptions.view', 'consultations.view'],
     scope: 'branch',
   },
   {

@@ -27849,7 +27849,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Data for the printed prescription, grouped in posSoft order, with a signed signature URL */
+        /** Data for the printed prescription, grouped in posSoft order, with a signed signature URL. Read only: any doctor (not only the writer) and anyone with consultations.view can open it, for prescriptions of this branch or of a patient who visited this branch */
         get: {
             parameters: {
                 query?: {
