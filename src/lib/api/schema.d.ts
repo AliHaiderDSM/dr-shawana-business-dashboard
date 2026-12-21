@@ -27433,8 +27433,8 @@ export interface paths {
                     from?: string;
                     to?: string;
                     doctorId?: string;
-                    /** @description not_booked: no appointment after the prescription yet; booked: the next appointment is booked; done: the next appointment is completed (the follow up happened) */
-                    state?: "not_booked" | "booked" | "done";
+                    /** @description upcoming: the follow up date is today or later; overdue: the date has passed and no appointment was booked; not_booked: no appointment after the prescription yet; booked: the next appointment is booked; done: the next appointment is completed (the follow up happened) */
+                    state?: "upcoming" | "overdue" | "not_booked" | "booked" | "done";
                     /** @description Part of the patient city */
                     city?: string;
                     /** @description Occupation, any case */

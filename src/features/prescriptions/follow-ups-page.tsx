@@ -47,7 +47,11 @@ export function FollowUpsPage() {
   const navigate = useNavigate();
   const { me, can } = useAuth();
   const list = useListState({ defaultSort: 'followupDate' });
-  const query = useGetFollowUpsQuery(list.query);
+  const chosenState = list.filters.state;
+  const query = useGetFollowUpsQuery({
+    ...list.query,
+    state: chosenState === 'all' ? undefined : (chosenState ?? 'upcoming'),
+  });
   const doctors = doctorsApi.useOptions({}, me?.role !== 'doctor');
   const occupations = useListOccupationsQuery(undefined, { skip: !can('consultations.view') });
   const occupationOptions = (occupations.data ?? []).map((o) => ({ value: o.name, label: o.name }));
@@ -189,7 +193,7 @@ export function FollowUpsPage() {
     <>
       <PageHeader
         title="Follow-up Patients"
-        description="Each patient's follow up date from their latest prescription. Green rows came back for their follow up. Call the ones not booked yet and book their next appointment."
+        description="Each patient's follow up date from their latest prescription. Upcoming ones show first; choose Overdue, Follow up done (green rows) or All follow ups in the status filter."
       />
       <DataTable
         columns={columns}
@@ -213,12 +217,14 @@ export function FollowUpsPage() {
             <FilterSelect
               list={list}
               name="state"
-              allLabel="Any status"
-              className="w-40"
+              allLabel="Upcoming"
+              className="w-44"
               options={[
+                { value: 'overdue', label: 'Overdue' },
                 { value: 'not_booked', label: 'Not booked' },
                 { value: 'booked', label: 'Booked' },
                 { value: 'done', label: 'Follow up done' },
+                { value: 'all', label: 'All follow ups' },
               ]}
             />
             <CityFilter list={list} />
