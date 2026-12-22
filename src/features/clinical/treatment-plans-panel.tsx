@@ -30,6 +30,7 @@ import { formatDate } from '@/lib/format';
 import { cn } from '@/lib/utils';
 import { useTreatmentPlans, type TreatmentPlan } from '@redux/features/clinical';
 import { NOTE_LABELS, PRINT_ORDER } from '@/features/prescriptions/constants';
+import { FollowupChangeNote } from '@/features/prescriptions/followup-change-note';
 import { PlanSheet, type PlanFocus } from './plan-sheet';
 import { prescriptionsApi, type NoteKey, type Prescription } from '@redux/features/prescriptions';
 
@@ -267,6 +268,7 @@ function FollowUpEditor({ prescription }: { prescription: Prescription }) {
           <div className="text-lg font-semibold">
             {prescription.followupDate ? formatDate(prescription.followupDate) : 'Not set'}
           </div>
+          <FollowupChangeNote change={prescription.followupChange} />
           <div className="flex flex-wrap items-center gap-x-3 gap-y-0.5 text-xs text-muted-foreground">
             <span>
               From PRE#{prescription.prescriptionNo} · {formatDate(prescription.date)}
@@ -336,7 +338,10 @@ function FollowUpTab({ patientId }: { patientId: string }) {
           <ul className="divide-y rounded-lg border text-sm">
             {history.map((p) => (
               <li key={p.id} className="flex flex-wrap items-center justify-between gap-2 px-4 py-2">
-                <span className="font-medium">{formatDate(p.followupDate)}</span>
+                <span className="space-y-0.5">
+                  <span className="block font-medium">{formatDate(p.followupDate)}</span>
+                  <FollowupChangeNote change={p.followupChange} />
+                </span>
                 <span className="text-xs text-muted-foreground">
                   PRE#{p.prescriptionNo} · {formatDate(p.date)}
                   {p.doctor?.name ? ` · ${p.doctor.name}` : ''}

@@ -19889,6 +19889,87 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/branch/chats/{conversationId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Doctor only: delete the chat for the doctor (like WhatsApp). It leaves the chat list and its messages are hidden from the doctor; the patient keeps them. A new message brings the chat back with only the new messages. */
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    conversationId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Deleted for the doctor */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Validation error */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Not authenticated */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Not allowed */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Not found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Conflict */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/branch/chats/{conversationId}/messages/{messageId}/file": {
         parameters: {
             query?: never;
@@ -21822,6 +21903,95 @@ export interface paths {
             requestBody?: {
                 content: {
                     "application/json": components["schemas"]["DoctorPlanOfTreatment"];
+                };
+            };
+            responses: {
+                /** @description Saved */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data?: unknown;
+                        };
+                    };
+                };
+                /** @description Validation error */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Not authenticated */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Not allowed */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Not found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Conflict */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/doctor/prescriptions/{prescriptionId}/follow-up": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Change the follow up date of the doctor’s own prescription; the dashboard shows that it was changed from the app */
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    prescriptionId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": components["schemas"]["DoctorFollowUpDate"];
                 };
             };
             responses: {
@@ -41741,6 +41911,13 @@ export interface components {
             /** @description Plan of treatment as HTML (bold, italic, lists), the same as the dashboard */
             planTreatment: string | null;
         };
+        DoctorFollowUpDate: {
+            /**
+             * Format: date
+             * @description New follow up date; not before the prescription date
+             */
+            followupDate: string;
+        };
         /** @description Educational resources (Yes/No) saved to the consultation plans section, same as the dashboard; only the fields sent are changed */
         DoctorEducationalResources: {
             /** @enum {string|null} */
@@ -43250,6 +43427,18 @@ export interface components {
             }[];
             summary: components["schemas"]["LabReportSummary"] & (Record<string, never> | null);
         };
+        /** @description Last change of the follow up date after the prescription was written; null if never changed */
+        FollowupChange: {
+            /**
+             * @description dashboard or app (the doctor app)
+             * @enum {string}
+             */
+            via: "dashboard" | "app";
+            /** Format: date-time */
+            at: string;
+            /** @description Name of the staff member who changed it */
+            by: string | null;
+        } | null;
         CreatePrescriptionCatalogItem: {
             /** @enum {string} */
             category: "lab" | "imaging" | "genetic" | "supplement" | "medicine" | "glp" | "skin_care" | "hair_care" | "bhrt" | "symptom";
@@ -43365,6 +43554,7 @@ export interface components {
             date: string;
             /** Format: date */
             followupDate: string;
+            followupChange: components["schemas"]["FollowupChange"];
             patient: {
                 /** Format: uuid */
                 id: string;
@@ -43449,6 +43639,7 @@ export interface components {
             planTreatment: string | null;
             /** Format: date */
             followupDate: string | null;
+            followupChange: components["schemas"]["FollowupChange"];
             /** @enum {string} */
             templateVersion: "current" | "previous";
             items: {
@@ -43534,6 +43725,7 @@ export interface components {
                 planTreatment: string | null;
                 /** Format: date */
                 followupDate: string | null;
+                followupChange: components["schemas"]["FollowupChange"];
                 /** @enum {string} */
                 templateVersion: "current" | "previous";
                 /** Format: uuid */

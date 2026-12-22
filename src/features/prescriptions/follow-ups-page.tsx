@@ -18,6 +18,7 @@ import { formatDate, isoDate } from '@/lib/format';
 import { doctorsApi, useAllBranchesDoctorOptions } from '@redux/features/doctors';
 import { useListOccupationsQuery } from '@redux/features/occupations';
 import { useGetFollowUpsQuery, type FollowUpPatient } from '@redux/features/prescriptions';
+import { FollowupChangeNote } from './followup-change-note';
 
 function dueLabel(followupDate: string): { text: string; tone: Tone } {
   const days = differenceInCalendarDays(parseISO(followupDate), parseISO(isoDate()));
@@ -88,6 +89,7 @@ export function FollowUpsPage() {
         return (
           <div className="whitespace-nowrap">
             <div className="font-medium">{formatDate(row.original.followupDate)}</div>
+            <FollowupChangeNote change={row.original.followupChange} compact className="mt-0.5" />
             {row.original.followUpDone ? (
               <StatusBadge tone="success" className="mt-1">
                 Follow up done
