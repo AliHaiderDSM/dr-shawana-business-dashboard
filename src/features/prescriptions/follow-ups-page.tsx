@@ -13,8 +13,9 @@ import { TruncatedText } from '@/components/shared/truncated-text';
 import { Input } from '@/components/ui/input';
 import { useListState, type ListState } from '@/hooks/use-list-state';
 import { useAuth } from '@/lib/auth/auth-context';
+import { selectableBranchOptions, useBranchOptions } from '@/lib/auth/branches';
 import { formatDate, isoDate } from '@/lib/format';
-import { doctorsApi } from '@redux/features/doctors';
+import { doctorsApi, useAllBranchesDoctorOptions } from '@redux/features/doctors';
 import { useListOccupationsQuery } from '@redux/features/occupations';
 import { useGetFollowUpsQuery, type FollowUpPatient } from '@redux/features/prescriptions';
 
@@ -45,19 +46,34 @@ function CityFilter({ list }: { list: ListState }) {
 
 export function FollowUpsPage() {
   const navigate = useNavigate();
-  const { me, can, isSuperAdmin, activeBranchId, setBranchId } = useAuth();
-  const allBranches = isSuperAdmin && !activeBranchId;
+  const { me, can, isSuperAdmin, setBranchId } = useAuth();
+  const list = useListState({ defaultSort: 'followupDate' });
+  const chosenBranch = list.filters.branch;
+  const allBranches = isSuperAdmin && !chosenBranch;
   const openInBranch = (row: FollowUpPatient, path: string) => {
-    if (allBranches) setBranchId(row.branch.id);
+    if (isSuperAdmin) setBranchId(row.branch.id);
     void navigate(path);
   };
-  const list = useListState({ defaultSort: 'followupDate' });
   const chosenState = list.filters.state;
   const query = useGetFollowUpsQuery({
     ...list.query,
+    branch: undefined,
+    branchId: isSuperAdmin ? (chosenBranch ?? '') : undefined,
     state: chosenState === 'all' ? undefined : (chosenState ?? 'upcoming'),
   });
-  const doctors = doctorsApi.useOptions({}, me?.role !== 'doctor');
+  const branches = useBranchOptions(isSuperAdmin);
+  const branchOptions = selectableBranchOptions(branches.data).map((b) => ({ value: b.id, label: b.name }));
+  const doctors = doctorsApi.useOptions(
+    isSuperAdmin ? { branchId: chosenBranch } : {},
+    me?.role !== 'doctor' && (!isSuperAdmin || Boolean(chosenBranch)),
+  );
+  const allDoctors = useAllBranchesDoctorOptions(allBranches);
+  const doctorOptions = allBranches
+    ? (allDoctors.data ?? []).map((d) => ({
+        value: d.id,
+        label: d.branchCode ? `${d.name} (${d.branchCode})` : d.name,
+      }))
+    : (doctors.data ?? []).map((d) => ({ value: d.id, label: d.name }));
   const occupations = useListOccupationsQuery(undefined, { skip: !can('consultations.view') });
   const occupationOptions = (occupations.data ?? []).map((o) => ({ value: o.name, label: o.name }));
 
@@ -232,6 +248,15 @@ export function FollowUpsPage() {
         emptyDescription="Follow up dates come from prescriptions. Change the dates or filters."
         toolbar={
           <>
+            {isSuperAdmin ? (
+              <FilterSelect
+                list={list}
+                name="branch"
+                allLabel="All branches"
+                className="w-44"
+                options={branchOptions}
+              />
+            ) : null}
             <DateRangeFilter list={list} placeholder="Any follow up date" />
             <FilterSelect
               list={list}
@@ -273,7 +298,7 @@ export function FollowUpsPage() {
                 name="doctorId"
                 allLabel="All doctors"
                 className="w-44"
-                options={(doctors.data ?? []).map((d) => ({ value: d.id, label: d.name }))}
+                options={doctorOptions}
               />
             )}
           </>

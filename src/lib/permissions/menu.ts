@@ -60,6 +60,7 @@ export interface MenuItem {
   scope: BranchScope;
   phase?: string;
   superAdminOnly?: boolean;
+  superAdminInEveryBranch?: boolean;
   doctorOnly?: boolean;
   warehouseOnly?: boolean;
   showInWarehouse?: boolean;
@@ -290,6 +291,7 @@ export const MENU: MenuGroup[] = [
         icon: PhoneCall,
         anyOf: ['prescriptions.view', 'appointments.view'],
         scope: 'any',
+        superAdminInEveryBranch: true,
       },
       {
         key: 'messages',
@@ -730,7 +732,8 @@ export function visibleMenu(
           (!keeperOnly || WAREHOUSE_KEEPER_KEYS.has(item.key)) &&
           (!labOnly || LAB_OFFICER_KEYS.has(item.key)) &&
           (!dispatcherOnly || DISPATCHER_KEYS.has(item.key)) &&
-          !((dispatch.inDispatch || role === 'dispatcher') && (group.notInDispatch || item.notInDispatch)) &&
+          (!((dispatch.inDispatch || role === 'dispatcher') && (group.notInDispatch || item.notInDispatch)) ||
+            (isSuperAdmin && item.superAdminInEveryBranch)) &&
           (!item.dispatchOnly || dispatch.inDispatch || !dispatch.hasDispatch) &&
           (!item.dispatchOrSuperAdmin || isSuperAdmin || dispatch.inDispatch || role === 'dispatcher') &&
           (!item.observersOnly ||
@@ -743,7 +746,9 @@ export function visibleMenu(
           (!item.doctorOnly || role === 'doctor') &&
           (!item.clinicOnly || clinic) &&
           (!item.warehouseOnly || inWarehouse) &&
-          (!(inWarehouse && group.notInWarehouse) || item.showInWarehouse) &&
+          (!(inWarehouse && group.notInWarehouse) ||
+            item.showInWarehouse ||
+            (isSuperAdmin && item.superAdminInEveryBranch)) &&
           item.anyOf.some((p) => can(p)),
       )
       .map((item) => ({ ...item, label: (role && item.roleLabels?.[role]) ?? item.label })),
