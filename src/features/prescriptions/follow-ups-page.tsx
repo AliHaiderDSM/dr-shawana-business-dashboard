@@ -45,7 +45,12 @@ function CityFilter({ list }: { list: ListState }) {
 
 export function FollowUpsPage() {
   const navigate = useNavigate();
-  const { me, can } = useAuth();
+  const { me, can, isSuperAdmin, activeBranchId, setBranchId } = useAuth();
+  const allBranches = isSuperAdmin && !activeBranchId;
+  const openInBranch = (row: FollowUpPatient, path: string) => {
+    if (allBranches) setBranchId(row.branch.id);
+    void navigate(path);
+  };
   const list = useListState({ defaultSort: 'followupDate' });
   const chosenState = list.filters.state;
   const query = useGetFollowUpsQuery({
@@ -116,6 +121,18 @@ export function FollowUpsPage() {
         </div>
       ),
     },
+    ...(allBranches
+      ? [
+          {
+            id: 'branch',
+            header: 'Branch',
+            accessorFn: (r: FollowUpPatient) => r.branch.name,
+            cell: ({ row }: { row: { original: FollowUpPatient } }) => (
+              <StatusBadge tone="neutral">{row.original.branch.code}</StatusBadge>
+            ),
+          } satisfies ColumnDef<FollowUpPatient, unknown>,
+        ]
+      : []),
     {
       id: 'doctor',
       header: 'Doctor',
@@ -164,13 +181,15 @@ export function FollowUpsPage() {
               label: 'Book appointment',
               icon: CalendarPlus,
               hidden: !can('appointments.create') || Boolean(row.original.nextAppointment),
-              onSelect: () => void navigate(`/appointments?new=1&patientId=${row.original.patient.id}`),
+              onSelect: () =>
+                openInBranch(row.original, `/appointments?new=1&patientId=${row.original.patient.id}`),
             },
             {
               label: 'Open appointment',
               icon: Eye,
               hidden: !row.original.nextAppointment,
-              onSelect: () => void navigate(`/appointments/${row.original.nextAppointment?.id ?? ''}`),
+              onSelect: () =>
+                openInBranch(row.original, `/appointments/${row.original.nextAppointment?.id ?? ''}`),
             },
             {
               label: 'Patient profile',

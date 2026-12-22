@@ -289,7 +289,7 @@ export const MENU: MenuGroup[] = [
         path: '/follow-ups',
         icon: PhoneCall,
         anyOf: ['prescriptions.view', 'appointments.view'],
-        scope: 'branch',
+        scope: 'any',
       },
       {
         key: 'messages',

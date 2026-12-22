@@ -27422,7 +27422,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Follow-up patients: the latest prescription of each patient with its follow up date, oldest date first, and whether the next appointment is booked (doctors see only their own) */
+        /** Follow-up patients: the latest prescription of each patient with its follow up date, oldest date first, and whether the next appointment is booked (doctors see only their own; a super admin without branchId sees every branch) */
         get: {
             parameters: {
                 query?: {
@@ -43381,7 +43381,14 @@ export interface components {
                 id: string;
                 name: string;
             };
-            /** @description First appointment of the patient in this branch after the prescription, if any */
+            /** @description Branch of the prescription */
+            branch: {
+                /** Format: uuid */
+                id: string;
+                code: string;
+                name: string;
+            };
+            /** @description First appointment of the patient in the prescription branch after the prescription, if any */
             nextAppointment: {
                 /** Format: uuid */
                 id: string;
