@@ -24,6 +24,7 @@ export type FieldDef =
       kind: 'checks';
       groups: { title?: string; single?: boolean; options: readonly Choice[] }[];
       severityKey?: string;
+      allNoneLabel?: string;
     })
   | (Base & { kind: 'mrs' })
   | (Base & { kind: 'scan'; extraKey?: string; extraLabel?: string })
@@ -407,6 +408,7 @@ export const SECTIONS: Record<SectionKey, SectionDef> = {
             ),
           },
         ],
+        allNoneLabel: 'None to all',
       },
       { kind: 'textarea', key: 'otherConditions', label: 'Any other', wide: true },
       {
@@ -877,12 +879,22 @@ export const SECTIONS: Record<SectionKey, SectionDef> = {
           {
             title: 'ERT (Estrogen Replacement Therapy)',
             single: true,
-            options: choices('start_ert:Start ERT', 'stop_ert:Stop ERT', 'ert_dose_change:Dose change'),
+            options: choices(
+              'start_ert:Start ERT',
+              'stop_ert:Stop ERT',
+              'ert_dose_change:Dose change',
+              'continue_ert:Continue ERT',
+            ),
           },
           {
             title: 'TRT (Testosterone Replacement Therapy)',
             single: true,
-            options: choices('start_trt:Start TRT', 'stop_trt:Stop TRT', 'trt_dose_change:Dose change'),
+            options: choices(
+              'start_trt:Start TRT',
+              'stop_trt:Stop TRT',
+              'trt_dose_change:Dose change',
+              'continue_trt:Continue TRT',
+            ),
           },
           {
             title: 'Progesterone Therapy',
@@ -891,12 +903,13 @@ export const SECTIONS: Record<SectionKey, SectionDef> = {
               'start_progesterone:Start Progesterone',
               'stop_progesterone:Stop Progesterone',
               'progesterone_dose_change:Dose change',
+              'continue_progesterone:Continue Progesterone',
             ),
           },
           {
             title: 'BHRT (Bioidentical Hormone Replacement Therapy)',
             single: true,
-            options: choices('start_bhrt:Start BHRT', 'stop_bhrt:Stop BHRT'),
+            options: choices('start_bhrt:Start BHRT', 'stop_bhrt:Stop BHRT', 'continue_bhrt:Continue BHRT'),
           },
           {
             title: 'Vaginal Therapy',
@@ -905,6 +918,7 @@ export const SECTIONS: Record<SectionKey, SectionDef> = {
               'start_vaginal:Start Vaginal Therapy',
               'stop_vaginal:Stop Vaginal Therapy',
               'vaginal_dose_change:Dose change',
+              'continue_vaginal:Continue Vaginal Therapy',
             ),
           },
           {
@@ -914,6 +928,7 @@ export const SECTIONS: Record<SectionKey, SectionDef> = {
               'start_glp1:Start GLP-1',
               'stop_glp1:Stop GLP-1',
               'glp1_dose_change:Dose change',
+              'continue_glp1:Continue GLP-1',
             ),
           },
           {

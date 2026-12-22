@@ -65,6 +65,16 @@ function CheckGroupField({
         const selected = new Set((f.value as string[] | undefined) ?? []);
         const known = new Set(field.groups.flatMap((g) => g.options.map(([v]) => v)));
         const older = [...selected].filter((v) => !known.has(v));
+        const noneValues = field.allNoneLabel
+          ? field.groups.flatMap((g) => g.options.map(([v]) => v).filter((v) => v.startsWith('no_')))
+          : [];
+        const allNone =
+          noneValues.length > 0 &&
+          noneValues.every((v) => selected.has(v)) &&
+          [...selected].every((v) => noneValues.includes(v));
+        const lockedByNone = disabled || allNone;
+        const setAllNone = (checked: boolean) =>
+          f.onChange(checked ? noneValues : [...selected].filter((v) => !noneValues.includes(v)));
         const toggle = (value: string, checked: boolean, groupValues: string[], single = false) => {
           const next = new Set(selected);
           if (checked) {
@@ -95,12 +105,12 @@ function CheckGroupField({
                         className={cn(
                           'flex cursor-pointer items-start gap-2.5 rounded-md border px-3 py-2 text-sm transition-colors hover:bg-muted/50',
                           selected.has(value) && 'border-primary/50 bg-primary-soft/50',
-                          disabled && 'cursor-not-allowed opacity-70',
+                          lockedByNone && 'cursor-not-allowed opacity-70',
                         )}
                       >
                         <Checkbox
                           checked={selected.has(value)}
-                          disabled={disabled}
+                          disabled={lockedByNone}
                           onCheckedChange={(checked) =>
                             toggle(
                               value,
@@ -117,6 +127,22 @@ function CheckGroupField({
                   </div>
                 </div>
               ))}
+              {field.allNoneLabel ? (
+                <label
+                  className={cn(
+                    'flex w-fit cursor-pointer items-center gap-2.5 rounded-md border px-3 py-2 text-sm font-medium transition-colors hover:bg-muted/50',
+                    allNone && 'border-primary/50 bg-primary-soft/50',
+                    disabled && 'cursor-not-allowed opacity-70',
+                  )}
+                >
+                  <Checkbox
+                    checked={allNone}
+                    disabled={disabled}
+                    onCheckedChange={(checked) => setAllNone(checked === true)}
+                  />
+                  <span>{field.allNoneLabel}</span>
+                </label>
+              ) : null}
               {older.length ? (
                 <div className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
                   <span>Ticked earlier:</span>

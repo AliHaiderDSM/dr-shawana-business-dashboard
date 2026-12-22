@@ -38423,7 +38423,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** The six most sold products by units in one day, month or year, by default the current one (all branches for the Super Admin without ?branchId=) */
+        /** Most sold products by units: the top six of one day or of a day range (date to to), or every product of one month or year, by default the current one (all branches for the Super Admin without ?branchId=) */
         get: {
             parameters: {
                 query?: {
@@ -38431,6 +38431,8 @@ export interface paths {
                     range?: "today" | "month" | "year";
                     /** @description A day in the day, month or year to show (default, and for a later date: today) */
                     date?: string;
+                    /** @description With range=today: the last day of a date range that starts on `date` (a later date counts as today) */
+                    to?: string;
                     branchId?: string;
                 };
                 header?: never;
@@ -42559,7 +42561,7 @@ export interface components {
             /** @default [] */
             bloodLevels: ("increased" | "not_increased" | "same_no_effect" | "same_increased_results")[];
             /** @default [] */
-            treatmentPlan: ("start_ert" | "stop_ert" | "ert_dose_change" | "start_trt" | "stop_trt" | "trt_dose_change" | "start_progesterone" | "stop_progesterone" | "progesterone_dose_change" | "start_bhrt" | "stop_bhrt" | "start_vaginal" | "stop_vaginal" | "vaginal_dose_change" | "start_glp1" | "stop_glp1" | "glp1_dose_change" | "continue_bhrt" | "stop_therapy" | "change_formulation" | "labs_ordered" | "imaging_ordered" | "lifestyle_counseling" | "referred_to_specialist")[];
+            treatmentPlan: ("start_ert" | "stop_ert" | "ert_dose_change" | "continue_ert" | "start_trt" | "stop_trt" | "trt_dose_change" | "continue_trt" | "start_progesterone" | "stop_progesterone" | "progesterone_dose_change" | "continue_progesterone" | "start_bhrt" | "stop_bhrt" | "start_vaginal" | "stop_vaginal" | "vaginal_dose_change" | "continue_vaginal" | "start_glp1" | "stop_glp1" | "glp1_dose_change" | "continue_glp1" | "continue_bhrt" | "stop_therapy" | "change_formulation" | "labs_ordered" | "imaging_ordered" | "lifestyle_counseling" | "referred_to_specialist")[];
             /** @default null */
             plan: string | null;
         };

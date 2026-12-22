@@ -1,12 +1,14 @@
 import { AlertTriangle, ArrowUpRight, PackageCheck, Truck } from 'lucide-react';
 import { useState, type ReactNode } from 'react';
 import { Link } from 'react-router';
+import { DateRangePicker } from '@/components/shared/date-range-picker';
 import { ErrorState } from '@/components/shared/error-state';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 import { useStockBalances } from '@redux/features/inventory';
 import { formatCount, formatDate, formatQuantity, isoDate } from '@/lib/format';
+import { cn } from '@/lib/utils';
 import { useTopProducts, type DashboardData, type TopProductsRange } from '@redux/features/home';
 import { DateStepper, type StepUnit } from './date-stepper';
 
@@ -16,7 +18,9 @@ const RANGES: { value: TopProductsRange; label: string; unit: StepUnit }[] = [
   { value: 'year', label: 'Year', unit: 'year' },
 ];
 
-function soldIn(unit: StepUnit, date: string | null) {
+function soldIn(unit: StepUnit, date: string | null, to: string | null = null) {
+  if (unit === 'day' && date && to && to !== date)
+    return `Units sold ${formatDate(date, 'dd MMM yyyy')} – ${formatDate(to, 'dd MMM yyyy')}`;
   if (!date || (date.slice(0, 4) === isoDate().slice(0, 4) && unit === 'year'))
     return unit === 'day' ? 'Units sold today' : `Units sold this ${unit}`;
   if (unit === 'day') return `Units sold on ${formatDate(date, 'EEE, dd MMM yyyy')}`;
@@ -54,7 +58,9 @@ function Card({
 export function TopProducts() {
   const [range, setRange] = useState<TopProductsRange>('month');
   const [date, setDate] = useState<string | null>(null);
-  const top = useTopProducts(range, date);
+  const [day, setDay] = useState<{ from?: string; to?: string }>({});
+  const dayView = range === 'today';
+  const top = useTopProducts(range, dayView ? (day.from ?? null) : date, dayView ? (day.to ?? null) : null);
   const totals = (top.currentData?.items ?? [])
     .map((p) => ({ name: p.product, qty: Number(p.qty) }))
     .filter((p) => p.qty > 0);
@@ -63,7 +69,7 @@ export function TopProducts() {
   return (
     <Card
       title="Top products"
-      description={soldIn(unit, date)}
+      description={dayView ? soldIn(unit, day.from ?? null, day.to ?? null) : soldIn(unit, date)}
       action={
         <ToggleGroup
           type="single"
@@ -86,7 +92,17 @@ export function TopProducts() {
       }
     >
       <div className="mb-4">
-        <DateStepper unit={unit} date={date} onChange={setDate} />
+        {dayView ? (
+          <DateRangePicker
+            from={day.from}
+            to={day.to}
+            onChange={setDay}
+            placeholder="Today"
+            className="w-full [&>button:first-child]:flex-1"
+          />
+        ) : (
+          <DateStepper unit={unit} date={date} onChange={setDate} />
+        )}
       </div>
       {top.error && !top.currentData ? (
         <ErrorState error={top.error} onRetry={() => void top.refetch()} />
@@ -94,10 +110,10 @@ export function TopProducts() {
         <Skeleton className="h-40 w-full" />
       ) : totals.length === 0 ? (
         <p className="py-6 text-center text-sm text-muted-foreground">
-          {unit === 'day' && !date ? 'Nothing sold today yet.' : 'No products sold in this period.'}
+          {dayView && !day.from ? 'Nothing sold today yet.' : 'No products sold in this period.'}
         </p>
       ) : (
-        <ol className="space-y-3">
+        <ol className={cn('space-y-3', !dayView && 'max-h-72 overflow-y-auto pr-2')}>
           {totals.map((p, index) => (
             <li key={p.name} className="space-y-1">
               <div className="flex items-baseline justify-between gap-3 text-sm">

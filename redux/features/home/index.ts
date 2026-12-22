@@ -45,12 +45,15 @@ export const homeApi = baseApi.injectEndpoints({
         ),
       providesTags: ['dashboard'],
     }),
-    getTopProducts: build.query<TopProductsData, { range: TopProductsRange; date: string | null }>({
-      queryFn: ({ range, date }) =>
+    getTopProducts: build.query<
+      TopProductsData,
+      { range: TopProductsRange; date: string | null; to?: string | null }
+    >({
+      queryFn: ({ range, date, to }) =>
         fromApi<TopProductsData>(() =>
           unwrap(
             api.GET('/branch/dashboard/top-products', {
-              params: { query: { range, ...(date ? { date } : {}) } },
+              params: { query: { range, ...(date ? { date } : {}), ...(date && to ? { to } : {}) } },
             }),
           ).then((r) => r.data as unknown as TopProductsData),
         ),
@@ -90,9 +93,9 @@ export function useComparedRevenue(months: string[]) {
   return [first, second, third, fourth, fifth].slice(0, Math.min(months.length, MAX_COMPARISONS));
 }
 
-export function useTopProducts(range: TopProductsRange, date: string | null) {
+export function useTopProducts(range: TopProductsRange, date: string | null, to: string | null = null) {
   return useGetTopProductsQuery(
-    { range, date },
+    { range, date, to },
     {
       pollingInterval: 60_000,
       skipPollingIfUnfocused: true,
