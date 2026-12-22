@@ -2,7 +2,7 @@ import { ReportCharts } from './report-charts';
 import { useBranchOptions } from '@/lib/auth/branches';
 import type { ColumnDef } from '@tanstack/react-table';
 import { ArrowLeft, Eye, Printer } from 'lucide-react';
-import { useState, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { Link, useLocation, useNavigate, useParams, useSearchParams } from 'react-router';
 import { Combobox } from '@/components/shared/combobox';
 import { DataTable } from '@/components/shared/data-table';
@@ -224,6 +224,38 @@ function rowsWithTotals(data: ReportData): Row[] {
   return [...data.rows, { ...data.totals, __total: true }];
 }
 
+const SCROLL_KEY = 'dsm.report.scroll';
+
+function rememberScroll(path: string) {
+  try {
+    window.sessionStorage.setItem(SCROLL_KEY, JSON.stringify({ path, y: window.scrollY }));
+  } catch {
+    return;
+  }
+}
+
+function takeScroll(path: string): number | null {
+  try {
+    const saved = JSON.parse(window.sessionStorage.getItem(SCROLL_KEY) ?? 'null') as {
+      path: string;
+      y: number;
+    } | null;
+    if (!saved || saved.path !== path) return null;
+    window.sessionStorage.removeItem(SCROLL_KEY);
+    return saved.y;
+  } catch {
+    return null;
+  }
+}
+
+function useRestoreScroll(path: string, ready: boolean) {
+  useEffect(() => {
+    if (!ready) return;
+    const y = takeScroll(path);
+    if (y !== null) window.requestAnimationFrame(() => window.scrollTo(0, y));
+  }, [path, ready]);
+}
+
 function viewColumn(
   rowView: 'sale' | 'appointment',
   navigate: (to: string, opts?: { state?: unknown }) => void,
@@ -239,6 +271,7 @@ function viewColumn(
       const branchId = row.original.branchId;
       const open = () => {
         if (typeof branchId === 'string' && branchId) branchStore.setViewBranch(branchId);
+        rememberScroll(backTo);
         navigate(rowView === 'sale' ? `/sales/${id}` : `/appointments/${id}`, {
           state: { from: backTo },
         });
@@ -327,6 +360,7 @@ function ReportBody({ report, standalone }: { report: ReportDef; standalone?: bo
   const list = useListState();
   const query = reportQuery(params);
   const data = useReport(report.key, query);
+  useRestoreScroll(backTo, Boolean(data.data));
   const [downloading, setDownloading] = useState(false);
   const { isSuperAdmin, me } = useAuth();
   const canViewRow =

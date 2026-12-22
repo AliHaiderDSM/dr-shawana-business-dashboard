@@ -211,6 +211,7 @@ export const REPORTS: ReportDef[] = [
     allowed: permission('appointmentPayments.view'),
     rowView: 'appointment',
     allBranchesForAppointmentAccess: true,
+    serial: true,
     filters: [
       source('doctorId', 'Doctor', 'doctors'),
       STATUS,

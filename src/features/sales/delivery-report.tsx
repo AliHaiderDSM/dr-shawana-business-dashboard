@@ -255,7 +255,7 @@ export function DeliveryReportPage() {
     <>
       <PageHeader
         title="Delivery report"
-        description="All dates until you pick a range, newest order first. Booking date: orders by the day they were booked. Dispatch / hand-over date: online orders by the day they were sent, and office sales by their sale day (handed over at the counter). Prints two slips per A4 page."
+        description="All dates until you pick a range, highest order no. first. Booking date: orders by the day they were booked. Dispatch / hand-over date: online orders by the day they were sent, and office sales by their sale day (handed over at the counter). Prints two slips per A4 page."
         actions={
           <Button
             disabled={rows.length === 0}
