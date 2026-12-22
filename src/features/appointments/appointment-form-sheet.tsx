@@ -366,9 +366,14 @@ export function AppointmentFormSheet({
   const feeEditable = !repeatVisit && visitTypeValue === 'followup';
 
   useEffect(() => {
-    if (editing || repeatVisit || visitTypeValue === 'followup') return;
+    if (repeatVisit || visitTypeValue === 'followup') return;
+    if (editing && appointment) {
+      if (doctorId === appointment.doctorId) form.setValue('fee', String(Number(appointment.fee)));
+      else if (doctorFee) form.setValue('fee', String(Number(doctorFee)));
+      return;
+    }
     form.setValue('fee', doctorFee ? String(Number(doctorFee)) : '');
-  }, [doctorFee, editing, repeatVisit, visitTypeValue, form]);
+  }, [appointment, doctorFee, doctorId, editing, repeatVisit, visitTypeValue, form]);
 
   const submit = form.handleSubmit((values) => {
     const visit = {
