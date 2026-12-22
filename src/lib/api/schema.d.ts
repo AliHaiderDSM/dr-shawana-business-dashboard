@@ -28818,7 +28818,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** List sales (posSoft View Sale filters); meta.totals covers every matching sale */
+        /** List sales (posSoft View Sale filters); meta.totals covers every matching sale. A doctor without sales.view may list one patient's sales with ?patientId= */
         get: {
             parameters: {
                 query?: {

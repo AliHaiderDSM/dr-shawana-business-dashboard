@@ -134,7 +134,7 @@ const saleColumns: ColumnDef<SaleListItem, unknown>[] = [
   },
 ];
 
-function SalesTab({ patientId }: { patientId: string }) {
+function SalesTab({ patientId, canOpen }: { patientId: string; canOpen: boolean }) {
   const navigate = useNavigate();
   const list = useListState({ prefix: 's_', defaultSort: '-invoiceSeq', pageSize: 10 });
   const query = useSales({ ...list.query, patientId });
@@ -149,7 +149,7 @@ function SalesTab({ patientId }: { patientId: string }) {
       error={query.error}
       onRetry={() => void query.refetch()}
       searchPlaceholder="Search invoice"
-      onRowClick={(s) => void navigate(`/sales/${s.id}`)}
+      onRowClick={canOpen ? (s) => void navigate(`/sales/${s.id}`) : undefined}
       emptyTitle="No sales yet"
     />
   );
@@ -179,7 +179,7 @@ function PrescriptionsTab({ patientId }: { patientId: string }) {
 export function PatientProfilePage() {
   const { id = '' } = useParams();
   const navigate = useNavigate();
-  const { can, canBookAppointments } = useAuth();
+  const { me, can, canBookAppointments } = useAuth();
   const [params, setParams] = useSearchParams();
   const patient = patientsApi.useDetail(id);
   const summary = usePatientSummary(id);
@@ -315,8 +315,8 @@ export function PatientProfilePage() {
             <AppointmentsTab patientId={p.id} />
           </TabsContent>
           <TabsContent value="sales" className="mt-4">
-            {can('sales.view') ? (
-              <SalesTab patientId={p.id} />
+            {can('sales.view') || me?.role === 'doctor' ? (
+              <SalesTab patientId={p.id} canOpen={can('sales.view')} />
             ) : (
               <div className="rounded-xl border bg-card">
                 <EmptyState icon={Receipt} title="Sales" description="Your role cannot see sales." />
