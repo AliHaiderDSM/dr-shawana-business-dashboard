@@ -12776,6 +12776,8 @@ export interface paths {
                                 branchId: string;
                                 branchCode: string;
                                 visiting: boolean;
+                                /** @description Fee of a new visit with this doctor */
+                                consultationFee: string;
                             }[];
                         };
                     };

@@ -26,6 +26,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { branchStore } from '@/lib/auth/session';
 import { baseApi } from '@redux/api/baseApi';
 import { useAppDispatch } from '@redux/hooks';
+import { clearApiCacheKeepingMe } from '@redux/features/auth';
 import { doctorsApi, useMyDoctorProfile } from '@redux/features/doctors';
 import { usePatientSearch } from '@redux/features/patients';
 import {
@@ -261,8 +262,11 @@ export function AppointmentFormSheet({
   const chooseShiftBranch = (value: string) => {
     setShiftBranchId(value);
     setAccountMap({});
+    payments.replace([]);
     form.setValue('doctorId', value === OWN_BRANCH ? (appointment?.doctorId ?? '') : '');
   };
+
+  const paymentAccounts = shifting ? shiftAccounts.data : accounts.data;
 
   const accountsFor = (method: string) =>
     (shiftAccounts.data ?? []).filter((a) => (method === 'cash' ? a.type === 'cash' : a.type === 'bank'));
@@ -302,7 +306,8 @@ export function AppointmentFormSheet({
       label: `APP#${appointmentNumber(a)} · ${formatDate(a.date)} · ${a.doctor?.name ?? ''}`,
     })),
   ];
-  const doctorFee = doctors.data?.find((d) => d.id === doctorId)?.consultationFee ?? '';
+  const doctorFee =
+    (shifting ? shiftDoctors.data : doctors.data)?.find((d) => d.id === doctorId)?.consultationFee ?? '';
   const stay = shifting
     ? undefined
     : doctors.data
@@ -428,7 +433,11 @@ export function AppointmentFormSheet({
       void update({ id: appointment.id, body })
         .unwrap()
         .then(async () => {
-          if (!shifting) {
+          if (shifting) {
+            const home = isSuperAdmin ? branchStore.get() : (me?.profile.branchId ?? null);
+            branchStore.setBookingBranch(shiftBranchId === home ? null : shiftBranchId);
+          }
+          try {
             for (const [index, payment] of values.payments.entries()) {
               try {
                 await savePayment({
@@ -442,11 +451,15 @@ export function AppointmentFormSheet({
                 throw error;
               }
             }
+          } finally {
+            if (shifting) dispatch(clearApiCacheKeepingMe());
           }
           submitKey.renew();
           toast.success(
             shifting
-              ? 'Appointment moved to the new branch'
+              ? values.payments.length
+                ? 'Appointment moved to the new branch with the new payments'
+                : 'Appointment moved to the new branch'
               : values.payments.length
                 ? 'Appointment and payments saved'
                 : 'Appointment updated',
@@ -806,10 +819,13 @@ export function AppointmentFormSheet({
           </FormSection>
         ) : null}
 
-        {canPay && !repeatVisit && !shifting ? (
-          <FormSection title="Payments">
-            <ReceivingAccountsNotice error={accounts.error} />
-            {existingPayments.map((payment) => (
+        {canPay && !repeatVisit ? (
+          <FormSection
+            title="Payments"
+            description={shifting ? 'New payments are received in the new branch accounts.' : undefined}
+          >
+            {shifting ? null : <ReceivingAccountsNotice error={accounts.error} />}
+            {(shifting ? [] : existingPayments).map((payment) => (
               <div
                 key={payment.id}
                 className="flex items-center justify-between gap-3 rounded-lg border bg-muted/30 px-4 py-2.5 text-sm"
@@ -849,7 +865,7 @@ export function AppointmentFormSheet({
                     <X />
                   </Button>
                 </div>
-                <PaymentFields prefix={`payments.${index}.`} accounts={accounts.data ?? []} />
+                <PaymentFields prefix={`payments.${index}.`} accounts={paymentAccounts ?? []} />
               </div>
             ))}
             {editing ? (
@@ -875,7 +891,7 @@ export function AppointmentFormSheet({
                 </div>
               </div>
             ) : null}
-            {accounts.data ? (
+            {paymentAccounts ? (
               <Button
                 type="button"
                 variant="outline"
