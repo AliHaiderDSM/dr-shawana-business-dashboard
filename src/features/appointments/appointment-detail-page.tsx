@@ -4,6 +4,7 @@ import {
   CalendarCheck,
   CalendarX,
   FileImage,
+  Loader2,
   Pencil,
   Plus,
   Printer,
@@ -12,6 +13,7 @@ import {
   Undo2,
   Stethoscope,
   Trash2,
+  Video,
 } from 'lucide-react';
 import { useState } from 'react';
 import { Link, useLocation, useNavigate, useParams } from 'react-router';
@@ -35,6 +37,7 @@ import { formatDate, formatDateTime, formatMoney } from '@/lib/format';
 import {
   appointmentFiles,
   appointmentsApi,
+  useJoinAppointmentMeetingMutation,
   useRemoveAppointmentAttachmentMutation,
   useRemoveAppointmentPaymentMutation,
   useRemoveAppointmentRefundMutation,
@@ -52,7 +55,8 @@ export function AppointmentDetailPage() {
   const navigate = useNavigate();
   const location = useLocation();
   const from = (location.state as { from?: string } | null)?.from;
-  const { can, isSuperAdmin } = useAuth();
+  const { can, isSuperAdmin, me } = useAuth();
+  const [joinMeeting, joinState] = useJoinAppointmentMeetingMutation();
   const [removeRefund] = useRemoveAppointmentRefundMutation();
   const [refundOpen, setRefundOpen] = useState(false);
   const [refundKey, setRefundKey] = useState(0);
@@ -229,6 +233,29 @@ export function AppointmentDetailPage() {
               >
                 <Repeat />
                 Repeat visit
+              </Button>
+            ) : null}
+            {me?.role === 'doctor' && a.mode === 'online' && a.status !== 'cancelled' ? (
+              <Button
+                variant="outline"
+                disabled={joinState.isLoading}
+                onClick={() => {
+                  const tab = window.open('', '_blank');
+                  if (tab) tab.opener = null;
+                  void joinMeeting(a.id)
+                    .unwrap()
+                    .then((link) => {
+                      if (tab) tab.location.href = link.url;
+                      else window.location.assign(link.url);
+                    })
+                    .catch((error: unknown) => {
+                      tab?.close();
+                      toastError(error);
+                    });
+                }}
+              >
+                {joinState.isLoading ? <Loader2 className="animate-spin" /> : <Video />}
+                Join meeting
               </Button>
             ) : null}
             {can('consultations.view') && a.status !== 'cancelled' ? (

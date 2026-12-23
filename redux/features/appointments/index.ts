@@ -12,6 +12,7 @@ import type {
   AppointmentCalendar,
   AppointmentCalendarQuery,
   AppointmentDetail,
+  AppointmentMeetingLink,
   AppointmentFileArg,
   AppointmentInput,
   AppointmentListPage,
@@ -210,6 +211,16 @@ export const appointmentsQueryApi = baseApi.injectEndpoints({
         ),
       invalidatesTags: (_r, error) => (error ? [] : [...DEPENDENTS, 'account-sheets', 'reports']),
     }),
+    joinAppointmentMeeting: build.mutation<AppointmentMeetingLink, string>({
+      queryFn: (appointmentId) =>
+        toApi<AppointmentMeetingLink>(() =>
+          unwrap(
+            api.POST('/branch/chats/appointments/{appointmentId}/join', {
+              params: { path: { appointmentId } },
+            }),
+          ).then((r) => r.data),
+        ),
+    }),
     removeAppointmentAttachment: build.mutation<unknown, RemoveAppointmentAttachmentArg>({
       queryFn: ({ appointmentId, attachmentId }) =>
         toApi<unknown>(() =>
@@ -294,6 +305,7 @@ export const {
   useGetAppointmentReceivingAccountsQuery,
   useAddAppointmentRefundMutation,
   useRemoveAppointmentRefundMutation,
+  useJoinAppointmentMeetingMutation,
 } = appointmentsQueryApi;
 
 export function useAppointmentList(query: Record<string, unknown>) {

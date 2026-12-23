@@ -4,6 +4,7 @@ import type { ClinicGetResponse } from '@redux/features/patients/types';
 
 export type Appointment = Schemas['Appointment'];
 export type AppointmentDetail = Schemas['AppointmentDetail'];
+export type AppointmentMeetingLink = Schemas['ChatMeetingLink'];
 export type AppointmentInput = Schemas['CreateAppointment'];
 export type AppointmentUpdate = Schemas['UpdateAppointment'];
 export type AppointmentPayment = Schemas['AppointmentPayment'];
