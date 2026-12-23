@@ -45445,6 +45445,8 @@ export interface components {
                 /** @example 10.000 */
                 qty: string;
             }[];
+            /** @description true: the Dispatch Department sends the replacement by courier from its own stock */
+            courier?: boolean;
         };
         CreateDirectSaleReplacement: {
             /**
@@ -45461,6 +45463,8 @@ export interface components {
                 /** @example 10.000 */
                 qty: string;
             }[];
+            /** @description true: the Dispatch Department sends the replacement by courier from its own stock */
+            courier?: boolean;
         };
         DecideSaleReplacement: {
             note?: string | null;
@@ -45524,6 +45528,15 @@ export interface components {
             sentOn: string | null;
             /** Format: uuid */
             sentBy: string | null;
+            /** @description true: the Dispatch Department sends it by courier from its own stock */
+            courier: boolean;
+            /**
+             * Format: uuid
+             * @description The branch whose stock sends the replacement
+             */
+            senderBranchId: string;
+            /** @description Name of the courier sender; null when the usual branch sends it */
+            senderBranchName: string | null;
             items: {
                 /** Format: uuid */
                 id: string;

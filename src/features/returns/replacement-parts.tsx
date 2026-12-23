@@ -15,6 +15,7 @@ import { PatientId } from '@/components/shared/patient-id';
 import { RowActions } from '@/components/shared/row-actions';
 import { StatusBadge, type Tone } from '@/components/shared/status-badge';
 import { Button } from '@/components/ui/button';
+import { Checkbox } from '@/components/ui/checkbox';
 import {
   Dialog,
   DialogContent,
@@ -83,8 +84,7 @@ export function useCanReplace() {
 function useCanSend(replacement: SaleReplacement) {
   const { activeBranchId } = useAuth();
   const canReplace = useCanReplace();
-  const stockBranch = replacement.sale?.fulfillmentBranchId ?? replacement.branchId;
-  return canReplace && replacement.status === 'approved' && activeBranchId === stockBranch;
+  return canReplace && replacement.status === 'approved' && activeBranchId === replacement.senderBranchId;
 }
 
 function mergeItems(items: { productId: string; product?: { name: string } | null; qty: string }[]) {
@@ -165,6 +165,7 @@ function RequestReplacementDialog({
   lines,
   loading,
   withReason,
+  courierAllowed,
   saving,
   onSubmit,
   onClose,
@@ -174,6 +175,7 @@ function RequestReplacementDialog({
   lines: Line[];
   loading?: boolean;
   withReason: boolean;
+  courierAllowed: boolean;
   saving: boolean;
   onSubmit: (input: {
     date: string;
@@ -181,6 +183,7 @@ function RequestReplacementDialog({
     reason: ReplacementReason | null;
     items: { productId: string; qty: string }[];
     files: File[];
+    courier: boolean;
   }) => Promise<unknown>;
   onClose: () => void;
 }) {
@@ -189,6 +192,7 @@ function RequestReplacementDialog({
   const [files, setFiles] = useState<File[]>([]);
   const [note, setNote] = useState('');
   const [date, setDate] = useState(isoDate());
+  const [courier, setCourier] = useState(false);
   const chosen = lines.map((l) => ({ ...l, qty: qty[l.productId] ?? '' })).filter((l) => Number(l.qty) > 0);
   const tooMany = chosen.find((l) => Number(l.qty) > l.left);
   const ready =
@@ -299,6 +303,23 @@ function RequestReplacementDialog({
             <Label>Photos or proof (optional)</Label>
             <FilePicker files={files} onChange={setFiles} disabled={saving} />
           </div>
+          {courierAllowed ? (
+            <div className="flex items-start gap-2 rounded-lg border p-3">
+              <Checkbox
+                id="replacement-courier"
+                checked={courier}
+                onCheckedChange={(value) => setCourier(value === true)}
+                disabled={saving}
+              />
+              <div className="space-y-1">
+                <Label htmlFor="replacement-courier">Send by courier from the Dispatch Department</Label>
+                <p className="text-xs text-muted-foreground">
+                  For a patient who cannot come to the branch. After approval the Dispatch Department sends it
+                  from its own stock.
+                </p>
+              </div>
+            </div>
+          ) : null}
         </div>
         <DialogFooter>
           <Button variant="outline" onClick={onClose} disabled={saving}>
@@ -313,6 +334,7 @@ function RequestReplacementDialog({
                 reason: reason || null,
                 items: chosen.map((l) => ({ productId: l.productId, qty: l.qty })),
                 files,
+                courier,
               })
                 .then(onClose)
                 .catch(toastError)
@@ -350,10 +372,11 @@ function ReturnRequestDialog({
       totalLabel="Returned"
       lines={lines}
       withReason={false}
+      courierAllowed={record.sale?.saleType === 'office'}
       saving={state.isLoading}
       onClose={onClose}
-      onSubmit={({ date, note, items, files }) =>
-        create({ returnId: record.id, idempotencyKey: key.key, date, note, items, files })
+      onSubmit={({ date, note, items, files, courier }) =>
+        create({ returnId: record.id, idempotencyKey: key.key, date, note, items, files, courier })
           .unwrap()
           .then((created) => {
             key.renew();
@@ -367,10 +390,12 @@ function ReturnRequestDialog({
 function SaleRequestDialog({
   saleId,
   invoiceNo,
+  courierAllowed,
   onClose,
 }: {
   saleId: string;
   invoiceNo: string;
+  courierAllowed: boolean;
   onClose: () => void;
 }) {
   const replaceable = useGetReplaceableQuery(saleId);
@@ -390,9 +415,10 @@ function SaleRequestDialog({
       lines={lines}
       loading={replaceable.isLoading}
       withReason
+      courierAllowed={courierAllowed}
       saving={state.isLoading}
       onClose={onClose}
-      onSubmit={({ date, note, reason, items, files }) =>
+      onSubmit={({ date, note, reason, items, files, courier }) =>
         create({
           saleId,
           idempotencyKey: key.key,
@@ -401,6 +427,7 @@ function SaleRequestDialog({
           reason: reason ?? 'other',
           items,
           files,
+          courier,
         })
           .unwrap()
           .then((created) => {
@@ -488,8 +515,8 @@ function SendReplacementDialog({
         <DialogHeader>
           <DialogTitle>Send {replacement.replacementNo}</DialogTitle>
           <DialogDescription>
-            Free replacement for {replacement.sale?.invoiceNo} · {replacement.sale?.patient?.name}. The stock
-            leaves when you send it.
+            Free replacement for {replacement.sale?.invoiceNo} · {replacement.sale?.patient?.name}.
+            {replacement.courier ? ' Send it by courier.' : ''} The stock leaves when you send it.
           </DialogDescription>
         </DialogHeader>
         <ul className="space-y-1 rounded-lg border px-3 py-2 text-sm">
@@ -594,7 +621,10 @@ function ReplacementCard({
     <li className="rounded-lg border p-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <span className="font-medium">{r.replacementNo}</span>
-        <ReplacementStatusBadge status={r.status} />
+        <span className="flex items-center gap-1.5">
+          {r.courier ? <StatusBadge tone="info">By courier · {r.senderBranchName}</StatusBadge> : null}
+          <ReplacementStatusBadge status={r.status} />
+        </span>
       </div>
       <div className="mt-1 text-xs text-muted-foreground">
         {formatDate(r.date)} · {REASON_LABELS[r.reason]}
@@ -784,7 +814,12 @@ export function SaleReplacementsPanel({
         </p>
       ) : null}
       {creating ? (
-        <SaleRequestDialog saleId={sale.id} invoiceNo={sale.invoiceNo} onClose={() => setCreating(false)} />
+        <SaleRequestDialog
+          saleId={sale.id}
+          invoiceNo={sale.invoiceNo}
+          courierAllowed={sale.saleType === 'office'}
+          onClose={() => setCreating(false)}
+        />
       ) : null}
     </Panel>
   );
@@ -809,7 +844,16 @@ function ReplacementsTable() {
       header: 'Replacement no',
       accessorKey: 'replacementNo',
       meta: { sortKey: 'replacementNo', hideable: false },
-      cell: ({ row }) => <span className="font-medium">{row.original.replacementNo}</span>,
+      cell: ({ row }) => (
+        <span className="flex flex-col">
+          <span className="font-medium">{row.original.replacementNo}</span>
+          {row.original.courier ? (
+            <span className="text-xs text-muted-foreground">
+              By courier · {row.original.senderBranchName}
+            </span>
+          ) : null}
+        </span>
+      ),
     },
     {
       id: 'date',
@@ -906,7 +950,6 @@ function ReplacementsTable() {
       cell: ({ row }) => {
         const r = row.original;
         const waiting = r.status === 'pending_approval';
-        const stockBranch = r.sale?.fulfillmentBranchId ?? r.branchId;
         return (
           <RowActions
             actions={[
@@ -924,7 +967,7 @@ function ReplacementsTable() {
                     },
                   ]
                 : []),
-              ...(canReplace && r.status === 'approved' && activeBranchId === stockBranch
+              ...(canReplace && r.status === 'approved' && activeBranchId === r.senderBranchId
                 ? [{ label: 'Send', icon: Send, onSelect: () => setAction({ kind: 'send', replacement: r }) }]
                 : []),
               { label: 'Open sale', icon: ReceiptText, onSelect: () => openSale(r) },
