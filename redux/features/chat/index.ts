@@ -50,6 +50,17 @@ export const chatApi = baseApi.injectEndpoints({
         }),
       invalidatesTags: (_r, error) => (error ? [] : ['doctor-chats', 'sidebar-badges']),
     }),
+    deleteDoctorChatMessage: build.mutation<ChatMessage, DoctorChatFileArg>({
+      queryFn: ({ conversationId, messageId }) =>
+        toApi<ChatMessage>(() =>
+          unwrap(
+            api.DELETE('/branch/chats/{conversationId}/messages/{messageId}', {
+              params: { path: { conversationId, messageId } },
+            }),
+          ).then((r) => r.data),
+        ),
+      invalidatesTags: (_r, error) => (error ? [] : ['doctor-chats', 'sidebar-badges']),
+    }),
     organizeDoctorChat: build.mutation<unknown, OrganizeDoctorChatArg>({
       queryFn: ({ conversationId, ...body }) =>
         toApi(() =>
@@ -82,6 +93,7 @@ export const {
   useGetDoctorChatThreadInfiniteQuery,
   useSendDoctorChatReplyMutation,
   useOrganizeDoctorChatMutation,
+  useDeleteDoctorChatMessageMutation,
   useGetDoctorChatRealtimeConfigQuery,
 } = chatApi;
 

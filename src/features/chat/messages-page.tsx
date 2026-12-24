@@ -2,6 +2,7 @@ import {
   Archive,
   ArchiveRestore,
   ArrowLeft,
+  Ban,
   ChevronDown,
   ChevronRight,
   FileImage,
@@ -18,12 +19,14 @@ import {
   Play,
   Reply,
   Send,
+  Trash2,
   X,
 } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router';
 import { toast } from 'sonner';
 import { openSignedUrl } from '@/components/shared/attachment-list';
+import { ConfirmDialog } from '@/components/shared/confirm-dialog';
 import { EmptyState } from '@/components/shared/empty-state';
 import { PageHeader } from '@/components/shared/page-header';
 import { PatientId } from '@/components/shared/patient-id';
@@ -45,6 +48,7 @@ import { baseApi } from '@redux/api/baseApi';
 import {
   chatFileUrl,
   useConversations,
+  useDeleteDoctorChatMessageMutation,
   useOrganizeDoctorChatMutation,
   useSendDoctorChatReplyMutation,
   useThread,
@@ -276,8 +280,37 @@ function VoiceMessage({
 
 type Quoted = NonNullable<ChatMessage['replyTo']>;
 
-const quoteText = (m: Pick<Quoted, 'body' | 'file'>) =>
-  m.body?.trim() || (m.file?.type.startsWith('audio/') ? 'Voice message' : (m.file?.name ?? 'Message'));
+const DELETED_TEXT = 'This message was deleted';
+
+const quoteText = (m: Pick<Quoted, 'body' | 'file' | 'deleted'>) =>
+  m.deleted
+    ? DELETED_TEXT
+    : m.body?.trim() || (m.file?.type.startsWith('audio/') ? 'Voice message' : (m.file?.name ?? 'Message'));
+
+const deletable = (m: ChatMessage) => m.sender === 'doctor' && !m.deleted && m.kind !== 'meeting';
+
+const hoverAction =
+  'rounded-full p-1.5 text-muted-foreground opacity-0 transition-opacity group-hover:opacity-100 hover:bg-muted focus-visible:opacity-100';
+
+function DeletedBubble({ message }: { message: ChatMessage }) {
+  const mine = message.sender === 'doctor';
+  return (
+    <div className={cn('flex', mine ? 'justify-end' : 'justify-start')}>
+      <div
+        className={cn(
+          'flex max-w-[80%] items-center gap-1.5 rounded-2xl px-3 py-2 text-sm italic shadow-xs',
+          mine
+            ? 'rounded-br-sm bg-primary text-primary-foreground/80'
+            : 'rounded-bl-sm border bg-card text-muted-foreground',
+        )}
+      >
+        <Ban className="size-3.5 shrink-0" />
+        <span>{mine ? 'You deleted this message' : DELETED_TEXT}</span>
+        <span className="ml-1 self-end text-[11px] not-italic opacity-75">{time(message.createdAt)}</span>
+      </div>
+    </div>
+  );
+}
 
 function Quote({ message, mine }: { message: Quoted; mine: boolean }) {
   return (
@@ -288,7 +321,13 @@ function Quote({ message, mine }: { message: Quoted; mine: boolean }) {
       )}
     >
       <div className="font-semibold">{message.sender === 'doctor' ? 'You' : 'Patient'}</div>
-      <div className={cn('line-clamp-2', mine ? 'text-primary-foreground/80' : 'text-muted-foreground')}>
+      <div
+        className={cn(
+          'line-clamp-2',
+          mine ? 'text-primary-foreground/80' : 'text-muted-foreground',
+          message.deleted && 'italic',
+        )}
+      >
         {quoteText(message)}
       </div>
     </div>
@@ -299,25 +338,41 @@ function Bubble({
   message,
   conversationId,
   onReply,
+  onDelete,
 }: {
   message: ChatMessage;
   conversationId: string;
   onReply: (message: ChatMessage) => void;
+  onDelete: (message: ChatMessage) => void;
 }) {
   const mine = message.sender === 'doctor';
   const Icon = message.file?.type.startsWith('image/') ? FileImage : FileText;
+  if (message.deleted) return <DeletedBubble message={message} />;
   return (
     <div className={cn('group flex items-center gap-1', mine ? 'justify-end' : 'justify-start')}>
       {mine ? (
-        <button
-          type="button"
-          aria-label="Reply"
-          title="Reply"
-          onClick={() => onReply(message)}
-          className="rounded-full p-1.5 text-muted-foreground opacity-0 transition-opacity group-hover:opacity-100 hover:bg-muted focus-visible:opacity-100"
-        >
-          <Reply className="size-4" />
-        </button>
+        <>
+          {deletable(message) ? (
+            <button
+              type="button"
+              aria-label="Delete for everyone"
+              title="Delete for everyone"
+              onClick={() => onDelete(message)}
+              className={cn(hoverAction, 'hover:text-destructive')}
+            >
+              <Trash2 className="size-4" />
+            </button>
+          ) : null}
+          <button
+            type="button"
+            aria-label="Reply"
+            title="Reply"
+            onClick={() => onReply(message)}
+            className={hoverAction}
+          >
+            <Reply className="size-4" />
+          </button>
+        </>
       ) : null}
       <div
         onDoubleClick={() => onReply(message)}
@@ -358,7 +413,7 @@ function Bubble({
           aria-label="Reply"
           title="Reply"
           onClick={() => onReply(message)}
-          className="rounded-full p-1.5 text-muted-foreground opacity-0 transition-opacity group-hover:opacity-100 hover:bg-muted focus-visible:opacity-100"
+          className={hoverAction}
         >
           <Reply className="size-4" />
         </button>
@@ -374,6 +429,8 @@ function Thread({ conversation }: { conversation: ChatConversation }) {
   const [text, setText] = useState('');
   const [file, setFile] = useState<File | null>(null);
   const [replyTo, setReplyTo] = useState<ChatMessage | null>(null);
+  const [toDelete, setToDelete] = useState<ChatMessage | null>(null);
+  const [deleteMessage] = useDeleteDoctorChatMessageMutation();
   const composer = useRef<HTMLTextAreaElement>(null);
   const fileInput = useRef<HTMLInputElement>(null);
   const bottom = useRef<HTMLDivElement>(null);
@@ -502,6 +559,7 @@ function Thread({ conversation }: { conversation: ChatConversation }) {
                     setReplyTo(value);
                     composer.current?.focus();
                   }}
+                  onDelete={setToDelete}
                 />
               </div>
             );
@@ -514,7 +572,13 @@ function Thread({ conversation }: { conversation: ChatConversation }) {
           <div className="flex items-center gap-2">
             <div className="min-w-0 flex-1">
               <Quote
-                message={{ id: replyTo.id, sender: replyTo.sender, body: replyTo.body, file: replyTo.file }}
+                message={{
+                  id: replyTo.id,
+                  sender: replyTo.sender,
+                  body: replyTo.body,
+                  file: replyTo.file,
+                  deleted: replyTo.deleted,
+                }}
                 mine={false}
               />
             </div>
@@ -623,6 +687,25 @@ function Thread({ conversation }: { conversation: ChatConversation }) {
           notification on the app.
         </p>
       </div>
+      <ConfirmDialog
+        open={Boolean(toDelete)}
+        onOpenChange={(open) => {
+          if (!open) setToDelete(null);
+        }}
+        title="Delete message?"
+        description={`It will be deleted for you and ${conversation.patient.name}. They will see "${DELETED_TEXT}".`}
+        confirmLabel="Delete for everyone"
+        destructive
+        onConfirm={async () => {
+          if (!toDelete) return;
+          await deleteMessage({ conversationId: conversation.id, messageId: toDelete.id })
+            .unwrap()
+            .then((deleted) => {
+              if (replyTo?.id === deleted.id) setReplyTo(null);
+            })
+            .catch(toastError);
+        }}
+      />
     </div>
   );
 }

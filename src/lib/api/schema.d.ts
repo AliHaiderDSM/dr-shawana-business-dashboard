@@ -19891,6 +19891,92 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/branch/chats/{conversationId}/messages/{messageId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Doctor only: delete one of your own messages for everyone (like WhatsApp). The patient sees "This message was deleted". 403 for a patient message, 409 for a meeting card (cancel the meeting instead). Deleting again returns the same result. */
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    conversationId: string;
+                    messageId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description The deleted message */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: components["schemas"]["ChatMessage"];
+                        };
+                    };
+                };
+                /** @description Validation error */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Not authenticated */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Not allowed */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Not found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Conflict */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/branch/chats/{conversationId}": {
         parameters: {
             query?: never;
@@ -42154,6 +42240,8 @@ export interface components {
                     name: string;
                     type: string;
                 } | null;
+                /** @description The quoted message was deleted; show "This message was deleted" */
+                deleted: boolean;
             } | null;
             /**
              * Format: uuid
@@ -42178,6 +42266,8 @@ export interface components {
                 /** @description 30 minutes after the end */
                 joinClosesAt: string;
             } | null;
+            /** @description The doctor deleted this message for everyone. Body, file, reply, plan and meeting are null; show "This message was deleted". */
+            deleted: boolean;
             createdAt: string;
         };
         ChatConversation: {
