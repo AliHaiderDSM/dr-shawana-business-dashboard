@@ -28197,7 +28197,7 @@ export interface paths {
                     page?: number;
                     pageSize?: number;
                     search?: string;
-                    sort?: "followupDate" | "-followupDate" | "date" | "-date";
+                    sort?: "followupDate" | "-followupDate" | "date" | "-date" | "lastMessageAt" | "-lastMessageAt";
                     from?: string;
                     to?: string;
                     doctorId?: string;
@@ -28209,6 +28209,12 @@ export interface paths {
                     occupation?: string;
                     /** @description Husband's occupation, any case */
                     husbandOccupation?: string;
+                    /** @description booked: the next appointment is booked and not done yet; not_booked: no appointment after the prescription; visited: the next appointment is completed */
+                    appointment?: "booked" | "not_booked" | "visited";
+                    /** @description active: uses the patient app; invited: has a clinic code but has not logged in yet; not_invited: no app and no valid code; disabled: app access turned off */
+                    app?: "active" | "invited" | "disabled" | "not_invited";
+                    /** @description When the patient last wrote in chat (to any doctor): today, week (last 7 days), month (last 30 days), older (more than 30 days ago) or never */
+                    lastMessage?: "today" | "week" | "month" | "older" | "never";
                     branchId?: string;
                 };
                 header?: never;
@@ -44211,6 +44217,18 @@ export interface components {
                 /** @description From the latest basic information that has one */
                 occupation: string | null;
                 husbandOccupation: string | null;
+                /** @description Whether the patient uses the patient app */
+                app: {
+                    /** @enum {string} */
+                    status: "active" | "invited" | "disabled" | "not_invited";
+                    /** Format: date-time */
+                    lastLoginAt: string | null;
+                };
+                /**
+                 * Format: date-time
+                 * @description When the patient last wrote in chat to any doctor; null if never
+                 */
+                lastMessageAt: string | null;
             };
             /** @description The next appointment after the prescription is completed */
             followUpDone: boolean;

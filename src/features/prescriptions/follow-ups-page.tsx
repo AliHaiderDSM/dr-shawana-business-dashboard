@@ -6,6 +6,7 @@ import { useNavigate } from 'react-router';
 import { DataTable } from '@/components/shared/data-table';
 import { DateRangeFilter, FilterCombobox, FilterSelect } from '@/components/shared/list-filters';
 import { PageHeader } from '@/components/shared/page-header';
+import { APP_STATUS_LABELS, PatientAppBadge } from '@/components/shared/patient-app-icon';
 import { PatientId } from '@/components/shared/patient-id';
 import { RowActions } from '@/components/shared/row-actions';
 import { StatusBadge, type Tone } from '@/components/shared/status-badge';
@@ -14,7 +15,7 @@ import { Input } from '@/components/ui/input';
 import { useListState, type ListState } from '@/hooks/use-list-state';
 import { useAuth } from '@/lib/auth/auth-context';
 import { selectableBranchOptions, useBranchOptions } from '@/lib/auth/branches';
-import { formatDate, isoDate } from '@/lib/format';
+import { formatDate, formatDateTime, formatRelative, isoDate } from '@/lib/format';
 import { doctorsApi, useAllBranchesDoctorOptions } from '@redux/features/doctors';
 import { useListOccupationsQuery } from '@redux/features/occupations';
 import { useGetFollowUpsQuery, type FollowUpPatient } from '@redux/features/prescriptions';
@@ -117,6 +118,29 @@ export function FollowUpsPage() {
           <div className="text-xs text-muted-foreground tabular-nums">{row.original.patient.phone}</div>
         </div>
       ),
+    },
+    {
+      id: 'app',
+      header: 'App',
+      accessorFn: (r) => APP_STATUS_LABELS[r.patient.app.status],
+      cell: ({ row }) => <PatientAppBadge app={row.original.patient.app} />,
+    },
+    {
+      id: 'lastMessage',
+      header: 'Last message',
+      accessorFn: (r) => (r.patient.lastMessageAt ? formatDateTime(r.patient.lastMessageAt) : 'Never'),
+      meta: { sortKey: 'lastMessageAt' },
+      cell: ({ row }) =>
+        row.original.patient.lastMessageAt ? (
+          <div className="whitespace-nowrap" title={formatDateTime(row.original.patient.lastMessageAt)}>
+            <div>{formatRelative(row.original.patient.lastMessageAt)}</div>
+            <div className="text-xs text-muted-foreground">
+              {formatDate(row.original.patient.lastMessageAt)}
+            </div>
+          </div>
+        ) : (
+          <span className="text-muted-foreground">Never</span>
+        ),
     },
     {
       id: 'city',
@@ -230,7 +254,7 @@ export function FollowUpsPage() {
     <>
       <PageHeader
         title="Follow-up Patients"
-        description="Each patient's follow up date from their latest prescription. Upcoming ones show first; choose Overdue, Follow up done (green rows) or All follow ups in the status filter."
+        description="Each patient's follow up date from their latest prescription. Upcoming ones show first; choose Overdue or All follow ups in the status filter, and filter by appointment, app use or when the patient last messaged."
       />
       <DataTable
         columns={columns}
@@ -267,10 +291,43 @@ export function FollowUpsPage() {
               className="w-44"
               options={[
                 { value: 'overdue', label: 'Overdue' },
-                { value: 'not_booked', label: 'Not booked' },
-                { value: 'booked', label: 'Booked' },
-                { value: 'done', label: 'Follow up done' },
                 { value: 'all', label: 'All follow ups' },
+              ]}
+            />
+            <FilterSelect
+              list={list}
+              name="appointment"
+              allLabel="Any appointment"
+              className="w-44"
+              options={[
+                { value: 'booked', label: 'Booked' },
+                { value: 'not_booked', label: 'Not booked' },
+                { value: 'visited', label: 'Visited (follow up done)' },
+              ]}
+            />
+            <FilterSelect
+              list={list}
+              name="app"
+              allLabel="App: everyone"
+              className="w-44"
+              options={[
+                { value: 'active', label: 'Using app' },
+                { value: 'invited', label: 'Code given, not used' },
+                { value: 'not_invited', label: 'No app' },
+                { value: 'disabled', label: 'App turned off' },
+              ]}
+            />
+            <FilterSelect
+              list={list}
+              name="lastMessage"
+              allLabel="Any last message"
+              className="w-44"
+              options={[
+                { value: 'today', label: 'Messaged today' },
+                { value: 'week', label: 'In the last 7 days' },
+                { value: 'month', label: 'In the last 30 days' },
+                { value: 'older', label: 'Over 30 days ago' },
+                { value: 'never', label: 'Never messaged' },
               ]}
             />
             <CityFilter list={list} />
