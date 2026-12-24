@@ -129,7 +129,7 @@ function CategoryPicker({ consultation }: { consultation: Consultation }) {
   );
   return (
     <div className="flex flex-wrap items-center gap-1.5">
-      <span className="mr-1 text-sm font-medium">Visit category</span>
+      <span className="mr-1 text-sm font-medium">Patient flag</span>
       {VISIT_CATEGORIES.map((option) => {
         const active = current === option.value;
         return chip(
