@@ -8,6 +8,7 @@ import type {
   DoctorChatRealtimeConfig,
   DoctorChatThreadPage,
   DoctorConversations,
+  OrganizeDoctorChatArg,
   SendDoctorChatReplyArg,
 } from './types';
 
@@ -49,6 +50,13 @@ export const chatApi = baseApi.injectEndpoints({
         }),
       invalidatesTags: (_r, error) => (error ? [] : ['doctor-chats', 'sidebar-badges']),
     }),
+    organizeDoctorChat: build.mutation<unknown, OrganizeDoctorChatArg>({
+      queryFn: ({ conversationId, ...body }) =>
+        toApi(() =>
+          unwrap(api.PATCH('/branch/chats/{conversationId}', { params: { path: { conversationId } }, body })),
+        ),
+      invalidatesTags: (_r, error) => (error ? [] : [{ type: 'doctor-chats', id: 'list' }, 'sidebar-badges']),
+    }),
     getDoctorChatFileUrl: build.query<DoctorChatFileUrl, DoctorChatFileArg>({
       queryFn: ({ conversationId, messageId }) =>
         toApi<DoctorChatFileUrl>(() =>
@@ -73,6 +81,7 @@ export const {
   useGetDoctorConversationsQuery,
   useGetDoctorChatThreadInfiniteQuery,
   useSendDoctorChatReplyMutation,
+  useOrganizeDoctorChatMutation,
   useGetDoctorChatRealtimeConfigQuery,
 } = chatApi;
 

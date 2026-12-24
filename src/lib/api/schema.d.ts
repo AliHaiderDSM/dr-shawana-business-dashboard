@@ -19969,7 +19969,76 @@ export interface paths {
         };
         options?: never;
         head?: never;
-        patch?: never;
+        /** Doctor only: pin, archive or mark a chat unread/read (like WhatsApp). Up to 3 pins (409 beyond). Archiving unpins; pinning unarchives. */
+        patch: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    conversationId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": components["schemas"]["ChatOrganize"];
+                };
+            };
+            responses: {
+                /** @description Saved */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Validation error */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Not authenticated */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Not allowed */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Not found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Conflict */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
         trace?: never;
     };
     "/patient/chats/{doctorId}/meetings/{meetingId}/join": {
@@ -42189,6 +42258,18 @@ export interface components {
             lastMessage: string | null;
             lastMessageAt: string;
             unread: number;
+            /** @description Pinned to the top of the list (newest pin first) */
+            pinned: boolean;
+            /** @description Shown only in Archived; a new message keeps it there */
+            archived: boolean;
+            /** @description The doctor marked it unread (show a dot); opening the chat clears it */
+            markedUnread: boolean;
+        };
+        ChatOrganize: {
+            pinned?: boolean;
+            archived?: boolean;
+            /** @description true marks it unread, false marks it read */
+            unread?: boolean;
         };
         /** @description Supabase Realtime broadcast channel that pings when a new message arrives (no message content). Null when realtime is off; then poll slowly. */
         ChatRealtime: {

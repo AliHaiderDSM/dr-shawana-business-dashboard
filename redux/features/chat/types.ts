@@ -3,6 +3,11 @@ import type { ClinicGetResponse } from '@redux/features/patients/types';
 
 export type ChatConversation = Schemas['ChatConversation'];
 export type ChatMessage = Schemas['ChatMessage'];
+export type ChatOrganize = Schemas['ChatOrganize'];
+
+export interface OrganizeDoctorChatArg extends ChatOrganize {
+  conversationId: string;
+}
 
 export type DoctorConversations = ClinicGetResponse<'/branch/chats'>['data'];
 export type DoctorChatThreadPage = ClinicGetResponse<'/branch/chats/{conversationId}/messages'>['data'];

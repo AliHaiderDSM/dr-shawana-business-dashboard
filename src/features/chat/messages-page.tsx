@@ -1,11 +1,20 @@
 import {
+  Archive,
+  ArchiveRestore,
+  ArrowLeft,
+  ChevronDown,
+  ChevronRight,
   FileImage,
   FileText,
   FolderHeart,
   Loader2,
+  MessageCircle,
+  MessageCircleOff,
   MessagesSquare,
   Mic,
   Paperclip,
+  Pin,
+  PinOff,
   Play,
   Reply,
   Send,
@@ -19,6 +28,12 @@ import { EmptyState } from '@/components/shared/empty-state';
 import { PageHeader } from '@/components/shared/page-header';
 import { PatientId } from '@/components/shared/patient-id';
 import { Button } from '@/components/ui/button';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
 import { Input } from '@/components/ui/input';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Textarea } from '@/components/ui/textarea';
@@ -30,6 +45,7 @@ import { baseApi } from '@redux/api/baseApi';
 import {
   chatFileUrl,
   useConversations,
+  useOrganizeDoctorChatMutation,
   useSendDoctorChatReplyMutation,
   useThread,
   type ChatConversation,
@@ -50,6 +66,44 @@ function time(value: string) {
   return date.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
 }
 
+function ChatMenu({ conversation }: { conversation: ChatConversation }) {
+  const [organize] = useOrganizeDoctorChatMutation();
+  const unread = conversation.unread > 0 || conversation.markedUnread;
+  const change = (body: { pinned?: boolean; archived?: boolean; unread?: boolean }) =>
+    void organize({ conversationId: conversation.id, ...body })
+      .unwrap()
+      .catch(toastError);
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild>
+        <button
+          type="button"
+          aria-label={`Chat options for ${conversation.patient.name}`}
+          className="rounded-full p-1 text-muted-foreground opacity-0 transition-opacity group-hover:opacity-100 hover:bg-muted focus-visible:opacity-100 data-[state=open]:opacity-100"
+        >
+          <ChevronDown className="size-4" />
+        </button>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="end" className="w-48">
+        {conversation.archived ? null : (
+          <DropdownMenuItem onSelect={() => change({ pinned: !conversation.pinned })}>
+            {conversation.pinned ? <PinOff /> : <Pin />}
+            {conversation.pinned ? 'Unpin chat' : 'Pin chat'}
+          </DropdownMenuItem>
+        )}
+        <DropdownMenuItem onSelect={() => change({ archived: !conversation.archived })}>
+          {conversation.archived ? <ArchiveRestore /> : <Archive />}
+          {conversation.archived ? 'Unarchive chat' : 'Archive chat'}
+        </DropdownMenuItem>
+        <DropdownMenuItem onSelect={() => change({ unread: !unread })}>
+          {unread ? <MessageCircleOff /> : <MessageCircle />}
+          {unread ? 'Mark as read' : 'Mark as unread'}
+        </DropdownMenuItem>
+      </DropdownMenuContent>
+    </DropdownMenu>
+  );
+}
+
 function ConversationList({
   items,
   activeId,
@@ -60,13 +114,27 @@ function ConversationList({
   onOpen: (id: string) => void;
 }) {
   const [search, setSearch] = useState('');
+  const [showArchived, setShowArchived] = useState(false);
   const term = search.trim().toLowerCase();
+  const archived = items.filter((c) => c.archived);
+  const archivedUnread = archived.filter((c) => c.unread > 0 || c.markedUnread).length;
+  const inView = items.filter((c) => c.archived === showArchived);
   const shown = term
-    ? items.filter((c) => c.patient.name.toLowerCase().includes(term) || c.patient.phone.includes(term))
-    : items;
+    ? inView.filter((c) => c.patient.name.toLowerCase().includes(term) || c.patient.phone.includes(term))
+    : inView;
   return (
     <div className="flex min-h-0 flex-col border-b lg:border-r lg:border-b-0">
-      <div className="border-b p-3">
+      <div className="space-y-2 border-b p-3">
+        {showArchived ? (
+          <button
+            type="button"
+            onClick={() => setShowArchived(false)}
+            className="flex items-center gap-2 text-sm font-semibold hover:text-primary"
+          >
+            <ArrowLeft className="size-4" />
+            Archived
+          </button>
+        ) : null}
         <Input
           placeholder="Search patient or phone"
           value={search}
@@ -74,42 +142,89 @@ function ConversationList({
         />
       </div>
       <ul className="min-h-0 flex-1 divide-y overflow-y-auto">
-        {shown.map((c) => (
-          <li key={c.id}>
+        {!showArchived && archived.length ? (
+          <li>
             <button
               type="button"
-              onClick={() => onOpen(c.id)}
-              className={cn(
-                'flex w-full items-start gap-3 px-3 py-3 text-left hover:bg-muted/50',
-                c.id === activeId && 'bg-primary-soft/40',
-              )}
+              onClick={() => setShowArchived(true)}
+              className="flex w-full items-center gap-3 px-3 py-2.5 text-left hover:bg-muted/50"
             >
-              <div className="min-w-0 flex-1">
-                <div className="flex items-center justify-between gap-2">
-                  <span className="flex min-w-0 items-center gap-1.5">
-                    <span className={cn('truncate text-sm', c.unread ? 'font-semibold' : 'font-medium')}>
-                      {c.patient.name}
-                    </span>
-                    <PatientId no={c.patient.patientNo} className="text-xs" />
-                  </span>
-                  <span className="shrink-0 text-xs text-muted-foreground">
-                    {formatDate(c.lastMessageAt)}
-                  </span>
-                </div>
-                <div className="flex items-center justify-between gap-2">
-                  <span className="truncate text-xs text-muted-foreground">{c.lastMessage ?? ''}</span>
-                  {c.unread ? (
-                    <span className="flex h-5 min-w-5 shrink-0 items-center justify-center rounded-full bg-primary px-1.5 text-[11px] font-semibold text-primary-foreground">
-                      {c.unread > 99 ? '99+' : c.unread}
-                    </span>
-                  ) : null}
-                </div>
-              </div>
+              <span className="flex size-8 items-center justify-center rounded-full bg-primary-soft text-primary">
+                <Archive className="size-4" />
+              </span>
+              <span className="flex-1 text-sm font-medium">Archived</span>
+              <span
+                className={cn(
+                  'text-xs',
+                  archivedUnread ? 'font-semibold text-primary' : 'text-muted-foreground',
+                )}
+              >
+                {archivedUnread ? `${archivedUnread} unread` : archived.length}
+              </span>
+              <ChevronRight className="size-4 text-muted-foreground" />
             </button>
           </li>
-        ))}
+        ) : null}
+        {shown.map((c) => {
+          const fresh = c.unread > 0 || c.markedUnread;
+          return (
+            <li key={c.id} className="group relative">
+              <button
+                type="button"
+                onClick={() => onOpen(c.id)}
+                className={cn(
+                  'flex w-full items-start gap-3 px-3 py-3 text-left hover:bg-muted/50',
+                  c.id === activeId && 'bg-primary-soft/40',
+                )}
+              >
+                <div className="min-w-0 flex-1">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="flex min-w-0 items-center gap-1.5">
+                      <span className={cn('truncate text-sm', fresh ? 'font-semibold' : 'font-medium')}>
+                        {c.patient.name}
+                      </span>
+                      <PatientId no={c.patient.patientNo} className="text-xs" />
+                    </span>
+                    <span
+                      className={cn(
+                        'shrink-0 text-xs',
+                        fresh ? 'font-medium text-primary' : 'text-muted-foreground',
+                      )}
+                    >
+                      {formatDate(c.lastMessageAt)}
+                    </span>
+                  </div>
+                  <div className="flex items-center justify-between gap-2 pr-6">
+                    <span
+                      className={cn('truncate text-xs', fresh ? 'text-foreground' : 'text-muted-foreground')}
+                    >
+                      {c.lastMessage ?? ''}
+                    </span>
+                    <span className="flex shrink-0 items-center gap-1.5">
+                      {c.pinned ? (
+                        <Pin className="size-3.5 text-muted-foreground" aria-label="Pinned" />
+                      ) : null}
+                      {c.unread ? (
+                        <span className="flex h-5 min-w-5 items-center justify-center rounded-full bg-primary px-1.5 text-[11px] font-semibold text-primary-foreground">
+                          {c.unread > 99 ? '99+' : c.unread}
+                        </span>
+                      ) : c.markedUnread ? (
+                        <span className="size-3 rounded-full bg-primary" aria-label="Marked unread" />
+                      ) : null}
+                    </span>
+                  </div>
+                </div>
+              </button>
+              <div className="absolute right-2 bottom-2.5">
+                <ChatMenu conversation={c} />
+              </div>
+            </li>
+          );
+        })}
         {shown.length === 0 ? (
-          <li className="px-3 py-6 text-center text-sm text-muted-foreground">No conversations</li>
+          <li className="px-3 py-6 text-center text-sm text-muted-foreground">
+            {showArchived ? 'No archived chats' : 'No conversations'}
+          </li>
         ) : null}
       </ul>
     </div>
