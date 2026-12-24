@@ -254,7 +254,7 @@ export function FollowUpsPage() {
     <>
       <PageHeader
         title="Follow-up Patients"
-        description="Each patient's follow up date from their latest prescription. Upcoming ones show first; choose Overdue or All follow ups in the status filter, and filter by appointment, app use or when the patient last messaged."
+        description="Each patient's follow up date from their latest prescription. Upcoming ones show first; choose Overdue or All follow ups in the status filter, and filter by appointment date (this week, this month…), appointment, app use or when the patient last messaged."
       />
       <DataTable
         columns={columns}
@@ -283,7 +283,14 @@ export function FollowUpsPage() {
                 options={branchOptions}
               />
             ) : null}
-            <DateRangeFilter list={list} placeholder="Any follow up date" />
+            <DateRangeFilter list={list} placeholder="Any follow up date" presets />
+            <DateRangeFilter
+              list={list}
+              placeholder="Any appointment date"
+              fromKey="appointmentFrom"
+              toKey="appointmentTo"
+              presets
+            />
             <FilterSelect
               list={list}
               name="state"

@@ -28209,6 +28209,10 @@ export interface paths {
                     occupation?: string;
                     /** @description Husband's occupation, any case */
                     husbandOccupation?: string;
+                    /** @description Next appointment on or after this date (hides rows without one) */
+                    appointmentFrom?: string;
+                    /** @description Next appointment on or before this date (hides rows without one) */
+                    appointmentTo?: string;
                     /** @description booked: the next appointment is booked and not done yet; not_booked: no appointment after the prescription; visited: the next appointment is completed */
                     appointment?: "booked" | "not_booked" | "visited";
                     /** @description active: uses the patient app; invited: has a clinic code but has not logged in yet; not_invited: no app and no valid code; disabled: app access turned off */

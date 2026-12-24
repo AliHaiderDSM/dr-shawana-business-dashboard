@@ -63,17 +63,20 @@ export function DateRangeFilter({
   placeholder,
   fromKey = 'from',
   toKey = 'to',
+  presets,
 }: {
   list: ListState;
   placeholder?: string;
   fromKey?: string;
   toKey?: string;
+  presets?: boolean;
 }) {
   return (
     <DateRangePicker
       from={list.filters[fromKey]}
       to={list.filters[toKey]}
       placeholder={placeholder}
+      presets={presets}
       onChange={({ from, to }) => list.setFilters({ [fromKey]: from, [toKey]: to ?? from })}
     />
   );
