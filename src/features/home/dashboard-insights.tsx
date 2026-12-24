@@ -35,11 +35,13 @@ function Card({
   description,
   action,
   children,
+  bodyClassName,
 }: {
   title: string;
   description?: string;
   action?: ReactNode;
   children: ReactNode;
+  bodyClassName?: string;
 }) {
   return (
     <section className="flex flex-col rounded-xl border bg-card shadow-xs">
@@ -50,7 +52,7 @@ function Card({
         </div>
         {action}
       </header>
-      <div className="flex-1 p-5">{children}</div>
+      <div className={cn('flex-1 p-5', bodyClassName)}>{children}</div>
     </section>
   );
 }
@@ -70,6 +72,7 @@ export function TopProducts() {
     <Card
       title="Top products"
       description={dayView ? soldIn(unit, day.from ?? null, day.to ?? null) : soldIn(unit, date)}
+      bodyClassName="flex min-h-0 flex-col"
       action={
         <ToggleGroup
           type="single"
@@ -113,25 +116,27 @@ export function TopProducts() {
           {dayView && !day.from ? 'Nothing sold today yet.' : 'No products sold in this period.'}
         </p>
       ) : (
-        <ol className={cn('space-y-3', !dayView && 'max-h-72 overflow-y-auto pr-2')}>
-          {totals.map((p, index) => (
-            <li key={p.name} className="space-y-1">
-              <div className="flex items-baseline justify-between gap-3 text-sm">
-                <span className="truncate">
-                  <span className="mr-2 text-muted-foreground tabular-nums">{index + 1}.</span>
-                  {p.name}
-                </span>
-                <span className="font-medium tabular-nums">{formatQuantity(p.qty)}</span>
-              </div>
-              <div className="h-1.5 overflow-hidden rounded-full bg-bar-track">
-                <div
-                  className="h-full rounded-full bg-chart-1"
-                  style={{ width: `${max ? (p.qty / max) * 100 : 0}%` }}
-                />
-              </div>
-            </li>
-          ))}
-        </ol>
+        <div className="relative min-h-72 flex-1">
+          <ol className="absolute inset-0 space-y-3 overflow-y-auto pr-2">
+            {totals.map((p, index) => (
+              <li key={p.name} className="space-y-1">
+                <div className="flex items-baseline justify-between gap-3 text-sm">
+                  <span className="truncate">
+                    <span className="mr-2 text-muted-foreground tabular-nums">{index + 1}.</span>
+                    {p.name}
+                  </span>
+                  <span className="font-medium tabular-nums">{formatQuantity(p.qty)}</span>
+                </div>
+                <div className="h-1.5 overflow-hidden rounded-full bg-bar-track">
+                  <div
+                    className="h-full rounded-full bg-chart-1"
+                    style={{ width: `${max ? (p.qty / max) * 100 : 0}%` }}
+                  />
+                </div>
+              </li>
+            ))}
+          </ol>
+        </div>
       )}
     </Card>
   );
