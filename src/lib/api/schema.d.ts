@@ -41625,6 +41625,8 @@ export interface components {
             repeats: number;
             /** @description Patients whose first visit falls in the period */
             newPatients: number;
+            /** @description Different patients among these appointments, repeats included (each patient once) */
+            patientsSeen: number;
         };
         AppointmentRefundInput: {
             /** @example 1250.50 */

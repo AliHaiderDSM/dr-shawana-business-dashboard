@@ -8,6 +8,7 @@ import {
   Repeat,
   Trash2,
   UserPlus,
+  Users,
   Waypoints,
 } from 'lucide-react';
 import { useMemo, useState } from 'react';
@@ -366,7 +367,7 @@ export function AppointmentsPage() {
         }
       />
       {view === 'calendar' || deletedView ? null : (
-        <div className="mb-4 grid gap-3 sm:grid-cols-3">
+        <div className="mb-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
           <StatCard
             label="Appointments"
             icon={CalendarCheck}
@@ -384,6 +385,12 @@ export function AppointmentsPage() {
             icon={UserPlus}
             value={summary.data?.newPatients ?? '—'}
             hint="First visit in this period"
+          />
+          <StatCard
+            label="Patients seen"
+            icon={Users}
+            value={summary.data?.patientsSeen ?? '—'}
+            hint="Different patients, each counted once"
           />
         </div>
       )}
