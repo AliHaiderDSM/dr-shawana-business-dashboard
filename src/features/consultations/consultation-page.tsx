@@ -46,8 +46,6 @@ import {
   useAppointmentConsultation,
   useConsultationHistory,
   useConsultationPrevious,
-  useSetConsultationCategoryMutation,
-  type SettableConsultationCategory,
   useSetConsultationStatusMutation,
   useStartConsultationMutation,
   type Consultation,
@@ -56,7 +54,7 @@ import {
 import { SECTIONS, type FormValues } from './clinical-fields';
 import { type PreviousEntry } from './field-history';
 import { SectionForm } from './section-form';
-import { OLD_VISIT_CATEGORIES, VISIT_CATEGORIES } from './visit-categories';
+import { PatientFlags } from './patient-flags';
 
 type PanelKey = SectionKey | 'records' | 'clinical' | 'prescriptions' | 'treatment' | 'tags';
 
@@ -102,47 +100,6 @@ function useHeaderHeight() {
     };
   }, []);
   return ref;
-}
-
-function CategoryPicker({ consultation }: { consultation: Consultation }) {
-  const [setCategory, state] = useSetConsultationCategoryMutation();
-  const current = consultation.category;
-  const older = OLD_VISIT_CATEGORIES.find((c) => c.value === current);
-  const choose = (category: SettableConsultationCategory | null, label: string) =>
-    setCategory({ consultation, category })
-      .unwrap()
-      .then(() => toast.success(category ? `Marked ${label}` : 'Category cleared'))
-      .catch(toastError);
-  const chip = (key: string, label: string, tone: string, active: boolean, onClick: () => void) => (
-    <button
-      key={key}
-      type="button"
-      disabled={state.isLoading}
-      onClick={onClick}
-      className={cn(
-        'rounded-full border px-2.5 py-0.5 text-xs font-medium transition-colors disabled:opacity-60',
-        active ? tone : 'border-border bg-background text-muted-foreground hover:bg-accent',
-      )}
-    >
-      {label}
-    </button>
-  );
-  return (
-    <div className="flex flex-wrap items-center gap-1.5">
-      <span className="mr-1 text-sm font-medium">Patient flag</span>
-      {VISIT_CATEGORIES.map((option) => {
-        const active = current === option.value;
-        return chip(
-          option.value,
-          option.label,
-          option.tone,
-          active,
-          () => void choose(active ? null : option.value, option.label),
-        );
-      })}
-      {older ? chip(older.value, older.label, older.tone, true, () => void choose(null, older.label)) : null}
-    </div>
-  );
 }
 
 function PatientHeader({
@@ -454,7 +411,7 @@ function Workspace({
               {sectionPanel('basic_info')}
               {can('consultations.update') ? (
                 <div className="mt-6 border-t pt-5">
-                  <CategoryPicker consultation={consultation} />
+                  <PatientFlags key={consultation.id} consultation={consultation} />
                 </div>
               ) : null}
             </div>

@@ -16,6 +16,7 @@ import type {
   SaveConsultationSectionArg,
   SavedConsultationSection,
   SetConsultationCategoryArg,
+  SetConsultationFlagsArg,
   SetConsultationStatusArg,
   StartedConsultation,
 } from './types';
@@ -142,6 +143,28 @@ export const consultationsApi = baseApi.injectEndpoints({
       },
       invalidatesTags: (_r, error) => (error ? [] : [LIST_TAG]),
     }),
+    setConsultationFlags: build.mutation<ChangedConsultationCategory, SetConsultationFlagsArg>({
+      queryFn: async ({ consultation, flags }, { dispatch }) => {
+        const outcome = await toApi<ChangedConsultationCategory>(() =>
+          unwrap(
+            api.PATCH('/branch/consultations/{id}/flags', {
+              params: { path: { id: consultation.id } },
+              body: flags,
+            }),
+          ).then((r) => r.data),
+        );
+        if ('data' in outcome)
+          void dispatch(
+            consultationsApi.util.upsertQueryData(
+              'getAppointmentConsultation',
+              consultation.appointmentId,
+              outcome.data,
+            ),
+          );
+        return outcome;
+      },
+      invalidatesTags: (_r, error) => (error ? [] : [LIST_TAG]),
+    }),
     getConsultation: build.query<ConsultationDetail, string>({
       queryFn: (id) =>
         fromApi<ConsultationDetail>(() =>
@@ -218,6 +241,7 @@ export const {
   useSaveConsultationSectionMutation,
   useSetConsultationStatusMutation,
   useSetConsultationCategoryMutation,
+  useSetConsultationFlagsMutation,
   useGetConsultationQuery,
   useGetConsultationListQuery,
   useGetMrsHistoryQuery,

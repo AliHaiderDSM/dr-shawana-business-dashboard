@@ -24214,6 +24214,7 @@ export interface paths {
                                 status: "open" | "completed";
                                 /** @enum {string|null} */
                                 category: "celebrity" | "male_patient" | "transgender" | "cancer_survivor" | "medical_professional" | "vip" | "complex_case" | "challenging" | "serious" | "moderate" | "mild" | "follow_up" | null;
+                                flags: components["schemas"]["ConsultationPatientFlags"];
                                 /** Format: uuid */
                                 appointmentId: string;
                                 appointment: {
@@ -24770,6 +24771,97 @@ export interface paths {
         options?: never;
         head?: never;
         patch?: never;
+        trace?: never;
+    };
+    "/branch/consultations/{id}/flags": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Set patient flags: Loyal Patient, treatment affordability (with what the patient cannot afford) and financial assistance level. Send only what changes; choosing another affordability clears unaffordableItem. */
+        patch: {
+            parameters: {
+                query?: {
+                    branchId?: string;
+                };
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": components["schemas"]["ConsultationPatientFlagsChange"];
+                };
+            };
+            responses: {
+                /** @description Updated */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: components["schemas"]["Consultation"];
+                        };
+                    };
+                };
+                /** @description Validation error */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Not authenticated */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Not allowed */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Not found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Conflict */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
         trace?: never;
     };
     "/branch/consultations/{id}/referral-letter": {
@@ -42624,6 +42716,42 @@ export interface components {
             /** @enum {string|null} */
             category: "celebrity" | "male_patient" | "transgender" | "cancer_survivor" | "medical_professional" | "vip" | "complex_case" | "challenging" | null;
         };
+        ConsultationPatientFlags: {
+            loyalPatient: boolean;
+            /**
+             * @description Treatment affordability
+             * @enum {string|null}
+             */
+            affordability: "no_budget_constraints" | "limited_budget" | "unable_to_afford" | null;
+            /**
+             * @description What the patient cannot afford; only with affordability unable_to_afford
+             * @enum {string|null}
+             */
+            unaffordableItem: "medication" | "follow_up_appointment" | "skincare" | "supplements" | null;
+            /**
+             * @description Financial assistance level (25% off, 50% off or complimentary); null when not eligible
+             * @enum {string|null}
+             */
+            financialAssistance: "off_25" | "off_50" | "complimentary" | null;
+        };
+        ConsultationPatientFlagsChange: {
+            loyalPatient?: boolean;
+            /**
+             * @description Treatment affordability
+             * @enum {string|null}
+             */
+            affordability?: "no_budget_constraints" | "limited_budget" | "unable_to_afford" | null;
+            /**
+             * @description What the patient cannot afford; only with affordability unable_to_afford
+             * @enum {string|null}
+             */
+            unaffordableItem?: "medication" | "follow_up_appointment" | "skincare" | "supplements" | null;
+            /**
+             * @description Financial assistance level (25% off, 50% off or complimentary); null when not eligible
+             * @enum {string|null}
+             */
+            financialAssistance?: "off_25" | "off_50" | "complimentary" | null;
+        };
         Consultation: {
             /** Format: uuid */
             id: string;
@@ -42633,6 +42761,7 @@ export interface components {
             status: "open" | "completed";
             /** @enum {string|null} */
             category: "celebrity" | "male_patient" | "transgender" | "cancer_survivor" | "medical_professional" | "vip" | "complex_case" | "challenging" | "serious" | "moderate" | "mild" | "follow_up" | null;
+            flags: components["schemas"]["ConsultationPatientFlags"];
             /** Format: uuid */
             appointmentId: string;
             appointment: {
@@ -43458,6 +43587,7 @@ export interface components {
             status: "open" | "completed";
             /** @enum {string|null} */
             category: "celebrity" | "male_patient" | "transgender" | "cancer_survivor" | "medical_professional" | "vip" | "complex_case" | "challenging" | "serious" | "moderate" | "mild" | "follow_up" | null;
+            flags: components["schemas"]["ConsultationPatientFlags"];
             /** Format: uuid */
             appointmentId: string;
             appointment: {

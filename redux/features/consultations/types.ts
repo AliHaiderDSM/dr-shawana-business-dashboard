@@ -57,6 +57,16 @@ export interface SetConsultationCategoryArg {
   category: SettableConsultationCategory | null;
 }
 
+export type ConsultationFlags = Consultation['flags'];
+export type ConsultationFlagsChange = NonNullable<
+  paths['/branch/consultations/{id}/flags']['patch']['requestBody']
+>['content']['application/json'];
+
+export interface SetConsultationFlagsArg {
+  consultation: Pick<Consultation, 'id' | 'appointmentId'>;
+  flags: ConsultationFlagsChange;
+}
+
 export type StartedConsultation = ClinicPostResponse<'/branch/appointments/{id}/consultation'>['data'];
 export type SavedConsultationSection = ClinicPutResponse<'/branch/consultations/{id}/sections/{key}'>['data'];
 export type ChangedConsultationStatus = ClinicPostResponse<'/branch/consultations/{id}/status'>['data'];
