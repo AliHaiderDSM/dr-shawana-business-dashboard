@@ -1,25 +1,31 @@
 import { useState, type ReactNode } from 'react';
+import { toast } from 'sonner';
 import { Label } from '@/components/ui/label';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { toastError } from '@/lib/api/errors';
 import { cn } from '@/lib/utils';
 import {
+  useSetConsultationCategoryMutation,
   useSetConsultationFlagsMutation,
   type Consultation,
   type ConsultationFlagsChange,
+  type SettableConsultationCategory,
 } from '@redux/features/consultations';
 import { AFFORDABILITY, ASSISTANCE, UNAFFORDABLE } from './patient-flag-options';
+import { OLD_VISIT_CATEGORIES, VISIT_CATEGORIES } from './visit-categories';
 
 const SELECTED = 'border-primary bg-primary-soft text-primary-soft-foreground';
 
 function Chip({
   label,
   active,
+  tone = SELECTED,
   disabled,
   onClick,
 }: {
   label: string;
   active: boolean;
+  tone?: string;
   disabled: boolean;
   onClick: () => void;
 }) {
@@ -31,7 +37,7 @@ function Chip({
       onClick={onClick}
       className={cn(
         'rounded-full border px-3 py-1 text-xs font-medium transition-colors disabled:opacity-60',
-        active ? SELECTED : 'border-border bg-background text-muted-foreground hover:bg-accent',
+        active ? tone : 'border-border bg-background text-muted-foreground hover:bg-accent',
       )}
     >
       {label}
@@ -89,10 +95,19 @@ function Group({ title, children }: { title?: string; children: ReactNode }) {
 }
 
 export function PatientFlags({ consultation }: { consultation: Consultation }) {
+  const [setCategory, categoryState] = useSetConsultationCategoryMutation();
   const [setFlags, flagsState] = useSetConsultationFlagsMutation();
   const flags = consultation.flags;
   const [assistanceOpen, setAssistanceOpen] = useState(flags.financialAssistance !== null);
-  const busy = flagsState.isLoading;
+  const busy = categoryState.isLoading || flagsState.isLoading;
+  const current = consultation.category;
+  const older = OLD_VISIT_CATEGORIES.find((c) => c.value === current);
+
+  const chooseCategory = (category: SettableConsultationCategory | null, label: string) =>
+    setCategory({ consultation, category })
+      .unwrap()
+      .then(() => toast.success(category ? `Marked ${label}` : 'Flag cleared'))
+      .catch(toastError);
 
   const save = (change: ConsultationFlagsChange) =>
     setFlags({ consultation, flags: change }).unwrap().catch(toastError);
@@ -115,23 +130,29 @@ export function PatientFlags({ consultation }: { consultation: Consultation }) {
             disabled={busy}
             onClick={() => void save({ loyalPatient: !flags.loyalPatient })}
           />
-          <Chip
-            label="Financial Assistance Eligible"
-            active={assistanceOpen}
-            disabled={busy}
-            onClick={toggleAssistance}
-          />
+          {VISIT_CATEGORIES.map((option) => {
+            const active = current === option.value;
+            return (
+              <Chip
+                key={option.value}
+                label={option.label}
+                active={active}
+                tone={option.tone}
+                disabled={busy}
+                onClick={() => void chooseCategory(active ? null : option.value, option.label)}
+              />
+            );
+          })}
+          {older ? (
+            <Chip
+              label={older.label}
+              active
+              tone={older.tone}
+              disabled={busy}
+              onClick={() => void chooseCategory(null, older.label)}
+            />
+          ) : null}
         </div>
-        {assistanceOpen ? (
-          <Options
-            id="financial-assistance"
-            title="Financial Assistance Level"
-            value={flags.financialAssistance}
-            options={ASSISTANCE}
-            disabled={busy}
-            onChange={(financialAssistance) => void save({ financialAssistance })}
-          />
-        ) : null}
       </Group>
 
       <Group title="Treatment Affordability">
@@ -157,6 +178,24 @@ export function PatientFlags({ consultation }: { consultation: Consultation }) {
             options={UNAFFORDABLE}
             disabled={busy}
             onChange={(unaffordableItem) => void save({ unaffordableItem })}
+          />
+        ) : null}
+        <div className="mt-4">
+          <Chip
+            label="Financial Assistance Eligible"
+            active={assistanceOpen}
+            disabled={busy}
+            onClick={toggleAssistance}
+          />
+        </div>
+        {assistanceOpen ? (
+          <Options
+            id="financial-assistance"
+            title="Financial Assistance Level"
+            value={flags.financialAssistance}
+            options={ASSISTANCE}
+            disabled={busy}
+            onChange={(financialAssistance) => void save({ financialAssistance })}
           />
         ) : null}
       </Group>
