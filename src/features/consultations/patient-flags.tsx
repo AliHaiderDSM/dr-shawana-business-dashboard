@@ -6,34 +6,11 @@ import { cn } from '@/lib/utils';
 import {
   useSetConsultationFlagsMutation,
   type Consultation,
-  type ConsultationFlags,
   type ConsultationFlagsChange,
 } from '@redux/features/consultations';
-
-type Affordability = NonNullable<ConsultationFlags['affordability']>;
-type UnaffordableItem = NonNullable<ConsultationFlags['unaffordableItem']>;
-type FinancialAssistance = NonNullable<ConsultationFlags['financialAssistance']>;
+import { AFFORDABILITY, ASSISTANCE, UNAFFORDABLE } from './patient-flag-options';
 
 const SELECTED = 'border-primary bg-primary-soft text-primary-soft-foreground';
-
-const AFFORDABILITY: { value: Affordability; label: string }[] = [
-  { value: 'no_budget_constraints', label: 'No Budget Constraints' },
-  { value: 'limited_budget', label: 'Limited Budget' },
-  { value: 'unable_to_afford', label: 'Unable to Afford' },
-];
-
-const UNAFFORDABLE: { value: UnaffordableItem; label: string }[] = [
-  { value: 'medication', label: 'Medication' },
-  { value: 'follow_up_appointment', label: 'Follow-up Appointment' },
-  { value: 'skincare', label: 'Skincare' },
-  { value: 'supplements', label: 'Supplements' },
-];
-
-const ASSISTANCE: { value: FinancialAssistance; label: string }[] = [
-  { value: 'off_25', label: '25% Off' },
-  { value: 'off_50', label: '50% Off' },
-  { value: 'complimentary', label: '100% Eligible (Complimentary)' },
-];
 
 function Chip({
   label,

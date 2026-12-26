@@ -20,6 +20,7 @@ import { doctorsApi, useAllBranchesDoctorOptions } from '@redux/features/doctors
 import { useListOccupationsQuery } from '@redux/features/occupations';
 import { useGetFollowUpsQuery, type FollowUpPatient } from '@redux/features/prescriptions';
 import { FollowupChangeNote } from './followup-change-note';
+import { PATIENT_FLAG_FILTERS, flagBadges } from '../consultations/patient-flag-options';
 
 function dueLabel(followupDate: string): { text: string; tone: Tone } {
   const days = differenceInCalendarDays(parseISO(followupDate), parseISO(isoDate()));
@@ -124,6 +125,25 @@ export function FollowUpsPage() {
       header: 'App',
       accessorFn: (r) => APP_STATUS_LABELS[r.patient.app.status],
       cell: ({ row }) => <PatientAppBadge app={row.original.patient.app} />,
+    },
+    {
+      id: 'flags',
+      header: 'Patient flags',
+      accessorFn: (r) => flagBadges(r.patient.flags).join(', '),
+      cell: ({ row }) => {
+        const badges = flagBadges(row.original.patient.flags);
+        return badges.length ? (
+          <div className="flex max-w-52 flex-wrap gap-1">
+            {badges.map((badge) => (
+              <StatusBadge key={badge} tone="info">
+                {badge}
+              </StatusBadge>
+            ))}
+          </div>
+        ) : (
+          <span className="text-muted-foreground">—</span>
+        );
+      },
     },
     {
       id: 'lastMessage',
@@ -323,6 +343,14 @@ export function FollowUpsPage() {
                 { value: 'not_invited', label: 'No app' },
                 { value: 'disabled', label: 'App turned off' },
               ]}
+            />
+            <FilterCombobox
+              list={list}
+              name="flag"
+              allLabel="Any patient flag"
+              className="w-44"
+              contentClassName="w-72"
+              options={PATIENT_FLAG_FILTERS}
             />
             <FilterSelect
               list={list}
