@@ -169,6 +169,12 @@ export function PatientFlags({ consultation }: { consultation: Consultation }) {
               />
             );
           })}
+          <Chip
+            label="Financial Assistance Eligible"
+            active={assistanceOpen}
+            disabled={busy}
+            onClick={toggleAssistance}
+          />
         </div>
         {flags.affordability === 'unable_to_afford' ? (
           <Options
@@ -180,14 +186,6 @@ export function PatientFlags({ consultation }: { consultation: Consultation }) {
             onChange={(unaffordableItem) => void save({ unaffordableItem })}
           />
         ) : null}
-        <div className="mt-4">
-          <Chip
-            label="Financial Assistance Eligible"
-            active={assistanceOpen}
-            disabled={busy}
-            onClick={toggleAssistance}
-          />
-        </div>
         {assistanceOpen ? (
           <Options
             id="financial-assistance"

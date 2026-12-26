@@ -42391,6 +42391,8 @@ export interface components {
                 phone: string;
             };
             lastMessage: string | null;
+            /** @description The doctor sent the last message (show "You:") */
+            lastMessageMine: boolean;
             lastMessageAt: string;
             unread: number;
             /** @description Pinned to the top of the list (newest pin first) */

@@ -202,7 +202,7 @@ function ConversationList({
                     <span
                       className={cn('truncate text-xs', fresh ? 'text-foreground' : 'text-muted-foreground')}
                     >
-                      {c.lastMessage ?? ''}
+                      {lastMessagePreview(c.lastMessage, c.lastMessageMine)}
                     </span>
                     <span className="flex shrink-0 items-center gap-1.5">
                       {c.pinned ? (
@@ -281,6 +281,12 @@ function VoiceMessage({
 type Quoted = NonNullable<ChatMessage['replyTo']>;
 
 const DELETED_TEXT = 'This message was deleted';
+
+function lastMessagePreview(text: string | null, mine: boolean) {
+  if (!text) return '';
+  if (!mine) return text;
+  return text === DELETED_TEXT ? 'You deleted this message' : `You: ${text}`;
+}
 
 const quoteText = (m: Pick<Quoted, 'body' | 'file' | 'deleted'>) =>
   m.deleted
