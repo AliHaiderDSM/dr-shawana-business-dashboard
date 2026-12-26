@@ -12,6 +12,7 @@ import { RowActions } from '@/components/shared/row-actions';
 import { StatusBadge, type Tone } from '@/components/shared/status-badge';
 import { TruncatedText } from '@/components/shared/truncated-text';
 import { Input } from '@/components/ui/input';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useListState, type ListState } from '@/hooks/use-list-state';
 import { useAuth } from '@/lib/auth/auth-context';
 import { selectableBranchOptions, useBranchOptions } from '@/lib/auth/branches';
@@ -20,7 +21,12 @@ import { doctorsApi, useAllBranchesDoctorOptions } from '@redux/features/doctors
 import { useListOccupationsQuery } from '@redux/features/occupations';
 import { useGetFollowUpsQuery, type FollowUpPatient } from '@redux/features/prescriptions';
 import { FollowupChangeNote } from './followup-change-note';
-import { PATIENT_FLAG_FILTERS, flagBadges } from '../consultations/patient-flag-options';
+import {
+  PATIENT_FLAG_DETAILS,
+  PATIENT_FLAG_FILTERS,
+  flagBadges,
+  patientFlagQuery,
+} from '../consultations/patient-flag-options';
 
 function dueLabel(followupDate: string): { text: string; tone: Tone } {
   const days = differenceInCalendarDays(parseISO(followupDate), parseISO(isoDate()));
@@ -29,6 +35,53 @@ function dueLabel(followupDate: string): { text: string; tone: Tone } {
   if (days > 1) return { text: `In ${days} days`, tone: 'neutral' };
   if (days === -1) return { text: '1 day overdue', tone: 'danger' };
   return { text: `${-days} days overdue`, tone: 'danger' };
+}
+
+const ANY = '__any__';
+
+function FlagFilter({ list }: { list: ListState }) {
+  const flag = list.filters.flag;
+  const detail = flag ? PATIENT_FLAG_DETAILS[flag] : undefined;
+  return (
+    <>
+      <Select
+        value={flag ?? ANY}
+        onValueChange={(value) =>
+          list.setFilters({ flag: value === ANY ? undefined : value, flagDetail: undefined })
+        }
+      >
+        <SelectTrigger size="sm" className="h-9 w-44" aria-label="Patient flag">
+          <SelectValue />
+        </SelectTrigger>
+        <SelectContent>
+          <SelectItem value={ANY}>Any patient flag</SelectItem>
+          {PATIENT_FLAG_FILTERS.map((option) => (
+            <SelectItem key={option.value} value={option.value}>
+              {option.label}
+            </SelectItem>
+          ))}
+        </SelectContent>
+      </Select>
+      {detail ? (
+        <Select
+          value={list.filters.flagDetail ?? ANY}
+          onValueChange={(value) => list.setFilter('flagDetail', value === ANY ? undefined : value)}
+        >
+          <SelectTrigger size="sm" className="h-9 w-48" aria-label="Flag detail">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value={ANY}>{detail.allLabel}</SelectItem>
+            {detail.options.map((option) => (
+              <SelectItem key={option.value} value={option.value}>
+                {option.label}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+      ) : null}
+    </>
+  );
 }
 
 function CityFilter({ list }: { list: ListState }) {
@@ -63,6 +116,8 @@ export function FollowUpsPage() {
     branch: undefined,
     branchId: isSuperAdmin ? (chosenBranch ?? '') : undefined,
     state: chosenState === 'all' ? undefined : (chosenState ?? 'upcoming'),
+    flag: patientFlagQuery(list.filters.flag, list.filters.flagDetail),
+    flagDetail: undefined,
   });
   const branches = useBranchOptions(isSuperAdmin);
   const branchOptions = selectableBranchOptions(branches.data).map((b) => ({ value: b.id, label: b.name }));
@@ -274,7 +329,7 @@ export function FollowUpsPage() {
     <>
       <PageHeader
         title="Follow-up Patients"
-        description="Each patient's follow up date from their latest prescription. Upcoming ones show first; choose Overdue or All follow ups in the status filter, and filter by appointment date (this week, this month…), appointment, app use or when the patient last messaged."
+        description="Each patient's follow up date from their latest prescription. Upcoming ones show first; choose Overdue or All follow ups in the status filter, and filter by last visit or next appointment date (this week, this month…), appointment, app use or when the patient last messaged."
       />
       <DataTable
         columns={columns}
@@ -306,7 +361,14 @@ export function FollowUpsPage() {
             <DateRangeFilter list={list} placeholder="Any follow up date" presets />
             <DateRangeFilter
               list={list}
-              placeholder="Any appointment date"
+              placeholder="Any last visit date"
+              fromKey="visitFrom"
+              toKey="visitTo"
+              presets
+            />
+            <DateRangeFilter
+              list={list}
+              placeholder="Any next appointment date"
               fromKey="appointmentFrom"
               toKey="appointmentTo"
               presets
@@ -344,14 +406,7 @@ export function FollowUpsPage() {
                 { value: 'disabled', label: 'App turned off' },
               ]}
             />
-            <FilterCombobox
-              list={list}
-              name="flag"
-              allLabel="Any patient flag"
-              className="w-44"
-              contentClassName="w-72"
-              options={PATIENT_FLAG_FILTERS}
-            />
+            <FlagFilter list={list} />
             <FilterSelect
               list={list}
               name="lastMessage"

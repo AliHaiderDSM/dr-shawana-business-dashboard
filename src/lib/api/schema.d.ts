@@ -28301,6 +28301,10 @@ export interface paths {
                     occupation?: string;
                     /** @description Husband's occupation, any case */
                     husbandOccupation?: string;
+                    /** @description Last visit (the latest prescription date) on or after this date */
+                    visitFrom?: string;
+                    /** @description Last visit (the latest prescription date) on or before this date */
+                    visitTo?: string;
                     /** @description Next appointment on or after this date (hides rows without one) */
                     appointmentFrom?: string;
                     /** @description Next appointment on or before this date (hides rows without one) */

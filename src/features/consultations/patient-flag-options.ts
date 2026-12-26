@@ -25,14 +25,25 @@ export const ASSISTANCE: { value: FinancialAssistance; label: string }[] = [
 
 export const PATIENT_FLAG_FILTERS: { value: string; label: string }[] = [
   { value: 'loyal_patient', label: 'Loyal Patient' },
-  { value: 'financial_assistance', label: 'Financial Assistance (any)' },
-  ...ASSISTANCE.map((a) => ({
-    value: `financial_assistance:${a.value}`,
-    label: `Financial Assistance: ${a.label}`,
-  })),
-  ...AFFORDABILITY.map((a) => ({ value: `affordability:${a.value}`, label: a.label })),
-  ...UNAFFORDABLE.map((u) => ({ value: `unaffordable:${u.value}`, label: `Unable to Afford: ${u.label}` })),
+  { value: 'financial_assistance', label: 'Financial Assistance' },
+  ...AFFORDABILITY,
 ];
+
+export const PATIENT_FLAG_DETAILS: Record<
+  string,
+  { allLabel: string; options: { value: string; label: string }[] }
+> = {
+  financial_assistance: { allLabel: 'Any level', options: ASSISTANCE },
+  unable_to_afford: { allLabel: 'Anything', options: UNAFFORDABLE },
+};
+
+export function patientFlagQuery(flag: string | undefined, detail: string | undefined) {
+  if (!flag) return undefined;
+  if (flag === 'loyal_patient') return flag;
+  if (flag === 'financial_assistance') return detail ? `financial_assistance:${detail}` : flag;
+  if (flag === 'unable_to_afford' && detail) return `unaffordable:${detail}`;
+  return `affordability:${flag}`;
+}
 
 export function flagBadges(flags: ConsultationFlags) {
   const badges: string[] = [];
