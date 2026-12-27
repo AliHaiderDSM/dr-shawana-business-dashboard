@@ -4,7 +4,8 @@ import { ErrorState } from '@/components/shared/error-state';
 import { PatientId } from '@/components/shared/patient-id';
 import { Panel } from '@/components/shared/panel';
 import { DetailSkeleton } from '@/components/shared/skeletons';
-import { appointmentNumber, STATUS_LABELS } from '@/features/appointments/constants';
+import { StatusBadge } from '@/components/shared/status-badge';
+import { appointmentNumber } from '@/features/appointments/constants';
 import { VisitCell } from '@/features/appointments/visit-cell';
 import {
   OLD_VISIT_CATEGORIES,
@@ -181,7 +182,9 @@ export function PatientActivityDetails({
                         visitType={a.visitType as 'new' | 'followup'}
                       />
                     </td>
-                    <td className="px-5 py-2.5">{STATUS_LABELS[a.status as 'booked'] ?? a.status}</td>
+                    <td className="px-5 py-2.5">
+                      <StatusBadge status={a.status} />
+                    </td>
                     {showCategories ? (
                       <td className="px-5 py-2.5">
                         <CategoryBadge category={a.category} />
