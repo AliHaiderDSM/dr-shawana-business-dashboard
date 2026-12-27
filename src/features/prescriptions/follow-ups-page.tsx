@@ -384,6 +384,15 @@ export function FollowUpsPage() {
                 options={branchOptions}
               />
             ) : null}
+            {me?.role === 'doctor' ? null : (
+              <FilterSelect
+                list={list}
+                name="doctorId"
+                allLabel="All doctors"
+                className="w-44"
+                options={doctorOptions}
+              />
+            )}
             <FilterSelect
               list={list}
               name="patients"
@@ -474,15 +483,6 @@ export function FollowUpsPage() {
                 />
               </>
             ) : null}
-            {me?.role === 'doctor' ? null : (
-              <FilterSelect
-                list={list}
-                name="doctorId"
-                allLabel="All doctors"
-                className="w-44"
-                options={doctorOptions}
-              />
-            )}
           </>
         }
       />
