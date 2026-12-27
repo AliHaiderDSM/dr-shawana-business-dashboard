@@ -58,12 +58,16 @@ export function PatientActivityDetails({
   patientId,
   category,
   onCategoryChange,
+  branch = false,
+  showCategories = true,
 }: {
   patientId: string;
   category: ActivityCategory | null;
   onCategoryChange: (category: ActivityCategory | null) => void;
+  branch?: boolean;
+  showCategories?: boolean;
 }) {
-  const activity = usePatientActivity(patientId, category ?? undefined);
+  const activity = usePatientActivity(patientId, category ?? undefined, branch);
   const patient = activity.data?.patient;
 
   if (activity.isLoading) return <DetailSkeleton />;
@@ -95,48 +99,56 @@ export function PatientActivityDetails({
 
       <Panel
         title="Appointments"
-        description="Visits across all branches. Filter by the category set at the start of each consultation."
+        description={
+          showCategories
+            ? 'Visits across all branches. Filter by the category set at the start of each consultation.'
+            : branch
+              ? 'Visits in this branch.'
+              : 'Visits across all branches.'
+        }
         bodyClassName="p-0"
         actions={
-          <div className="flex flex-wrap items-center gap-1.5">
-            <button
-              type="button"
-              onClick={() => onCategoryChange(null)}
-              className={cn(
-                'rounded-full border px-2.5 py-0.5 text-xs font-medium transition-colors',
-                !category
-                  ? 'border-foreground bg-foreground text-background'
-                  : 'border-border bg-background text-muted-foreground hover:bg-accent',
-              )}
-            >
-              All
-            </button>
-            {[
-              ...VISIT_CATEGORIES,
-              ...OLD_VISIT_CATEGORIES.filter(
-                (c) => (activity.data?.summary.categoryCounts[c.value] ?? 0) > 0 || category === c.value,
-              ),
-            ].map((option) => {
-              const active = category === option.value;
-              const count = activity.data?.summary.categoryCounts[option.value] ?? 0;
-              return (
-                <button
-                  key={option.value}
-                  type="button"
-                  onClick={() => onCategoryChange(active ? null : option.value)}
-                  className={cn(
-                    'rounded-full border px-2.5 py-0.5 text-xs font-medium transition-colors',
-                    active
-                      ? option.tone
-                      : 'border-border bg-background text-muted-foreground hover:bg-accent',
-                  )}
-                >
-                  {option.label}
-                  <span className="ml-1 tabular-nums opacity-70">{count}</span>
-                </button>
-              );
-            })}
-          </div>
+          showCategories ? (
+            <div className="flex flex-wrap items-center gap-1.5">
+              <button
+                type="button"
+                onClick={() => onCategoryChange(null)}
+                className={cn(
+                  'rounded-full border px-2.5 py-0.5 text-xs font-medium transition-colors',
+                  !category
+                    ? 'border-foreground bg-foreground text-background'
+                    : 'border-border bg-background text-muted-foreground hover:bg-accent',
+                )}
+              >
+                All
+              </button>
+              {[
+                ...VISIT_CATEGORIES,
+                ...OLD_VISIT_CATEGORIES.filter(
+                  (c) => (activity.data?.summary.categoryCounts[c.value] ?? 0) > 0 || category === c.value,
+                ),
+              ].map((option) => {
+                const active = category === option.value;
+                const count = activity.data?.summary.categoryCounts[option.value] ?? 0;
+                return (
+                  <button
+                    key={option.value}
+                    type="button"
+                    onClick={() => onCategoryChange(active ? null : option.value)}
+                    className={cn(
+                      'rounded-full border px-2.5 py-0.5 text-xs font-medium transition-colors',
+                      active
+                        ? option.tone
+                        : 'border-border bg-background text-muted-foreground hover:bg-accent',
+                    )}
+                  >
+                    {option.label}
+                    <span className="ml-1 tabular-nums opacity-70">{count}</span>
+                  </button>
+                );
+              })}
+            </div>
+          ) : undefined
         }
       >
         {activity.data.appointments.length === 0 ? (
@@ -185,7 +197,11 @@ export function PatientActivityDetails({
 
       <Panel
         title="Sales"
-        description="Every sale billed to this patient, in any branch."
+        description={
+          branch
+            ? 'Every sale billed to this patient in this branch.'
+            : 'Every sale billed to this patient, in any branch.'
+        }
         bodyClassName="p-0"
       >
         {activity.data.sales.length === 0 ? (

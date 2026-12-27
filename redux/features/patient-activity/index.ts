@@ -18,14 +18,15 @@ export const patientActivityApi = baseApi.injectEndpoints({
       providesTags: ['patients'],
     }),
     getPatientActivity: build.query<PatientActivity, PatientActivityArg>({
-      queryFn: ({ patientId, category }) =>
-        fromApi<PatientActivity>(() =>
-          unwrap(
-            api.GET('/admin/patient-activity/{patientId}', {
-              params: { path: { patientId }, query: category ? { category } : {} },
-            }),
-          ).then((r) => r.data),
-        ),
+      queryFn: ({ patientId, category, branch }) =>
+        fromApi<PatientActivity>(() => {
+          const params = { path: { patientId }, query: category ? { category } : {} };
+          return unwrap(
+            branch
+              ? api.GET('/branch/patient-activity/{patientId}', { params })
+              : api.GET('/admin/patient-activity/{patientId}', { params }),
+          ).then((r) => r.data);
+        }),
       providesTags: (_r, _e, { patientId }) => [
         'patients',
         'consultations',
@@ -45,9 +46,10 @@ export function usePatientActivitySearch(search: string, enabled = true) {
   });
 }
 
-export function usePatientActivity(patientId: string | null, category?: PatientActivityArg['category']) {
-  return useGetPatientActivityQuery(
-    { patientId: patientId ?? '', category },
-    { skip: !patientId },
-  );
+export function usePatientActivity(
+  patientId: string | null,
+  category?: PatientActivityArg['category'],
+  branch = false,
+) {
+  return useGetPatientActivityQuery({ patientId: patientId ?? '', category, branch }, { skip: !patientId });
 }

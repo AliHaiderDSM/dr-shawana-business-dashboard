@@ -12,4 +12,5 @@ export type PatientActivityOption = PatientActivitySearchResponse[number];
 export interface PatientActivityArg {
   patientId: string;
   category?: NonNullable<PatientActivityCategory>;
+  branch?: boolean;
 }

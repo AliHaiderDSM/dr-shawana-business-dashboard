@@ -2,6 +2,7 @@ import { ArrowLeft } from 'lucide-react';
 import { useLocation, useNavigate, useParams, useSearchParams } from 'react-router';
 import { PageHeader } from '@/components/shared/page-header';
 import { Button } from '@/components/ui/button';
+import { useAuth } from '@/lib/auth/auth-context';
 import { PatientActivityDetails, type ActivityCategory } from './patient-activity-details';
 
 export function FollowUpPatientPage() {
@@ -9,6 +10,7 @@ export function FollowUpPatientPage() {
   const [params, setParams] = useSearchParams();
   const navigate = useNavigate();
   const location = useLocation();
+  const { isSuperAdmin } = useAuth();
   const category = (params.get('category') as ActivityCategory | null) ?? null;
 
   const setCategory = (next: ActivityCategory | null) =>
@@ -35,9 +37,19 @@ export function FollowUpPatientPage() {
       </Button>
       <PageHeader
         title="Patient activity"
-        description="Appointments and sales of this patient across every branch."
+        description={
+          isSuperAdmin
+            ? 'Appointments and sales of this patient across every branch.'
+            : 'Appointments and sales of this patient in this branch.'
+        }
       />
-      <PatientActivityDetails patientId={patientId} category={category} onCategoryChange={setCategory} />
+      <PatientActivityDetails
+        patientId={patientId}
+        category={category}
+        onCategoryChange={setCategory}
+        branch={!isSuperAdmin}
+        showCategories={false}
+      />
     </>
   );
 }

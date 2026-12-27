@@ -120,6 +120,7 @@ export function FollowUpsPage() {
     flagDetail: undefined,
     appointmentFrom: undefined,
     appointmentTo: undefined,
+    appointment: undefined,
   });
   const branches = useBranchOptions(isSuperAdmin);
   const branchOptions = selectableBranchOptions(branches.data).map((b) => ({ value: b.id, label: b.name }));
@@ -317,7 +318,7 @@ export function FollowUpsPage() {
     <>
       <PageHeader
         title="Follow-up Patients"
-        description="Each patient's follow up date from their latest prescription. Upcoming ones show first; choose Overdue or All follow ups in the status filter, and filter by last visit date (this week, this month…), appointment, app use or when the patient last messaged."
+        description="Each patient's follow up date from their latest prescription. Upcoming ones show first; choose Overdue or All follow ups in the status filter, and filter by last visit date (this week, this month…), app use or when the patient last messaged."
       />
       <DataTable
         columns={columns}
@@ -331,9 +332,7 @@ export function FollowUpsPage() {
         searchPlaceholder="Patient name, phone or ID"
         inlineToolbar
         exportFileName="follow-up-patients"
-        onRowClick={(r) =>
-          void navigate(isSuperAdmin ? `/follow-ups/patients/${r.patient.id}` : `/patients/${r.patient.id}`)
-        }
+        onRowClick={(r) => void navigate(`/follow-ups/patients/${r.patient.id}`)}
         rowClassName={(r) => (r.followUpDone ? 'bg-success-soft hover:bg-success-soft' : undefined)}
         emptyTitle="No follow-ups"
         emptyDescription="Follow up dates come from prescriptions. Change the dates or filters."
@@ -364,17 +363,6 @@ export function FollowUpsPage() {
               options={[
                 { value: 'overdue', label: 'Overdue' },
                 { value: 'all', label: 'All follow ups' },
-              ]}
-            />
-            <FilterSelect
-              list={list}
-              name="appointment"
-              allLabel="Any appointment"
-              className="w-44"
-              options={[
-                { value: 'booked', label: 'Booked' },
-                { value: 'not_booked', label: 'Not booked' },
-                { value: 'visited', label: 'Visited (follow up done)' },
               ]}
             />
             <FilterSelect
