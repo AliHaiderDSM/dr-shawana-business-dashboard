@@ -4,12 +4,8 @@ import { ErrorState } from '@/components/shared/error-state';
 import { PatientId } from '@/components/shared/patient-id';
 import { Panel } from '@/components/shared/panel';
 import { DetailSkeleton } from '@/components/shared/skeletons';
-import {
-  appointmentNumber,
-  MODE_LABELS,
-  STATUS_LABELS,
-  VISIT_LABELS,
-} from '@/features/appointments/constants';
+import { appointmentNumber, STATUS_LABELS } from '@/features/appointments/constants';
+import { VisitCell } from '@/features/appointments/visit-cell';
 import {
   OLD_VISIT_CATEGORIES,
   VISIT_CATEGORIES,
@@ -169,7 +165,7 @@ export function PatientActivityDetails({
                   <th className="px-5 py-2.5 font-medium">Doctor</th>
                   <th className="px-5 py-2.5 font-medium">Type</th>
                   <th className="px-5 py-2.5 font-medium">Status</th>
-                  <th className="px-5 py-2.5 font-medium">Category</th>
+                  {showCategories ? <th className="px-5 py-2.5 font-medium">Category</th> : null}
                 </tr>
               </thead>
               <tbody>
@@ -179,14 +175,18 @@ export function PatientActivityDetails({
                     <td className="px-5 py-2.5 whitespace-nowrap">{formatDate(a.date)}</td>
                     <td className="px-5 py-2.5">{a.branchName}</td>
                     <td className="px-5 py-2.5">{a.doctor ?? '—'}</td>
-                    <td className="px-5 py-2.5 whitespace-nowrap text-muted-foreground">
-                      {VISIT_LABELS[a.visitType as 'new' | 'followup']} ·{' '}
-                      {MODE_LABELS[a.mode as 'online' | 'physical']}
+                    <td className="px-5 py-2.5">
+                      <VisitCell
+                        mode={a.mode as 'online' | 'physical'}
+                        visitType={a.visitType as 'new' | 'followup'}
+                      />
                     </td>
                     <td className="px-5 py-2.5">{STATUS_LABELS[a.status as 'booked'] ?? a.status}</td>
-                    <td className="px-5 py-2.5">
-                      <CategoryBadge category={a.category} />
-                    </td>
+                    {showCategories ? (
+                      <td className="px-5 py-2.5">
+                        <CategoryBadge category={a.category} />
+                      </td>
+                    ) : null}
                   </tr>
                 ))}
               </tbody>
