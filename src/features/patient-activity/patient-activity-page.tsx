@@ -5,7 +5,10 @@ import { EmptyState } from '@/components/shared/empty-state';
 import { PageHeader } from '@/components/shared/page-header';
 import { Panel } from '@/components/shared/panel';
 import { usePatientActivity, usePatientActivitySearch } from '@redux/features/patient-activity';
-import { PatientActivityDetails, type ActivityCategory } from './patient-activity-details';
+import {
+  PatientActivityDetails,
+  type ActivityCategory,
+} from '@/features/prescriptions/patient-activity-details';
 
 export function PatientActivityPage() {
   const [params, setParams] = useSearchParams();

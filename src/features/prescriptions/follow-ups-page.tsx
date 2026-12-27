@@ -118,6 +118,8 @@ export function FollowUpsPage() {
     state: chosenState === 'all' ? undefined : (chosenState ?? 'upcoming'),
     flag: patientFlagQuery(list.filters.flag, list.filters.flagDetail),
     flagDetail: undefined,
+    appointmentFrom: undefined,
+    appointmentTo: undefined,
   });
   const branches = useBranchOptions(isSuperAdmin);
   const branchOptions = selectableBranchOptions(branches.data).map((b) => ({ value: b.id, label: b.name }));
@@ -274,26 +276,6 @@ export function FollowUpsPage() {
       ),
     },
     {
-      id: 'next',
-      header: 'Next appointment',
-      accessorFn: (r) => r.nextAppointment?.date ?? '',
-      cell: ({ row }) =>
-        row.original.nextAppointment ? (
-          <div className="whitespace-nowrap">
-            {row.original.followUpDone ? (
-              <StatusBadge tone="success">Visited</StatusBadge>
-            ) : (
-              <StatusBadge tone="info">Booked</StatusBadge>
-            )}
-            <div className="mt-1 text-xs text-muted-foreground">
-              {formatDate(row.original.nextAppointment.date)} · {row.original.nextAppointment.timeFrom}
-            </div>
-          </div>
-        ) : (
-          <StatusBadge tone="neutral">Not booked</StatusBadge>
-        ),
-    },
-    {
       id: 'actions',
       header: '',
       meta: { align: 'right', hideable: false },
@@ -335,7 +317,7 @@ export function FollowUpsPage() {
     <>
       <PageHeader
         title="Follow-up Patients"
-        description="Each patient's follow up date from their latest prescription. Upcoming ones show first; choose Overdue or All follow ups in the status filter, and filter by last visit or next appointment date (this week, this month…), appointment, app use or when the patient last messaged."
+        description="Each patient's follow up date from their latest prescription. Upcoming ones show first; choose Overdue or All follow ups in the status filter, and filter by last visit date (this week, this month…), appointment, app use or when the patient last messaged."
       />
       <DataTable
         columns={columns}
@@ -350,9 +332,7 @@ export function FollowUpsPage() {
         inlineToolbar
         exportFileName="follow-up-patients"
         onRowClick={(r) =>
-          void navigate(
-            isSuperAdmin ? `/patient-activity?patientId=${r.patient.id}` : `/patients/${r.patient.id}`,
-          )
+          void navigate(isSuperAdmin ? `/follow-ups/patients/${r.patient.id}` : `/patients/${r.patient.id}`)
         }
         rowClassName={(r) => (r.followUpDone ? 'bg-success-soft hover:bg-success-soft' : undefined)}
         emptyTitle="No follow-ups"
@@ -374,13 +354,6 @@ export function FollowUpsPage() {
               placeholder="Any last visit date"
               fromKey="visitFrom"
               toKey="visitTo"
-              presets
-            />
-            <DateRangeFilter
-              list={list}
-              placeholder="Any next appointment date"
-              fromKey="appointmentFrom"
-              toKey="appointmentTo"
               presets
             />
             <FilterSelect
