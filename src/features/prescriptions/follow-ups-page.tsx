@@ -111,14 +111,19 @@ export function FollowUpsPage() {
     if (isSuperAdmin) setBranchId(row.branch.id);
     void navigate(path);
   };
-  const followup = list.filters.followup;
-  const datedOnly = !followup;
+  const patients = list.filters.patients;
+  const newOnly = patients === 'new';
+  const followup = newOnly ? undefined : list.filters.followup;
+  const datedOnly = !followup && !patients;
   const chosenState = list.filters.state;
   const query = useGetFollowUpsQuery({
     ...list.query,
     branch: undefined,
     branchId: isSuperAdmin ? (chosenBranch ?? '') : undefined,
+    patients: patients === 'new' || patients === 'all' ? patients : undefined,
     followup: followup === 'no_date' || followup === 'all' ? followup : undefined,
+    from: newOnly ? undefined : list.filters.from,
+    to: newOnly ? undefined : list.filters.to,
     state: !datedOnly || chosenState === 'all' ? undefined : (chosenState ?? 'upcoming'),
     flag: patientFlagQuery(list.filters.flag, list.filters.flagDetail),
     flagDetail: undefined,
@@ -151,6 +156,17 @@ export function FollowUpsPage() {
       meta: { sortKey: 'followupDate', hideable: false },
       cell: ({ row }) => {
         const followupDate = row.original.followupDate;
+        if (!row.original.prescriptionId)
+          return (
+            <div className="whitespace-nowrap">
+              <StatusBadge tone="info">No prescription yet</StatusBadge>
+              {row.original.followUpDone ? (
+                <StatusBadge tone="success" className="mt-1">
+                  Visited again
+                </StatusBadge>
+              ) : null}
+            </div>
+          );
         if (!followupDate)
           return (
             <div className="whitespace-nowrap">
@@ -289,7 +305,11 @@ export function FollowUpsPage() {
       cell: ({ row }) => (
         <div className="whitespace-nowrap">
           <div>{formatDate(row.original.date)}</div>
-          <div className="text-xs text-muted-foreground">Prescription #{row.original.prescriptionNo}</div>
+          <div className="text-xs text-muted-foreground">
+            {row.original.prescriptionNo === null
+              ? 'Appointment'
+              : `Prescription #${row.original.prescriptionNo}`}
+          </div>
         </div>
       ),
     },
@@ -322,8 +342,8 @@ export function FollowUpsPage() {
             {
               label: 'Print prescription',
               icon: Printer,
-              hidden: !can('prescriptions.view'),
-              onSelect: () => void navigate(`/print/prescription/${row.original.prescriptionId}`),
+              hidden: !can('prescriptions.view') || !row.original.prescriptionId,
+              onSelect: () => void navigate(`/print/prescription/${row.original.prescriptionId ?? ''}`),
             },
           ]}
         />
@@ -335,7 +355,7 @@ export function FollowUpsPage() {
     <>
       <PageHeader
         title="Follow-up Patients"
-        description="Each patient's follow up date from their latest prescription. Patients with a follow up date show by default, upcoming first; choose No follow up date or All patients to see the rest, Overdue or All follow ups in the status filter, and filter by last visit date (this week, this month…), app use or when the patient last messaged."
+        description="Each patient's follow up date from their latest prescription. Patients with a prescription and a follow up date show by default, upcoming first; choose New (no prescription) or All patients to see patients who visited but have no prescription yet, No follow up date to see the rest, Overdue or All follow ups in the status filter, and filter by last visit date (this week, this month…), app use or when the patient last messaged."
       />
       <DataTable
         columns={columns}
@@ -364,7 +384,17 @@ export function FollowUpsPage() {
                 options={branchOptions}
               />
             ) : null}
-            <DateRangeFilter list={list} placeholder="Any follow up date" presets />
+            <FilterSelect
+              list={list}
+              name="patients"
+              allLabel="Prescribed patients"
+              className="w-48"
+              options={[
+                { value: 'new', label: 'New (no prescription)' },
+                { value: 'all', label: 'All patients' },
+              ]}
+            />
+            {newOnly ? null : <DateRangeFilter list={list} placeholder="Any follow up date" presets />}
             <DateRangeFilter
               list={list}
               placeholder="Any last visit date"
@@ -372,16 +402,18 @@ export function FollowUpsPage() {
               toKey="visitTo"
               presets
             />
-            <FilterSelect
-              list={list}
-              name="followup"
-              allLabel="With follow up date"
-              className="w-48"
-              options={[
-                { value: 'no_date', label: 'No follow up date' },
-                { value: 'all', label: 'All patients' },
-              ]}
-            />
+            {newOnly ? null : (
+              <FilterSelect
+                list={list}
+                name="followup"
+                allLabel="With follow up date"
+                className="w-48"
+                options={[
+                  { value: 'no_date', label: 'No follow up date' },
+                  { value: 'all', label: 'Any follow up date' },
+                ]}
+              />
+            )}
             {datedOnly ? (
               <FilterSelect
                 list={list}

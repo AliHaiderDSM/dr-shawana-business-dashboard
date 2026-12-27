@@ -16051,6 +16051,1125 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/branch/prescription-catalog": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Prescription items of the branch in form order (active only unless includeInactive=true) */
+        get: {
+            parameters: {
+                query?: {
+                    category?: "lab" | "imaging" | "genetic" | "supplement" | "medicine" | "glp" | "skin_care" | "hair_care" | "bhrt" | "symptom";
+                    includeInactive?: "true" | "false";
+                    branchId?: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Catalog */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: components["schemas"]["PrescriptionCatalogItem"][];
+                        };
+                    };
+                };
+                /** @description Validation error */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Not authenticated */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Not allowed */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Not found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Conflict */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        /** Add a catalog item (Branch Admin) */
+        post: {
+            parameters: {
+                query?: {
+                    branchId?: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": components["schemas"]["CreatePrescriptionCatalogItem"];
+                };
+            };
+            responses: {
+                /** @description Created */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: components["schemas"]["PrescriptionCatalogItem"];
+                        };
+                    };
+                };
+                /** @description Validation error */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Not authenticated */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Not allowed */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Not found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Conflict */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/branch/prescription-catalog/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Remove a catalog item (Branch Admin); old prescriptions keep their copy */
+        delete: {
+            parameters: {
+                query?: {
+                    branchId?: string;
+                };
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Removed */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Validation error */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Not authenticated */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Not allowed */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Not found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Conflict */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        options?: never;
+        head?: never;
+        /** Edit or deactivate a catalog item (Branch Admin) */
+        patch: {
+            parameters: {
+                query?: {
+                    branchId?: string;
+                };
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": components["schemas"]["UpdatePrescriptionCatalogItem"];
+                };
+            };
+            responses: {
+                /** @description Updated */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: components["schemas"]["PrescriptionCatalogItem"];
+                        };
+                    };
+                };
+                /** @description Validation error */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Not authenticated */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Not allowed */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Not found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Conflict */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        trace?: never;
+    };
+    "/branch/prescriptions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List prescriptions (doctors see only their own); search by PRE# or patient */
+        get: {
+            parameters: {
+                query?: {
+                    page?: number;
+                    pageSize?: number;
+                    search?: string;
+                    sort?: "date" | "-date" | "createdAt" | "-createdAt" | "prescriptionNo" | "-prescriptionNo";
+                    patientId?: string;
+                    patientNo?: number;
+                    doctorId?: string;
+                    consultationId?: string;
+                    templateVersion?: "current" | "previous";
+                    from?: string;
+                    to?: string;
+                    branchId?: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Page */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: components["schemas"]["Prescription"][];
+                            meta: components["schemas"]["PageMeta"];
+                        };
+                    };
+                };
+                /** @description Validation error */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Not authenticated */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Not allowed */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Not found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Conflict */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        /** Write a prescription. Catalog items copy their name, dose and instructions unless overridden. */
+        post: {
+            parameters: {
+                query?: {
+                    branchId?: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": components["schemas"]["CreatePrescription"];
+                };
+            };
+            responses: {
+                /** @description Created */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: components["schemas"]["Prescription"];
+                        };
+                    };
+                };
+                /** @description Validation error */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Not authenticated */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Not allowed */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Not found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Conflict */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/branch/prescriptions/follow-ups": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Follow-up patients: the latest prescription of each patient with its follow up date, oldest date first, and whether the next appointment is booked (doctors see only their own; a super admin without branchId sees every branch) */
+        get: {
+            parameters: {
+                query?: {
+                    page?: number;
+                    pageSize?: number;
+                    search?: string;
+                    sort?: "followupDate" | "-followupDate" | "date" | "-date" | "lastMessageAt" | "-lastMessageAt";
+                    from?: string;
+                    to?: string;
+                    doctorId?: string;
+                    /** @description upcoming: the follow up date is today or later; overdue: the date has passed and no appointment was booked; not_booked: no appointment after the prescription yet; booked: the next appointment is booked; done: the next appointment is completed (the follow up happened) */
+                    state?: "upcoming" | "overdue" | "not_booked" | "booked" | "done";
+                    /** @description Super admin only: menopause stage in the latest Clinical Remarks of the patient in the branch */
+                    menopauseStage?: "perimenopause" | "early_menopause" | "menopause" | "late_menopause" | "postmenopause";
+                    /** @description Super admin only: menopause type in the latest Clinical Remarks of the patient in the branch */
+                    menopauseType?: "natural" | "surgical" | "induced" | "poi";
+                    /** @description Super admin only: complaint in the latest Clinical Remarks of the patient in the branch */
+                    complaint?: "vasomotor" | "gsm" | "musculoskeletal_disorder" | "hsdd" | "mood" | "sleep_disorder" | "cognitive" | "weight_metabolic" | "hair_loss" | "acne" | "other";
+                    /** @description Super admin only: treatment adherence in the latest Clinical Remarks of the patient in the branch */
+                    adherence?: "fully_adherent" | "partially_adherent" | "non_adherent" | "adherence_not_assessed";
+                    /** @description Super admin only: clinical progress in the latest Clinical Remarks of the patient in the branch */
+                    progress?: "improved" | "partially_improved" | "not_improved" | "stable_after_improvement" | "deteriorated_after_improvement" | "deteriorated" | "fluctuating";
+                    /** @description Super admin only: treatment plan (therapies only) in the latest Clinical Remarks of the patient in the branch */
+                    treatment?: "start_ert" | "stop_ert" | "ert_dose_change" | "continue_ert" | "start_trt" | "stop_trt" | "trt_dose_change" | "continue_trt" | "start_progesterone" | "stop_progesterone" | "progesterone_dose_change" | "continue_progesterone" | "start_bhrt" | "stop_bhrt" | "start_vaginal" | "stop_vaginal" | "vaginal_dose_change" | "continue_vaginal" | "start_glp1" | "stop_glp1" | "glp1_dose_change" | "continue_glp1" | "continue_bhrt" | "stop_therapy" | "change_formulation";
+                    /** @description with_date (default): only patients whose latest prescription has a follow up date; no_date: only those without one; all: both. Patients without a prescription are not affected by with_date */
+                    followup?: "with_date" | "no_date" | "all";
+                    /** @description prescribed (default): patients with a prescription; new: patients with an appointment up to today (not cancelled) but no prescription yet; all: both. Doctors see only their own */
+                    patients?: "prescribed" | "new" | "all";
+                    /** @description Part of the patient city */
+                    city?: string;
+                    /** @description Occupation, any case */
+                    occupation?: string;
+                    /** @description Husband's occupation, any case */
+                    husbandOccupation?: string;
+                    /** @description Last visit (the latest prescription date) on or after this date */
+                    visitFrom?: string;
+                    /** @description Last visit (the latest prescription date) on or before this date */
+                    visitTo?: string;
+                    /** @description Next appointment on or after this date (hides rows without one) */
+                    appointmentFrom?: string;
+                    /** @description Next appointment on or before this date (hides rows without one) */
+                    appointmentTo?: string;
+                    /** @description booked: the next appointment is booked and not done yet; not_booked: no appointment after the prescription; visited: the next appointment is completed */
+                    appointment?: "booked" | "not_booked" | "visited";
+                    /** @description active: uses the patient app; invited: has a clinic code but has not logged in yet; not_invited: no app and no valid code; disabled: app access turned off */
+                    app?: "active" | "invited" | "disabled" | "not_invited";
+                    /** @description Patient flag from the latest consultation: loyal_patient, financial_assistance (any level) or financial_assistance:<off_25, off_50, complimentary>, affordability:<no_budget_constraints, limited_budget, unable_to_afford>, unaffordable:<medication, follow_up_appointment, skincare, supplements> */
+                    flag?: "loyal_patient" | "financial_assistance" | "financial_assistance:off_25" | "financial_assistance:off_50" | "financial_assistance:complimentary" | "affordability:no_budget_constraints" | "affordability:limited_budget" | "affordability:unable_to_afford" | "unaffordable:medication" | "unaffordable:follow_up_appointment" | "unaffordable:skincare" | "unaffordable:supplements";
+                    /** @description When the patient last wrote in chat (to any doctor): today, week (last 7 days), month (last 30 days), older (more than 30 days ago) or never */
+                    lastMessage?: "today" | "week" | "month" | "older" | "never";
+                    branchId?: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Page */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: components["schemas"]["FollowUpPatient"][];
+                            meta: components["schemas"]["PageMeta"];
+                        };
+                    };
+                };
+                /** @description Validation error */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Not authenticated */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Not allowed */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Not found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Conflict */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/prescriptions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** All-branches access: prescriptions across every branch, with a branch filter */
+        get: {
+            parameters: {
+                query?: {
+                    page?: number;
+                    pageSize?: number;
+                    search?: string;
+                    sort?: "date" | "-date" | "createdAt" | "-createdAt" | "prescriptionNo" | "-prescriptionNo";
+                    patientId?: string;
+                    patientNo?: number;
+                    doctorId?: string;
+                    consultationId?: string;
+                    templateVersion?: "current" | "previous";
+                    from?: string;
+                    to?: string;
+                    branchId?: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Page */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: components["schemas"]["PrescriptionOverview"][];
+                            meta: components["schemas"]["PageMeta"];
+                        };
+                    };
+                };
+                /** @description Validation error */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Not authenticated */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Not allowed */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Not found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Conflict */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/branch/prescriptions/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get a prescription */
+        get: {
+            parameters: {
+                query?: {
+                    branchId?: string;
+                };
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Prescription */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: components["schemas"]["Prescription"];
+                        };
+                    };
+                };
+                /** @description Validation error */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Not authenticated */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Not allowed */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Not found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Conflict */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        /** Remove a prescription (soft delete, audited) */
+        delete: {
+            parameters: {
+                query?: {
+                    branchId?: string;
+                };
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Removed */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Validation error */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Not authenticated */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Not allowed */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Not found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Conflict */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        options?: never;
+        head?: never;
+        /** Edit a prescription; "items" replaces the item list. Audited. */
+        patch: {
+            parameters: {
+                query?: {
+                    branchId?: string;
+                };
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": components["schemas"]["UpdatePrescription"];
+                };
+            };
+            responses: {
+                /** @description Updated */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: components["schemas"]["Prescription"];
+                        };
+                    };
+                };
+                /** @description Validation error */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Not authenticated */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Not allowed */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Not found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Conflict */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        trace?: never;
+    };
+    "/branch/prescriptions/{id}/print": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Data for the printed prescription, grouped in posSoft order, with a signed signature URL. Read only: any doctor (not only the writer) and anyone with consultations.view can open it, for prescriptions of this branch or of a patient who visited this branch */
+        get: {
+            parameters: {
+                query?: {
+                    branchId?: string;
+                };
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Print data */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: components["schemas"]["PrescriptionPrint"];
+                        };
+                    };
+                };
+                /** @description Validation error */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Not authenticated */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Not allowed */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Not found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Conflict */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/prescriptions/{id}/print": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** All-branches access: print data for a prescription in any branch */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Print data */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: components["schemas"]["PrescriptionPrint"];
+                        };
+                    };
+                };
+                /** @description Validation error */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Not authenticated */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Not allowed */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Not found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Conflict */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/patient/auth/otp": {
         parameters: {
             query?: never;
@@ -27868,1111 +28987,6 @@ export interface paths {
                 };
             };
         };
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/branch/prescription-catalog": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Prescription items of the branch in form order (active only unless includeInactive=true) */
-        get: {
-            parameters: {
-                query?: {
-                    category?: "lab" | "imaging" | "genetic" | "supplement" | "medicine" | "glp" | "skin_care" | "hair_care" | "bhrt" | "symptom";
-                    includeInactive?: "true" | "false";
-                    branchId?: string;
-                };
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description Catalog */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            data: components["schemas"]["PrescriptionCatalogItem"][];
-                        };
-                    };
-                };
-                /** @description Validation error */
-                400: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ErrorResponse"];
-                    };
-                };
-                /** @description Not authenticated */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ErrorResponse"];
-                    };
-                };
-                /** @description Not allowed */
-                403: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ErrorResponse"];
-                    };
-                };
-                /** @description Not found */
-                404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ErrorResponse"];
-                    };
-                };
-                /** @description Conflict */
-                409: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ErrorResponse"];
-                    };
-                };
-            };
-        };
-        put?: never;
-        /** Add a catalog item (Branch Admin) */
-        post: {
-            parameters: {
-                query?: {
-                    branchId?: string;
-                };
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody?: {
-                content: {
-                    "application/json": components["schemas"]["CreatePrescriptionCatalogItem"];
-                };
-            };
-            responses: {
-                /** @description Created */
-                201: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            data: components["schemas"]["PrescriptionCatalogItem"];
-                        };
-                    };
-                };
-                /** @description Validation error */
-                400: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ErrorResponse"];
-                    };
-                };
-                /** @description Not authenticated */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ErrorResponse"];
-                    };
-                };
-                /** @description Not allowed */
-                403: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ErrorResponse"];
-                    };
-                };
-                /** @description Not found */
-                404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ErrorResponse"];
-                    };
-                };
-                /** @description Conflict */
-                409: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ErrorResponse"];
-                    };
-                };
-            };
-        };
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/branch/prescription-catalog/{id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post?: never;
-        /** Remove a catalog item (Branch Admin); old prescriptions keep their copy */
-        delete: {
-            parameters: {
-                query?: {
-                    branchId?: string;
-                };
-                header?: never;
-                path: {
-                    id: string;
-                };
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description Removed */
-                204: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content?: never;
-                };
-                /** @description Validation error */
-                400: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ErrorResponse"];
-                    };
-                };
-                /** @description Not authenticated */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ErrorResponse"];
-                    };
-                };
-                /** @description Not allowed */
-                403: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ErrorResponse"];
-                    };
-                };
-                /** @description Not found */
-                404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ErrorResponse"];
-                    };
-                };
-                /** @description Conflict */
-                409: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ErrorResponse"];
-                    };
-                };
-            };
-        };
-        options?: never;
-        head?: never;
-        /** Edit or deactivate a catalog item (Branch Admin) */
-        patch: {
-            parameters: {
-                query?: {
-                    branchId?: string;
-                };
-                header?: never;
-                path: {
-                    id: string;
-                };
-                cookie?: never;
-            };
-            requestBody?: {
-                content: {
-                    "application/json": components["schemas"]["UpdatePrescriptionCatalogItem"];
-                };
-            };
-            responses: {
-                /** @description Updated */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            data: components["schemas"]["PrescriptionCatalogItem"];
-                        };
-                    };
-                };
-                /** @description Validation error */
-                400: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ErrorResponse"];
-                    };
-                };
-                /** @description Not authenticated */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ErrorResponse"];
-                    };
-                };
-                /** @description Not allowed */
-                403: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ErrorResponse"];
-                    };
-                };
-                /** @description Not found */
-                404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ErrorResponse"];
-                    };
-                };
-                /** @description Conflict */
-                409: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ErrorResponse"];
-                    };
-                };
-            };
-        };
-        trace?: never;
-    };
-    "/branch/prescriptions": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** List prescriptions (doctors see only their own); search by PRE# or patient */
-        get: {
-            parameters: {
-                query?: {
-                    page?: number;
-                    pageSize?: number;
-                    search?: string;
-                    sort?: "date" | "-date" | "createdAt" | "-createdAt" | "prescriptionNo" | "-prescriptionNo";
-                    patientId?: string;
-                    patientNo?: number;
-                    doctorId?: string;
-                    consultationId?: string;
-                    templateVersion?: "current" | "previous";
-                    from?: string;
-                    to?: string;
-                    branchId?: string;
-                };
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description Page */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            data: components["schemas"]["Prescription"][];
-                            meta: components["schemas"]["PageMeta"];
-                        };
-                    };
-                };
-                /** @description Validation error */
-                400: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ErrorResponse"];
-                    };
-                };
-                /** @description Not authenticated */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ErrorResponse"];
-                    };
-                };
-                /** @description Not allowed */
-                403: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ErrorResponse"];
-                    };
-                };
-                /** @description Not found */
-                404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ErrorResponse"];
-                    };
-                };
-                /** @description Conflict */
-                409: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ErrorResponse"];
-                    };
-                };
-            };
-        };
-        put?: never;
-        /** Write a prescription. Catalog items copy their name, dose and instructions unless overridden. */
-        post: {
-            parameters: {
-                query?: {
-                    branchId?: string;
-                };
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody?: {
-                content: {
-                    "application/json": components["schemas"]["CreatePrescription"];
-                };
-            };
-            responses: {
-                /** @description Created */
-                201: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            data: components["schemas"]["Prescription"];
-                        };
-                    };
-                };
-                /** @description Validation error */
-                400: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ErrorResponse"];
-                    };
-                };
-                /** @description Not authenticated */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ErrorResponse"];
-                    };
-                };
-                /** @description Not allowed */
-                403: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ErrorResponse"];
-                    };
-                };
-                /** @description Not found */
-                404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ErrorResponse"];
-                    };
-                };
-                /** @description Conflict */
-                409: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ErrorResponse"];
-                    };
-                };
-            };
-        };
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/branch/prescriptions/follow-ups": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Follow-up patients: the latest prescription of each patient with its follow up date, oldest date first, and whether the next appointment is booked (doctors see only their own; a super admin without branchId sees every branch) */
-        get: {
-            parameters: {
-                query?: {
-                    page?: number;
-                    pageSize?: number;
-                    search?: string;
-                    sort?: "followupDate" | "-followupDate" | "date" | "-date" | "lastMessageAt" | "-lastMessageAt";
-                    from?: string;
-                    to?: string;
-                    doctorId?: string;
-                    /** @description upcoming: the follow up date is today or later; overdue: the date has passed and no appointment was booked; not_booked: no appointment after the prescription yet; booked: the next appointment is booked; done: the next appointment is completed (the follow up happened) */
-                    state?: "upcoming" | "overdue" | "not_booked" | "booked" | "done";
-                    /** @description with_date (default): only patients whose latest prescription has a follow up date; no_date: only those without one; all: both */
-                    followup?: "with_date" | "no_date" | "all";
-                    /** @description Part of the patient city */
-                    city?: string;
-                    /** @description Occupation, any case */
-                    occupation?: string;
-                    /** @description Husband's occupation, any case */
-                    husbandOccupation?: string;
-                    /** @description Last visit (the latest prescription date) on or after this date */
-                    visitFrom?: string;
-                    /** @description Last visit (the latest prescription date) on or before this date */
-                    visitTo?: string;
-                    /** @description Next appointment on or after this date (hides rows without one) */
-                    appointmentFrom?: string;
-                    /** @description Next appointment on or before this date (hides rows without one) */
-                    appointmentTo?: string;
-                    /** @description booked: the next appointment is booked and not done yet; not_booked: no appointment after the prescription; visited: the next appointment is completed */
-                    appointment?: "booked" | "not_booked" | "visited";
-                    /** @description active: uses the patient app; invited: has a clinic code but has not logged in yet; not_invited: no app and no valid code; disabled: app access turned off */
-                    app?: "active" | "invited" | "disabled" | "not_invited";
-                    /** @description Patient flag from the latest consultation: loyal_patient, financial_assistance (any level) or financial_assistance:<off_25, off_50, complimentary>, affordability:<no_budget_constraints, limited_budget, unable_to_afford>, unaffordable:<medication, follow_up_appointment, skincare, supplements> */
-                    flag?: "loyal_patient" | "financial_assistance" | "financial_assistance:off_25" | "financial_assistance:off_50" | "financial_assistance:complimentary" | "affordability:no_budget_constraints" | "affordability:limited_budget" | "affordability:unable_to_afford" | "unaffordable:medication" | "unaffordable:follow_up_appointment" | "unaffordable:skincare" | "unaffordable:supplements";
-                    /** @description When the patient last wrote in chat (to any doctor): today, week (last 7 days), month (last 30 days), older (more than 30 days ago) or never */
-                    lastMessage?: "today" | "week" | "month" | "older" | "never";
-                    branchId?: string;
-                };
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description Page */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            data: components["schemas"]["FollowUpPatient"][];
-                            meta: components["schemas"]["PageMeta"];
-                        };
-                    };
-                };
-                /** @description Validation error */
-                400: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ErrorResponse"];
-                    };
-                };
-                /** @description Not authenticated */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ErrorResponse"];
-                    };
-                };
-                /** @description Not allowed */
-                403: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ErrorResponse"];
-                    };
-                };
-                /** @description Not found */
-                404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ErrorResponse"];
-                    };
-                };
-                /** @description Conflict */
-                409: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ErrorResponse"];
-                    };
-                };
-            };
-        };
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/admin/prescriptions": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** All-branches access: prescriptions across every branch, with a branch filter */
-        get: {
-            parameters: {
-                query?: {
-                    page?: number;
-                    pageSize?: number;
-                    search?: string;
-                    sort?: "date" | "-date" | "createdAt" | "-createdAt" | "prescriptionNo" | "-prescriptionNo";
-                    patientId?: string;
-                    patientNo?: number;
-                    doctorId?: string;
-                    consultationId?: string;
-                    templateVersion?: "current" | "previous";
-                    from?: string;
-                    to?: string;
-                    branchId?: string;
-                };
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description Page */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            data: components["schemas"]["PrescriptionOverview"][];
-                            meta: components["schemas"]["PageMeta"];
-                        };
-                    };
-                };
-                /** @description Validation error */
-                400: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ErrorResponse"];
-                    };
-                };
-                /** @description Not authenticated */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ErrorResponse"];
-                    };
-                };
-                /** @description Not allowed */
-                403: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ErrorResponse"];
-                    };
-                };
-                /** @description Not found */
-                404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ErrorResponse"];
-                    };
-                };
-                /** @description Conflict */
-                409: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ErrorResponse"];
-                    };
-                };
-            };
-        };
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/branch/prescriptions/{id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Get a prescription */
-        get: {
-            parameters: {
-                query?: {
-                    branchId?: string;
-                };
-                header?: never;
-                path: {
-                    id: string;
-                };
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description Prescription */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            data: components["schemas"]["Prescription"];
-                        };
-                    };
-                };
-                /** @description Validation error */
-                400: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ErrorResponse"];
-                    };
-                };
-                /** @description Not authenticated */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ErrorResponse"];
-                    };
-                };
-                /** @description Not allowed */
-                403: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ErrorResponse"];
-                    };
-                };
-                /** @description Not found */
-                404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ErrorResponse"];
-                    };
-                };
-                /** @description Conflict */
-                409: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ErrorResponse"];
-                    };
-                };
-            };
-        };
-        put?: never;
-        post?: never;
-        /** Remove a prescription (soft delete, audited) */
-        delete: {
-            parameters: {
-                query?: {
-                    branchId?: string;
-                };
-                header?: never;
-                path: {
-                    id: string;
-                };
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description Removed */
-                204: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content?: never;
-                };
-                /** @description Validation error */
-                400: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ErrorResponse"];
-                    };
-                };
-                /** @description Not authenticated */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ErrorResponse"];
-                    };
-                };
-                /** @description Not allowed */
-                403: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ErrorResponse"];
-                    };
-                };
-                /** @description Not found */
-                404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ErrorResponse"];
-                    };
-                };
-                /** @description Conflict */
-                409: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ErrorResponse"];
-                    };
-                };
-            };
-        };
-        options?: never;
-        head?: never;
-        /** Edit a prescription; "items" replaces the item list. Audited. */
-        patch: {
-            parameters: {
-                query?: {
-                    branchId?: string;
-                };
-                header?: never;
-                path: {
-                    id: string;
-                };
-                cookie?: never;
-            };
-            requestBody?: {
-                content: {
-                    "application/json": components["schemas"]["UpdatePrescription"];
-                };
-            };
-            responses: {
-                /** @description Updated */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            data: components["schemas"]["Prescription"];
-                        };
-                    };
-                };
-                /** @description Validation error */
-                400: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ErrorResponse"];
-                    };
-                };
-                /** @description Not authenticated */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ErrorResponse"];
-                    };
-                };
-                /** @description Not allowed */
-                403: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ErrorResponse"];
-                    };
-                };
-                /** @description Not found */
-                404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ErrorResponse"];
-                    };
-                };
-                /** @description Conflict */
-                409: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ErrorResponse"];
-                    };
-                };
-            };
-        };
-        trace?: never;
-    };
-    "/branch/prescriptions/{id}/print": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Data for the printed prescription, grouped in posSoft order, with a signed signature URL. Read only: any doctor (not only the writer) and anyone with consultations.view can open it, for prescriptions of this branch or of a patient who visited this branch */
-        get: {
-            parameters: {
-                query?: {
-                    branchId?: string;
-                };
-                header?: never;
-                path: {
-                    id: string;
-                };
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description Print data */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            data: components["schemas"]["PrescriptionPrint"];
-                        };
-                    };
-                };
-                /** @description Validation error */
-                400: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ErrorResponse"];
-                    };
-                };
-                /** @description Not authenticated */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ErrorResponse"];
-                    };
-                };
-                /** @description Not allowed */
-                403: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ErrorResponse"];
-                    };
-                };
-                /** @description Not found */
-                404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ErrorResponse"];
-                    };
-                };
-                /** @description Conflict */
-                409: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ErrorResponse"];
-                    };
-                };
-            };
-        };
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/admin/prescriptions/{id}/print": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** All-branches access: print data for a prescription in any branch */
-        get: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    id: string;
-                };
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description Print data */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            data: components["schemas"]["PrescriptionPrint"];
-                        };
-                    };
-                };
-                /** @description Validation error */
-                400: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ErrorResponse"];
-                    };
-                };
-                /** @description Not authenticated */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ErrorResponse"];
-                    };
-                };
-                /** @description Not allowed */
-                403: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ErrorResponse"];
-                    };
-                };
-                /** @description Not found */
-                404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ErrorResponse"];
-                    };
-                };
-                /** @description Conflict */
-                409: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ErrorResponse"];
-                    };
-                };
-            };
-        };
-        put?: never;
-        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -42289,6 +42303,365 @@ export interface components {
                 }[];
             }[];
         };
+        /** @description Last change of the follow up date after the prescription was written; null if never changed */
+        FollowupChange: {
+            /**
+             * @description dashboard or app (the doctor app)
+             * @enum {string}
+             */
+            via: "dashboard" | "app";
+            /** Format: date-time */
+            at: string;
+            /** @description Name of the staff member who changed it */
+            by: string | null;
+        } | null;
+        CreatePrescriptionCatalogItem: {
+            /** @enum {string} */
+            category: "lab" | "imaging" | "genetic" | "supplement" | "medicine" | "glp" | "skin_care" | "hair_care" | "bhrt" | "symptom";
+            groupName: string;
+            name: string;
+            defaultDose?: string | null;
+            defaultInstructions?: string | null;
+            /** Format: uuid */
+            productId?: string | null;
+            sortOrder?: number;
+            isActive?: boolean;
+        };
+        UpdatePrescriptionCatalogItem: {
+            /** @enum {string} */
+            category?: "lab" | "imaging" | "genetic" | "supplement" | "medicine" | "glp" | "skin_care" | "hair_care" | "bhrt" | "symptom";
+            groupName?: string;
+            name?: string;
+            defaultDose?: string | null;
+            defaultInstructions?: string | null;
+            /** Format: uuid */
+            productId?: string | null;
+            sortOrder?: number;
+            isActive?: boolean;
+        };
+        CreatePrescription: {
+            /** Format: uuid */
+            patientId?: string;
+            /**
+             * Format: uuid
+             * @description Required unless the user is a doctor
+             */
+            doctorId?: string;
+            /**
+             * Format: uuid
+             * @description Patient and doctor are taken from it
+             */
+            consultationId?: string;
+            /**
+             * Format: date
+             * @example 2026-09-30
+             */
+            date?: string;
+            diagnosis: string;
+            /** @default {} */
+            notes: {
+                blood?: string | null;
+                imaging?: string | null;
+                supplements?: string | null;
+                skinCare?: string | null;
+                hairCare?: string | null;
+            };
+            planTreatment?: string | null;
+            /**
+             * Format: date
+             * @example 2026-09-30
+             */
+            followupDate: string;
+            /** @default [] */
+            items: {
+                /** Format: uuid */
+                catalogItemId?: string;
+                /** @enum {string} */
+                category?: "lab" | "imaging" | "genetic" | "supplement" | "medicine" | "glp" | "skin_care" | "hair_care" | "bhrt" | "symptom";
+                groupName?: string;
+                name?: string;
+                dose?: string | null;
+                instructions?: string | null;
+                optional?: boolean;
+            }[];
+        };
+        UpdatePrescription: {
+            /**
+             * Format: date
+             * @example 2026-09-30
+             */
+            date?: string;
+            diagnosis?: string;
+            notes?: {
+                blood?: string | null;
+                imaging?: string | null;
+                supplements?: string | null;
+                skinCare?: string | null;
+                hairCare?: string | null;
+            };
+            planTreatment?: string | null;
+            /**
+             * Format: date
+             * @example 2026-09-30
+             */
+            followupDate?: string;
+            items?: {
+                /** Format: uuid */
+                catalogItemId?: string;
+                /** @enum {string} */
+                category?: "lab" | "imaging" | "genetic" | "supplement" | "medicine" | "glp" | "skin_care" | "hair_care" | "bhrt" | "symptom";
+                groupName?: string;
+                name?: string;
+                dose?: string | null;
+                instructions?: string | null;
+                optional?: boolean;
+            }[];
+        };
+        FollowUpPatient: {
+            /**
+             * Format: uuid
+             * @description Null for a patient without a prescription
+             */
+            prescriptionId: string | null;
+            prescriptionNo: number | null;
+            /** Format: uuid */
+            consultationId: string | null;
+            /**
+             * Format: date
+             * @description Date of the latest prescription, or of the latest appointment when there is none
+             */
+            date: string;
+            /**
+             * Format: date
+             * @description null when the prescription has no follow up date
+             */
+            followupDate: string | null;
+            followupChange: components["schemas"]["FollowupChange"];
+            patient: {
+                /** Format: uuid */
+                id: string;
+                patientNo: number;
+                name: string;
+                phone: string;
+                city: string | null;
+                /** @description From the latest basic information that has one */
+                occupation: string | null;
+                husbandOccupation: string | null;
+                /** @description Whether the patient uses the patient app */
+                app: {
+                    /** @enum {string} */
+                    status: "active" | "invited" | "disabled" | "not_invited";
+                    /** Format: date-time */
+                    lastLoginAt: string | null;
+                };
+                /** @description Patient flags from the latest consultation in this branch */
+                flags: {
+                    loyalPatient: boolean;
+                    /** @enum {string|null} */
+                    affordability: "no_budget_constraints" | "limited_budget" | "unable_to_afford" | null;
+                    /** @enum {string|null} */
+                    unaffordableItem: "medication" | "follow_up_appointment" | "skincare" | "supplements" | null;
+                    /** @enum {string|null} */
+                    financialAssistance: "off_25" | "off_50" | "complimentary" | null;
+                };
+                /**
+                 * Format: date-time
+                 * @description When the patient last wrote in chat to any doctor; null if never
+                 */
+                lastMessageAt: string | null;
+            };
+            /** @description The next appointment after the prescription is completed */
+            followUpDone: boolean;
+            doctor: {
+                /** Format: uuid */
+                id: string;
+                name: string;
+            };
+            /** @description Branch of the prescription */
+            branch: {
+                /** Format: uuid */
+                id: string;
+                code: string;
+                name: string;
+            };
+            /** @description First appointment of the patient in the prescription branch after the prescription, if any */
+            nextAppointment: {
+                /** Format: uuid */
+                id: string;
+                /** Format: date */
+                date: string;
+                timeFrom: string;
+                status: string;
+            } | null;
+        };
+        PrescriptionCatalogItem: {
+            /** Format: uuid */
+            id: string;
+            code: string;
+            /** @enum {string} */
+            category: "lab" | "imaging" | "genetic" | "supplement" | "medicine" | "glp" | "skin_care" | "hair_care" | "bhrt" | "symptom";
+            groupName: string;
+            name: string;
+            defaultDose: string | null;
+            defaultInstructions: string | null;
+            /** Format: uuid */
+            productId: string | null;
+            sortOrder: number;
+            isActive: boolean;
+        };
+        Prescription: {
+            /** Format: uuid */
+            id: string;
+            /** @description Shown as PRE#<number> */
+            prescriptionNo: number;
+            /** Format: uuid */
+            branchId: string;
+            /** Format: uuid */
+            patientId: string;
+            patient: {
+                /** Format: uuid */
+                id: string;
+                patientNo: number;
+                name: string;
+                phone: string;
+            } | null;
+            /** Format: uuid */
+            doctorId: string;
+            doctor: {
+                /** Format: uuid */
+                id: string;
+                name: string;
+            } | null;
+            /** Format: uuid */
+            consultationId: string | null;
+            /** Format: date */
+            date: string;
+            diagnosis: string;
+            notes: {
+                [key: string]: string | null;
+            };
+            planTreatment: string | null;
+            /** Format: date */
+            followupDate: string | null;
+            followupChange: components["schemas"]["FollowupChange"];
+            /** @enum {string} */
+            templateVersion: "current" | "previous";
+            items: {
+                /** Format: uuid */
+                id: string;
+                /** Format: uuid */
+                catalogItemId: string | null;
+                /** @enum {string} */
+                category: "lab" | "imaging" | "genetic" | "supplement" | "medicine" | "glp" | "skin_care" | "hair_care" | "bhrt" | "symptom";
+                groupName: string;
+                name: string;
+                dose: string | null;
+                instructions: string | null;
+                optional: boolean;
+                sortOrder: number;
+            }[];
+            /** Format: uuid */
+            createdBy: string | null;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            updatedAt: string;
+        };
+        PrescriptionOverview: components["schemas"]["Prescription"] & {
+            branch: {
+                /** Format: uuid */
+                id: string;
+                code: string;
+                name: string;
+            } | null;
+        };
+        PrescriptionPrint: {
+            company: {
+                name: string;
+                phone: string | null;
+                logoPath: string | null;
+            } | null;
+            doctor: {
+                name: string;
+                phone: string | null;
+                details: string | null;
+                signatureUrl: string | null;
+            };
+            patient: {
+                patientNo: number;
+                name: string;
+                phone: string;
+                age: number | null;
+                city: string;
+                country: string | null;
+            };
+            prescription: {
+                /** Format: uuid */
+                id: string;
+                /** @description Shown as PRE#<number> */
+                prescriptionNo: number;
+                /** Format: uuid */
+                branchId: string;
+                /** Format: uuid */
+                patientId: string;
+                patient: {
+                    /** Format: uuid */
+                    id: string;
+                    patientNo: number;
+                    name: string;
+                    phone: string;
+                } | null;
+                /** Format: uuid */
+                doctorId: string;
+                doctor: {
+                    /** Format: uuid */
+                    id: string;
+                    name: string;
+                } | null;
+                /** Format: uuid */
+                consultationId: string | null;
+                /** Format: date */
+                date: string;
+                diagnosis: string;
+                notes: {
+                    [key: string]: string | null;
+                };
+                planTreatment: string | null;
+                /** Format: date */
+                followupDate: string | null;
+                followupChange: components["schemas"]["FollowupChange"];
+                /** @enum {string} */
+                templateVersion: "current" | "previous";
+                /** Format: uuid */
+                createdBy: string | null;
+                /** Format: date-time */
+                createdAt: string;
+                /** Format: date-time */
+                updatedAt: string;
+            };
+            sections: {
+                /** @enum {string} */
+                category: "lab" | "imaging" | "genetic" | "supplement" | "medicine" | "glp" | "skin_care" | "hair_care" | "bhrt" | "symptom";
+                note: string | null;
+                groups: {
+                    groupName: string;
+                    items: {
+                        /** Format: uuid */
+                        id: string;
+                        /** Format: uuid */
+                        catalogItemId: string | null;
+                        /** @enum {string} */
+                        category: "lab" | "imaging" | "genetic" | "supplement" | "medicine" | "glp" | "skin_care" | "hair_care" | "bhrt" | "symptom";
+                        groupName: string;
+                        name: string;
+                        dose: string | null;
+                        instructions: string | null;
+                        optional: boolean;
+                        sortOrder: number;
+                    }[];
+                }[];
+            }[];
+        };
         PatientOtp: {
             phone: string;
         };
@@ -44311,362 +44684,6 @@ export interface components {
                 testDate: string | null;
             }[];
             summary: components["schemas"]["LabReportSummary"] & (Record<string, never> | null);
-        };
-        /** @description Last change of the follow up date after the prescription was written; null if never changed */
-        FollowupChange: {
-            /**
-             * @description dashboard or app (the doctor app)
-             * @enum {string}
-             */
-            via: "dashboard" | "app";
-            /** Format: date-time */
-            at: string;
-            /** @description Name of the staff member who changed it */
-            by: string | null;
-        } | null;
-        CreatePrescriptionCatalogItem: {
-            /** @enum {string} */
-            category: "lab" | "imaging" | "genetic" | "supplement" | "medicine" | "glp" | "skin_care" | "hair_care" | "bhrt" | "symptom";
-            groupName: string;
-            name: string;
-            defaultDose?: string | null;
-            defaultInstructions?: string | null;
-            /** Format: uuid */
-            productId?: string | null;
-            sortOrder?: number;
-            isActive?: boolean;
-        };
-        UpdatePrescriptionCatalogItem: {
-            /** @enum {string} */
-            category?: "lab" | "imaging" | "genetic" | "supplement" | "medicine" | "glp" | "skin_care" | "hair_care" | "bhrt" | "symptom";
-            groupName?: string;
-            name?: string;
-            defaultDose?: string | null;
-            defaultInstructions?: string | null;
-            /** Format: uuid */
-            productId?: string | null;
-            sortOrder?: number;
-            isActive?: boolean;
-        };
-        CreatePrescription: {
-            /** Format: uuid */
-            patientId?: string;
-            /**
-             * Format: uuid
-             * @description Required unless the user is a doctor
-             */
-            doctorId?: string;
-            /**
-             * Format: uuid
-             * @description Patient and doctor are taken from it
-             */
-            consultationId?: string;
-            /**
-             * Format: date
-             * @example 2026-09-30
-             */
-            date?: string;
-            diagnosis: string;
-            /** @default {} */
-            notes: {
-                blood?: string | null;
-                imaging?: string | null;
-                supplements?: string | null;
-                skinCare?: string | null;
-                hairCare?: string | null;
-            };
-            planTreatment?: string | null;
-            /**
-             * Format: date
-             * @example 2026-09-30
-             */
-            followupDate: string;
-            /** @default [] */
-            items: {
-                /** Format: uuid */
-                catalogItemId?: string;
-                /** @enum {string} */
-                category?: "lab" | "imaging" | "genetic" | "supplement" | "medicine" | "glp" | "skin_care" | "hair_care" | "bhrt" | "symptom";
-                groupName?: string;
-                name?: string;
-                dose?: string | null;
-                instructions?: string | null;
-                optional?: boolean;
-            }[];
-        };
-        UpdatePrescription: {
-            /**
-             * Format: date
-             * @example 2026-09-30
-             */
-            date?: string;
-            diagnosis?: string;
-            notes?: {
-                blood?: string | null;
-                imaging?: string | null;
-                supplements?: string | null;
-                skinCare?: string | null;
-                hairCare?: string | null;
-            };
-            planTreatment?: string | null;
-            /**
-             * Format: date
-             * @example 2026-09-30
-             */
-            followupDate?: string;
-            items?: {
-                /** Format: uuid */
-                catalogItemId?: string;
-                /** @enum {string} */
-                category?: "lab" | "imaging" | "genetic" | "supplement" | "medicine" | "glp" | "skin_care" | "hair_care" | "bhrt" | "symptom";
-                groupName?: string;
-                name?: string;
-                dose?: string | null;
-                instructions?: string | null;
-                optional?: boolean;
-            }[];
-        };
-        FollowUpPatient: {
-            /** Format: uuid */
-            prescriptionId: string;
-            prescriptionNo: number;
-            /** Format: uuid */
-            consultationId: string | null;
-            /**
-             * Format: date
-             * @description Date of the prescription (the visit)
-             */
-            date: string;
-            /**
-             * Format: date
-             * @description null when the prescription has no follow up date
-             */
-            followupDate: string | null;
-            followupChange: components["schemas"]["FollowupChange"];
-            patient: {
-                /** Format: uuid */
-                id: string;
-                patientNo: number;
-                name: string;
-                phone: string;
-                city: string | null;
-                /** @description From the latest basic information that has one */
-                occupation: string | null;
-                husbandOccupation: string | null;
-                /** @description Whether the patient uses the patient app */
-                app: {
-                    /** @enum {string} */
-                    status: "active" | "invited" | "disabled" | "not_invited";
-                    /** Format: date-time */
-                    lastLoginAt: string | null;
-                };
-                /** @description Patient flags from the latest consultation in this branch */
-                flags: {
-                    loyalPatient: boolean;
-                    /** @enum {string|null} */
-                    affordability: "no_budget_constraints" | "limited_budget" | "unable_to_afford" | null;
-                    /** @enum {string|null} */
-                    unaffordableItem: "medication" | "follow_up_appointment" | "skincare" | "supplements" | null;
-                    /** @enum {string|null} */
-                    financialAssistance: "off_25" | "off_50" | "complimentary" | null;
-                };
-                /**
-                 * Format: date-time
-                 * @description When the patient last wrote in chat to any doctor; null if never
-                 */
-                lastMessageAt: string | null;
-            };
-            /** @description The next appointment after the prescription is completed */
-            followUpDone: boolean;
-            doctor: {
-                /** Format: uuid */
-                id: string;
-                name: string;
-            };
-            /** @description Branch of the prescription */
-            branch: {
-                /** Format: uuid */
-                id: string;
-                code: string;
-                name: string;
-            };
-            /** @description First appointment of the patient in the prescription branch after the prescription, if any */
-            nextAppointment: {
-                /** Format: uuid */
-                id: string;
-                /** Format: date */
-                date: string;
-                timeFrom: string;
-                status: string;
-            } | null;
-        };
-        PrescriptionCatalogItem: {
-            /** Format: uuid */
-            id: string;
-            code: string;
-            /** @enum {string} */
-            category: "lab" | "imaging" | "genetic" | "supplement" | "medicine" | "glp" | "skin_care" | "hair_care" | "bhrt" | "symptom";
-            groupName: string;
-            name: string;
-            defaultDose: string | null;
-            defaultInstructions: string | null;
-            /** Format: uuid */
-            productId: string | null;
-            sortOrder: number;
-            isActive: boolean;
-        };
-        Prescription: {
-            /** Format: uuid */
-            id: string;
-            /** @description Shown as PRE#<number> */
-            prescriptionNo: number;
-            /** Format: uuid */
-            branchId: string;
-            /** Format: uuid */
-            patientId: string;
-            patient: {
-                /** Format: uuid */
-                id: string;
-                patientNo: number;
-                name: string;
-                phone: string;
-            } | null;
-            /** Format: uuid */
-            doctorId: string;
-            doctor: {
-                /** Format: uuid */
-                id: string;
-                name: string;
-            } | null;
-            /** Format: uuid */
-            consultationId: string | null;
-            /** Format: date */
-            date: string;
-            diagnosis: string;
-            notes: {
-                [key: string]: string | null;
-            };
-            planTreatment: string | null;
-            /** Format: date */
-            followupDate: string | null;
-            followupChange: components["schemas"]["FollowupChange"];
-            /** @enum {string} */
-            templateVersion: "current" | "previous";
-            items: {
-                /** Format: uuid */
-                id: string;
-                /** Format: uuid */
-                catalogItemId: string | null;
-                /** @enum {string} */
-                category: "lab" | "imaging" | "genetic" | "supplement" | "medicine" | "glp" | "skin_care" | "hair_care" | "bhrt" | "symptom";
-                groupName: string;
-                name: string;
-                dose: string | null;
-                instructions: string | null;
-                optional: boolean;
-                sortOrder: number;
-            }[];
-            /** Format: uuid */
-            createdBy: string | null;
-            /** Format: date-time */
-            createdAt: string;
-            /** Format: date-time */
-            updatedAt: string;
-        };
-        PrescriptionOverview: components["schemas"]["Prescription"] & {
-            branch: {
-                /** Format: uuid */
-                id: string;
-                code: string;
-                name: string;
-            } | null;
-        };
-        PrescriptionPrint: {
-            company: {
-                name: string;
-                phone: string | null;
-                logoPath: string | null;
-            } | null;
-            doctor: {
-                name: string;
-                phone: string | null;
-                details: string | null;
-                signatureUrl: string | null;
-            };
-            patient: {
-                patientNo: number;
-                name: string;
-                phone: string;
-                age: number | null;
-                city: string;
-                country: string | null;
-            };
-            prescription: {
-                /** Format: uuid */
-                id: string;
-                /** @description Shown as PRE#<number> */
-                prescriptionNo: number;
-                /** Format: uuid */
-                branchId: string;
-                /** Format: uuid */
-                patientId: string;
-                patient: {
-                    /** Format: uuid */
-                    id: string;
-                    patientNo: number;
-                    name: string;
-                    phone: string;
-                } | null;
-                /** Format: uuid */
-                doctorId: string;
-                doctor: {
-                    /** Format: uuid */
-                    id: string;
-                    name: string;
-                } | null;
-                /** Format: uuid */
-                consultationId: string | null;
-                /** Format: date */
-                date: string;
-                diagnosis: string;
-                notes: {
-                    [key: string]: string | null;
-                };
-                planTreatment: string | null;
-                /** Format: date */
-                followupDate: string | null;
-                followupChange: components["schemas"]["FollowupChange"];
-                /** @enum {string} */
-                templateVersion: "current" | "previous";
-                /** Format: uuid */
-                createdBy: string | null;
-                /** Format: date-time */
-                createdAt: string;
-                /** Format: date-time */
-                updatedAt: string;
-            };
-            sections: {
-                /** @enum {string} */
-                category: "lab" | "imaging" | "genetic" | "supplement" | "medicine" | "glp" | "skin_care" | "hair_care" | "bhrt" | "symptom";
-                note: string | null;
-                groups: {
-                    groupName: string;
-                    items: {
-                        /** Format: uuid */
-                        id: string;
-                        /** Format: uuid */
-                        catalogItemId: string | null;
-                        /** @enum {string} */
-                        category: "lab" | "imaging" | "genetic" | "supplement" | "medicine" | "glp" | "skin_care" | "hair_care" | "bhrt" | "symptom";
-                        groupName: string;
-                        name: string;
-                        dose: string | null;
-                        instructions: string | null;
-                        optional: boolean;
-                        sortOrder: number;
-                    }[];
-                }[];
-            }[];
         };
         WriteOff: {
             /** @example 10.000 */
