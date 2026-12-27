@@ -20,6 +20,7 @@ import { formatDate, formatDateTime, formatRelative, isoDate } from '@/lib/forma
 import { doctorsApi, useAllBranchesDoctorOptions } from '@redux/features/doctors';
 import { useListOccupationsQuery } from '@redux/features/occupations';
 import { useGetFollowUpsQuery, type FollowUpPatient } from '@redux/features/prescriptions';
+import { CLINICAL_FILTER_NAMES, ClinicalFilters } from './clinical-filters';
 import { FollowupChangeNote } from './followup-change-note';
 import {
   PATIENT_FLAG_DETAILS,
@@ -124,6 +125,7 @@ export function FollowUpsPage() {
     appointmentFrom: undefined,
     appointmentTo: undefined,
     appointment: undefined,
+    ...(isSuperAdmin ? {} : Object.fromEntries(CLINICAL_FILTER_NAMES.map((name) => [name, undefined]))),
   });
   const branches = useBranchOptions(isSuperAdmin);
   const branchOptions = selectableBranchOptions(branches.data).map((b) => ({ value: b.id, label: b.name }));
@@ -405,6 +407,7 @@ export function FollowUpsPage() {
               ]}
             />
             <FlagFilter list={list} />
+            {isSuperAdmin ? <ClinicalFilters list={list} /> : null}
             <FilterSelect
               list={list}
               name="lastMessage"
