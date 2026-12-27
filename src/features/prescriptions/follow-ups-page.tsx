@@ -111,19 +111,19 @@ export function FollowUpsPage() {
     if (isSuperAdmin) setBranchId(row.branch.id);
     void navigate(path);
   };
-  const patients = list.filters.patients;
-  const newOnly = patients === 'new';
-  const followup = newOnly ? undefined : list.filters.followup;
-  const datedOnly = !followup && !patients;
+  const followup = list.filters.followup;
+  const newOnly = followup === 'new';
+  const everyone = followup === 'everyone';
+  const datedOnly = !followup;
   const chosenState = list.filters.state;
   const query = useGetFollowUpsQuery({
     ...list.query,
     branch: undefined,
     branchId: isSuperAdmin ? (chosenBranch ?? '') : undefined,
-    patients: patients === 'new' || patients === 'all' ? patients : undefined,
-    followup: followup === 'no_date' || followup === 'all' ? followup : undefined,
-    from: newOnly ? undefined : list.filters.from,
-    to: newOnly ? undefined : list.filters.to,
+    patients: newOnly ? 'new' : everyone ? 'all' : undefined,
+    followup: everyone ? 'all' : followup === 'no_date' ? 'no_date' : undefined,
+    from: newOnly || everyone ? undefined : list.filters.from,
+    to: newOnly || everyone ? undefined : list.filters.to,
     state: !datedOnly || chosenState === 'all' ? undefined : (chosenState ?? 'upcoming'),
     flag: patientFlagQuery(list.filters.flag, list.filters.flagDetail),
     flagDetail: undefined,
@@ -355,7 +355,7 @@ export function FollowUpsPage() {
     <>
       <PageHeader
         title="Follow-up Patients"
-        description="Each patient's follow up date from their latest prescription. Patients with a prescription and a follow up date show by default, upcoming first; choose New (no prescription) or All patients to see patients who visited but have no prescription yet, No follow up date to see the rest, Overdue or All follow ups in the status filter, and filter by last visit date (this week, this month…), app use or when the patient last messaged."
+        description="Each patient's follow up date from their latest prescription. Patients with a prescription and a follow up date show by default, upcoming first; choose No follow up date, New (no prescription) or All patients (everyone the doctor saw, with or without a prescription or follow up date) to see the rest, Overdue or All follow ups in the status filter, and filter by last visit date (this week, this month…), app use or when the patient last messaged."
       />
       <DataTable
         columns={columns}
@@ -393,17 +393,9 @@ export function FollowUpsPage() {
                 options={doctorOptions}
               />
             )}
-            <FilterSelect
-              list={list}
-              name="patients"
-              allLabel="Prescribed patients"
-              className="w-48"
-              options={[
-                { value: 'new', label: 'New (no prescription)' },
-                { value: 'all', label: 'All patients' },
-              ]}
-            />
-            {newOnly ? null : <DateRangeFilter list={list} placeholder="Any follow up date" presets />}
+            {newOnly || everyone ? null : (
+              <DateRangeFilter list={list} placeholder="Any follow up date" presets />
+            )}
             <DateRangeFilter
               list={list}
               placeholder="Any last visit date"
@@ -411,18 +403,17 @@ export function FollowUpsPage() {
               toKey="visitTo"
               presets
             />
-            {newOnly ? null : (
-              <FilterSelect
-                list={list}
-                name="followup"
-                allLabel="With follow up date"
-                className="w-48"
-                options={[
-                  { value: 'no_date', label: 'No follow up date' },
-                  { value: 'all', label: 'Any follow up date' },
-                ]}
-              />
-            )}
+            <FilterSelect
+              list={list}
+              name="followup"
+              allLabel="With follow up date"
+              className="w-48"
+              options={[
+                { value: 'no_date', label: 'No follow up date' },
+                { value: 'new', label: 'New (no prescription)' },
+                { value: 'everyone', label: 'All patients' },
+              ]}
+            />
             {datedOnly ? (
               <FilterSelect
                 list={list}
