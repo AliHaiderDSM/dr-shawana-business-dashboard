@@ -2,7 +2,7 @@ import type { ColumnDef } from '@tanstack/react-table';
 import { differenceInCalendarDays, parseISO } from 'date-fns';
 import { CalendarPlus, Eye, Printer, UserRound } from 'lucide-react';
 import { useState } from 'react';
-import { useNavigate } from 'react-router';
+import { Link, useNavigate } from 'react-router';
 import { DataTable } from '@/components/shared/data-table';
 import { DateRangeFilter, FilterCombobox, FilterSelect } from '@/components/shared/list-filters';
 import { PageHeader } from '@/components/shared/page-header';
@@ -12,7 +12,6 @@ import { RowActions } from '@/components/shared/row-actions';
 import { StatusBadge, type Tone } from '@/components/shared/status-badge';
 import { TruncatedText } from '@/components/shared/truncated-text';
 import { Input } from '@/components/ui/input';
-import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useListState, type ListState } from '@/hooks/use-list-state';
 import { useAuth } from '@/lib/auth/auth-context';
@@ -21,7 +20,6 @@ import { formatDate, formatDateTime, formatRelative, isoDate } from '@/lib/forma
 import { doctorsApi, useAllBranchesDoctorOptions } from '@redux/features/doctors';
 import { useListOccupationsQuery } from '@redux/features/occupations';
 import { useGetFollowUpsQuery, type FollowUpPatient } from '@redux/features/prescriptions';
-import { PatientActivityDetails, type ActivityCategory } from '../patient-activity/patient-activity-details';
 import { FollowupChangeNote } from './followup-change-note';
 import {
   PATIENT_FLAG_DETAILS,
@@ -105,8 +103,6 @@ function CityFilter({ list }: { list: ListState }) {
 export function FollowUpsPage() {
   const navigate = useNavigate();
   const { me, can, isSuperAdmin, setBranchId } = useAuth();
-  const [activityPatient, setActivityPatient] = useState<string | null>(null);
-  const [activityCategory, setActivityCategory] = useState<ActivityCategory | null>(null);
   const list = useListState({ defaultSort: 'followupDate' });
   const chosenBranch = list.filters.branch;
   const allBranches = isSuperAdmin && !chosenBranch;
@@ -172,7 +168,13 @@ export function FollowUpsPage() {
       cell: ({ row }) => (
         <div>
           <div className="flex items-center gap-1.5">
-            <TruncatedText text={row.original.patient.name} className="font-medium" />
+            <Link
+              to={`/patients/${row.original.patient.id}`}
+              onClick={(event) => event.stopPropagation()}
+              className="text-primary hover:underline"
+            >
+              <TruncatedText text={row.original.patient.name} className="font-medium" />
+            </Link>
             <PatientId no={row.original.patient.patientNo} className="text-xs" />
           </div>
           <div className="text-xs text-muted-foreground tabular-nums">{row.original.patient.phone}</div>
@@ -347,11 +349,11 @@ export function FollowUpsPage() {
         searchPlaceholder="Patient name, phone or ID"
         inlineToolbar
         exportFileName="follow-up-patients"
-        onRowClick={(r) => {
-          if (!isSuperAdmin) return void navigate(`/patients/${r.patient.id}`);
-          setActivityCategory(null);
-          setActivityPatient(r.patient.id);
-        }}
+        onRowClick={(r) =>
+          void navigate(
+            isSuperAdmin ? `/patient-activity?patientId=${r.patient.id}` : `/patients/${r.patient.id}`,
+          )
+        }
         rowClassName={(r) => (r.followUpDone ? 'bg-success-soft hover:bg-success-soft' : undefined)}
         emptyTitle="No follow-ups"
         emptyDescription="Follow up dates come from prescriptions. Change the dates or filters."
@@ -461,23 +463,6 @@ export function FollowUpsPage() {
           </>
         }
       />
-      <Sheet open={Boolean(activityPatient)} onOpenChange={(open) => !open && setActivityPatient(null)}>
-        <SheetContent className="w-full gap-0 overflow-y-auto sm:max-w-4xl">
-          <SheetHeader>
-            <SheetTitle>Patient activity</SheetTitle>
-            <SheetDescription>Appointments and sales of this patient across every branch.</SheetDescription>
-          </SheetHeader>
-          <div className="px-4 pb-6">
-            {activityPatient ? (
-              <PatientActivityDetails
-                patientId={activityPatient}
-                category={activityCategory}
-                onCategoryChange={setActivityCategory}
-              />
-            ) : null}
-          </div>
-        </SheetContent>
-      </Sheet>
     </>
   );
 }
