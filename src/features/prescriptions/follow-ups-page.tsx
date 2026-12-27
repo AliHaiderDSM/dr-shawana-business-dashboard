@@ -110,12 +110,15 @@ export function FollowUpsPage() {
     if (isSuperAdmin) setBranchId(row.branch.id);
     void navigate(path);
   };
+  const followup = list.filters.followup;
+  const datedOnly = !followup;
   const chosenState = list.filters.state;
   const query = useGetFollowUpsQuery({
     ...list.query,
     branch: undefined,
     branchId: isSuperAdmin ? (chosenBranch ?? '') : undefined,
-    state: chosenState === 'all' ? undefined : (chosenState ?? 'upcoming'),
+    followup: followup === 'no_date' || followup === 'all' ? followup : undefined,
+    state: !datedOnly || chosenState === 'all' ? undefined : (chosenState ?? 'upcoming'),
     flag: patientFlagQuery(list.filters.flag, list.filters.flagDetail),
     flagDetail: undefined,
     appointmentFrom: undefined,
@@ -145,10 +148,22 @@ export function FollowUpsPage() {
       accessorKey: 'followupDate',
       meta: { sortKey: 'followupDate', hideable: false },
       cell: ({ row }) => {
-        const due = dueLabel(row.original.followupDate);
+        const followupDate = row.original.followupDate;
+        if (!followupDate)
+          return (
+            <div className="whitespace-nowrap">
+              <StatusBadge tone="neutral">No follow up date</StatusBadge>
+              {row.original.followUpDone ? (
+                <StatusBadge tone="success" className="mt-1">
+                  Follow up done
+                </StatusBadge>
+              ) : null}
+            </div>
+          );
+        const due = dueLabel(followupDate);
         return (
           <div className="whitespace-nowrap">
-            <div className="font-medium">{formatDate(row.original.followupDate)}</div>
+            <div className="font-medium">{formatDate(followupDate)}</div>
             <FollowupChangeNote change={row.original.followupChange} compact className="mt-0.5" />
             {row.original.followUpDone ? (
               <StatusBadge tone="success" className="mt-1">
@@ -318,7 +333,7 @@ export function FollowUpsPage() {
     <>
       <PageHeader
         title="Follow-up Patients"
-        description="Each patient's follow up date from their latest prescription. Upcoming ones show first; choose Overdue or All follow ups in the status filter, and filter by last visit date (this week, this month…), app use or when the patient last messaged."
+        description="Each patient's follow up date from their latest prescription. Patients with a follow up date show by default, upcoming first; choose No follow up date or All patients to see the rest, Overdue or All follow ups in the status filter, and filter by last visit date (this week, this month…), app use or when the patient last messaged."
       />
       <DataTable
         columns={columns}
@@ -357,14 +372,26 @@ export function FollowUpsPage() {
             />
             <FilterSelect
               list={list}
-              name="state"
-              allLabel="Upcoming"
-              className="w-44"
+              name="followup"
+              allLabel="With follow up date"
+              className="w-48"
               options={[
-                { value: 'overdue', label: 'Overdue' },
-                { value: 'all', label: 'All follow ups' },
+                { value: 'no_date', label: 'No follow up date' },
+                { value: 'all', label: 'All patients' },
               ]}
             />
+            {datedOnly ? (
+              <FilterSelect
+                list={list}
+                name="state"
+                allLabel="Upcoming"
+                className="w-44"
+                options={[
+                  { value: 'overdue', label: 'Overdue' },
+                  { value: 'all', label: 'All follow ups' },
+                ]}
+              />
+            ) : null}
             <FilterSelect
               list={list}
               name="app"
