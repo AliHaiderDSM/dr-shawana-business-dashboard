@@ -16595,8 +16595,8 @@ export interface paths {
                     appointment?: "booked" | "not_booked" | "visited";
                     /** @description active: uses the patient app; invited: has a clinic code but has not logged in yet; not_invited: no app and no valid code; disabled: app access turned off */
                     app?: "active" | "invited" | "disabled" | "not_invited";
-                    /** @description Patient flag from the latest consultation: loyal_patient, financial_assistance (any level) or financial_assistance:<off_25, off_50, complimentary>, affordability:<no_budget_constraints, limited_budget, unable_to_afford>, unaffordable:<medication, follow_up_appointment, skincare, supplements> */
-                    flag?: "loyal_patient" | "financial_assistance" | "financial_assistance:off_25" | "financial_assistance:off_50" | "financial_assistance:complimentary" | "affordability:no_budget_constraints" | "affordability:limited_budget" | "affordability:unable_to_afford" | "unaffordable:medication" | "unaffordable:follow_up_appointment" | "unaffordable:skincare" | "unaffordable:supplements";
+                    /** @description Patient flag from the latest consultation: loyal_patient, financial_assistance (any level) or financial_assistance:<off_25, off_50, complimentary>, affordability:<no_budget_constraints, limited_budget, unable_to_afford>, unaffordable:<medication, follow_up_appointment, skincare, supplements>, category:<celebrity, male_patient, transgender, cancer_survivor, medical_professional, vip, complex_case, challenging> */
+                    flag?: "loyal_patient" | "financial_assistance" | "financial_assistance:off_25" | "financial_assistance:off_50" | "financial_assistance:complimentary" | "affordability:no_budget_constraints" | "affordability:limited_budget" | "affordability:unable_to_afford" | "unaffordable:medication" | "unaffordable:follow_up_appointment" | "unaffordable:skincare" | "unaffordable:supplements" | "category:celebrity" | "category:male_patient" | "category:transgender" | "category:cancer_survivor" | "category:medical_professional" | "category:vip" | "category:complex_case" | "category:challenging";
                     /** @description When the patient last wrote in chat (to any doctor): today, week (last 7 days), month (last 30 days), older (more than 30 days ago) or never */
                     lastMessage?: "today" | "week" | "month" | "older" | "never";
                     branchId?: string;
@@ -42554,6 +42554,8 @@ export interface components {
                     unaffordableItem: "medication" | "follow_up_appointment" | "skincare" | "supplements" | null;
                     /** @enum {string|null} */
                     financialAssistance: "off_25" | "off_50" | "complimentary" | null;
+                    /** @enum {string|null} */
+                    category: "celebrity" | "male_patient" | "transgender" | "cancer_survivor" | "medical_professional" | "vip" | "complex_case" | "challenging" | "serious" | "moderate" | "mild" | "follow_up" | null;
                 };
                 /**
                  * Format: date-time

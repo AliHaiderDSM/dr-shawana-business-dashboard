@@ -1,4 +1,5 @@
 import type { ConsultationFlags } from '@redux/features/consultations';
+import { VISIT_CATEGORIES, visitCategoryOf } from './visit-categories';
 
 type Affordability = NonNullable<ConsultationFlags['affordability']>;
 type UnaffordableItem = NonNullable<ConsultationFlags['unaffordableItem']>;
@@ -27,6 +28,7 @@ export const PATIENT_FLAG_FILTERS: { value: string; label: string }[] = [
   { value: 'loyal_patient', label: 'Loyal Patient' },
   { value: 'financial_assistance', label: 'Financial Assistance' },
   ...AFFORDABILITY,
+  ...VISIT_CATEGORIES.map((category) => ({ value: `category:${category.value}`, label: category.label })),
 ];
 
 export const PATIENT_FLAG_DETAILS: Record<
@@ -39,15 +41,17 @@ export const PATIENT_FLAG_DETAILS: Record<
 
 export function patientFlagQuery(flag: string | undefined, detail: string | undefined) {
   if (!flag) return undefined;
-  if (flag === 'loyal_patient') return flag;
+  if (flag === 'loyal_patient' || flag.startsWith('category:')) return flag;
   if (flag === 'financial_assistance') return detail ? `financial_assistance:${detail}` : flag;
   if (flag === 'unable_to_afford' && detail) return `unaffordable:${detail}`;
   return `affordability:${flag}`;
 }
 
-export function flagBadges(flags: ConsultationFlags) {
+export function flagBadges(flags: ConsultationFlags & { category?: string | null }) {
   const badges: string[] = [];
   if (flags.loyalPatient) badges.push('Loyal Patient');
+  const category = visitCategoryOf(flags.category);
+  if (category) badges.push(category.label);
   const assistance = ASSISTANCE.find((a) => a.value === flags.financialAssistance);
   if (assistance) badges.push(`Assistance ${assistance.label.replace(' (Complimentary)', '')}`);
   const affordability = AFFORDABILITY.find((a) => a.value === flags.affordability);
