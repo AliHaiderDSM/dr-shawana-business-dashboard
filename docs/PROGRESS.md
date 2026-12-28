@@ -12,6 +12,10 @@
 | D7 — Accounts, reports and dashboards                          | Done   | 2026-10-01 |
 | D8 — Polish and deployment                                     | Next   |            |
 
+## Country list never falls back to one country (2026-12-28)
+
+- The patient form's Country list comes from api.geocoded.me in the browser. When that request failed (network, blocker), the list showed only the current value (Pakistan) until a reload (reported for the Appointment Management role). A built-in list of every country (`country-codes.ts`, names from `Intl.DisplayNames`) is now used when the request fails or returns nothing, for every role.
+
 ## Follow-up carries the last visit (2026-11-23)
 
 - On a follow-up consultation, every section now starts from the patient's most recent previous visit (as editable form defaults), with the current visit's own values taking precedence per field. Before, the carry-over was skipped whenever a section already had any saved data, so follow-ups on imported visits showed their own sparse data instead of the earlier visit's. `startFrom` in `consultation-page.tsx` now pre-fills for follow-ups even over existing data; the clinical-remarks plan stays per-visit (`NOT_CARRIED`). On save, the filled-in values persist.

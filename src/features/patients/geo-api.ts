@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { BUILT_IN_COUNTRIES } from './country-codes';
 
 const GEO_API = 'https://api.geocoded.me/v2';
 const CITY_LIMIT = 100;
@@ -63,7 +64,9 @@ function useGeo<T>(path: string | null) {
 }
 
 export function useCountries() {
-  return useGeo<GeoCountry[]>('countries?limit=300');
+  const countries = useGeo<GeoCountry[]>('countries?limit=300');
+  const empty = countries.error || (countries.data !== null && countries.data.length === 0);
+  return empty ? { data: BUILT_IN_COUNTRIES, error: false, loading: false } : countries;
 }
 
 export function useCities(countryCode: string | null, search: string) {
