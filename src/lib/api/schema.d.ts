@@ -29173,6 +29173,95 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/admin/inventory/batches/{batchId}/early-dispatch": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Super admin: allow (or stop allowing) labels of this batch to be sold or dispatched while older batches are still in stock (audited) */
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    batchId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": components["schemas"]["BatchEarlyDispatch"];
+                };
+            };
+            responses: {
+                /** @description Batch */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: components["schemas"]["ProductBatchDetail"];
+                        };
+                    };
+                };
+                /** @description Validation error */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Not authenticated */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Not allowed */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Not found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Conflict */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/branch/inventory/batches/{batchId}/write-off": {
         parameters: {
             query?: never;
@@ -44766,6 +44855,9 @@ export interface components {
         DecideWriteOff: {
             note?: string | null;
         };
+        BatchEarlyDispatch: {
+            allow: boolean;
+        };
         ProductBatch: {
             /** Format: uuid */
             id: string;
@@ -44794,6 +44886,12 @@ export interface components {
             status: "ok" | "expiring" | "expired" | "no_expiry";
             /** Format: date-time */
             createdAt: string;
+            /** @description Set when the super admin allowed this batch to go out before older batches (labels of this batch skip the earliest-batch-first check) */
+            earlyDispatch: {
+                /** Format: date-time */
+                at: string;
+                by: string | null;
+            } | null;
         };
         ProductBatchDetail: {
             /** Format: uuid */
@@ -44823,6 +44921,12 @@ export interface components {
             status: "ok" | "expiring" | "expired" | "no_expiry";
             /** Format: date-time */
             createdAt: string;
+            /** @description Set when the super admin allowed this batch to go out before older batches (labels of this batch skip the earliest-batch-first check) */
+            earlyDispatch: {
+                /** Format: date-time */
+                at: string;
+                by: string | null;
+            } | null;
             movements: {
                 /** Format: uuid */
                 id: string;

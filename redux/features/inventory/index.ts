@@ -282,6 +282,18 @@ export const inventoryApi = baseApi.injectEndpoints({
         ),
       invalidatesTags: (_r, error) => (error ? [] : ['stock', 'products']),
     }),
+    setBatchEarlyDispatch: build.mutation<{ data: ProductBatchDetail }, { batchId: string; allow: boolean }>({
+      queryFn: ({ batchId, allow }) =>
+        toApi<{ data: ProductBatchDetail }>(() =>
+          unwrap(
+            api.PUT('/admin/inventory/batches/{batchId}/early-dispatch', {
+              params: { path: { batchId } },
+              body: { allow },
+            }),
+          ),
+        ),
+      invalidatesTags: (_r, error) => (error ? [] : ['stock']),
+    }),
     getInventoryItems: build.query<InventoryGetResponse<'/branch/inventory/items'>, Record<string, unknown>>({
       queryFn: (query) =>
         fromApi<InventoryGetResponse<'/branch/inventory/items'>>(() =>
@@ -466,6 +478,7 @@ export const {
   useGetProductBatchesQuery,
   useGetProductBatchQuery,
   useWriteOffProductBatchMutation,
+  useSetBatchEarlyDispatchMutation,
   useGetInventoryItemsQuery,
   useGetInventoryItemQuery,
   useGetInventoryItemBySerialQuery,

@@ -1,9 +1,10 @@
 import type { ColumnDef } from '@tanstack/react-table';
-import { ArrowLeft, Loader2, PackageMinus } from 'lucide-react';
+import { ArrowLeft, Loader2, PackageMinus, Truck, Undo2 } from 'lucide-react';
 import { useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router';
 import { toast } from 'sonner';
 import { BarcodeScanInput } from '@/components/shared/barcode-scan-input';
+import { ConfirmDialog } from '@/components/shared/confirm-dialog';
 import { DataTable } from '@/components/shared/data-table';
 import { ErrorState } from '@/components/shared/error-state';
 import { FilterSelect } from '@/components/shared/list-filters';
@@ -30,13 +31,14 @@ import { productsApi } from '@redux/features/catalog';
 import { useListState } from '@/hooks/use-list-state';
 import { toastError } from '@/lib/api/errors';
 import { useAuth } from '@/lib/auth/auth-context';
-import { formatDate, formatMoney, formatQuantity } from '@/lib/format';
+import { formatDate, formatDateTime, formatMoney, formatQuantity } from '@/lib/format';
 import { cn } from '@/lib/utils';
 import {
   findItemBySerial,
   useSerialSummary,
   useBatch,
   useBatches,
+  useSetBatchEarlyDispatchMutation,
   useWriteOff,
   type BatchStatus,
   type ProductBatch,
@@ -145,8 +147,14 @@ export const batchColumns = (
   {
     id: 'status',
     header: 'Status',
-    accessorFn: (r) => STATUS[r.status].label,
-    cell: ({ row }) => <BatchStatusBadge status={row.original.status} />,
+    accessorFn: (r) =>
+      r.earlyDispatch ? `${STATUS[r.status].label}, early dispatch` : STATUS[r.status].label,
+    cell: ({ row }) => (
+      <div className="flex flex-wrap gap-1">
+        <BatchStatusBadge status={row.original.status} />
+        {row.original.earlyDispatch ? <StatusBadge tone="info">Early dispatch</StatusBadge> : null}
+      </div>
+    ),
   },
 ];
 
@@ -364,8 +372,10 @@ function referenceLink(m: ProductBatchDetail['movements'][number]) {
 
 export function BatchDetailPage() {
   const { id = '' } = useParams();
-  const { can, me } = useAuth();
+  const { can, me, isSuperAdmin } = useAuth();
   const query = useBatch(id);
+  const [setEarlyDispatch] = useSetBatchEarlyDispatchMutation();
+  const [confirmingEarly, setConfirmingEarly] = useState(false);
   const canReport =
     (can('stock.update') || me?.role === 'dispatcher') &&
     (me?.role !== 'warehouse_keeper' || query.data?.branchId === me.profile.branchId);
@@ -389,12 +399,19 @@ export function BatchDetailPage() {
           <span className="flex items-center gap-3">
             <span className="font-mono">{b.batchNo}</span>
             <BatchStatusBadge status={b.status} />
+            {b.earlyDispatch ? <StatusBadge tone="info">Early dispatch allowed</StatusBadge> : null}
           </span>
         }
         description={me?.role === 'warehouse_keeper' ? `${b.productName} · ${b.branchName}` : b.productName}
         actions={
           <>
             <PrintButton />
+            {isSuperAdmin ? (
+              <Button variant="outline" onClick={() => setConfirmingEarly(true)}>
+                {b.earlyDispatch ? <Undo2 /> : <Truck />}
+                {b.earlyDispatch ? 'Stop early dispatch' : 'Allow early dispatch'}
+              </Button>
+            ) : null}
             {canReport && Number(b.quantity) > 0 ? (
               <Button variant="outline" onClick={() => setWritingOff(true)}>
                 <PackageMinus />
@@ -453,11 +470,42 @@ export function BatchDetailPage() {
               { label: 'Purchase price', value: b.unitCost ? formatMoney(b.unitCost) : null },
               { label: 'Received', value: `${formatQuantity(b.received)} ${b.unit}` },
               { label: 'On hand', value: `${formatQuantity(b.quantity)} ${b.unit}` },
+              {
+                label: 'Early dispatch',
+                value: b.earlyDispatch
+                  ? `Allowed${b.earlyDispatch.by ? ` by ${b.earlyDispatch.by}` : ''} on ${formatDateTime(b.earlyDispatch.at)}`
+                  : 'No: older batches go out first',
+              },
             ]}
           />
         </Panel>
       </div>
       {writingOff ? <WriteOffDialog batch={b} onClose={() => setWritingOff(false)} /> : null}
+      <ConfirmDialog
+        open={confirmingEarly}
+        onOpenChange={setConfirmingEarly}
+        title={
+          b.earlyDispatch ? `Stop early dispatch of ${b.batchNo}?` : `Allow early dispatch of ${b.batchNo}?`
+        }
+        description={
+          b.earlyDispatch
+            ? 'Labels of this batch will again wait until older batches of the product are used up.'
+            : 'Labels of this batch can be sold and dispatched now, even while older batches of the product are still in stock.'
+        }
+        confirmLabel={b.earlyDispatch ? 'Stop early dispatch' : 'Allow early dispatch'}
+        onConfirm={() =>
+          setEarlyDispatch({ batchId: b.id, allow: !b.earlyDispatch })
+            .unwrap()
+            .then(() =>
+              toast.success(
+                b.earlyDispatch
+                  ? `${b.batchNo} waits for older batches again`
+                  : `${b.batchNo} can go out now`,
+              ),
+            )
+            .catch(toastError)
+        }
+      />
     </>
   );
 }
