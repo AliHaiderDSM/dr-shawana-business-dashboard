@@ -31,6 +31,7 @@
 - Patient Chats has three tabs: All chats, Awaiting (only chats where the patient sent the last message, with the count for all doctors or the chosen doctor) and Tags. With a doctor chosen the Tags tab shows only that doctor's own tags, and changing the doctor clears the chosen tag.
 - Follow-up Patients: the Last visit column and the last visit filter use `lastVisit` (the latest completed appointment). Under it the prescription number shows, with its date when it is not the same day; rows without a prescription say No prescription yet.
 - Follow-up Patients with All patients: the date filter is Any appointment date (every patient with an appointment in the range, cancelled too, like All Appointments), and the Last visit cell adds the appointment in the range with its status.
+- Patient Requests has a category filter (all-branch view). The Super Admin opens it on Ask Dr. Shawana; All categories or another category shows the rest.
 
 ## Country list never falls back to one country (2026-12-28)
 

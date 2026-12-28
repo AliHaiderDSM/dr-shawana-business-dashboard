@@ -24,6 +24,7 @@ import {
   usePatientRequests,
   useUpdatePatientRequestMutation,
   type PatientRequest,
+  type PatientRequestCategory,
   type PatientRequestFilter,
   type PatientRequestStatus,
 } from '@redux/features/patient-requests';
@@ -175,7 +176,17 @@ export function PatientRequestsPage() {
   const [branchId, setBranchId] = useState<string>();
   const [repliedBy, setRepliedBy] = useState<string>();
   const [range, setRange] = useState<{ from?: string; to?: string }>({});
-  const requests = usePatientRequests({ status, branchId, repliedBy, from: range.from, to: range.to });
+  const [category, setCategory] = useState<PatientRequestCategory | undefined>(() =>
+    isSuperAdmin ? 'ask_doctor' : undefined,
+  );
+  const requests = usePatientRequests({
+    status,
+    branchId,
+    repliedBy,
+    category,
+    from: range.from,
+    to: range.to,
+  });
   const branches = useBranchOptions(allBranchesView);
   const repliers = usePatientRequestRepliers(allBranchesView);
   const [openId, setOpenId] = useState<string | null>(null);
@@ -271,10 +282,7 @@ export function PatientRequestsPage() {
         toolbar={
           allBranchesView ? (
             <>
-              <Select
-                value={branchId ?? ALL}
-                onValueChange={(v) => setBranchId(v === ALL ? undefined : v)}
-              >
+              <Select value={branchId ?? ALL} onValueChange={(v) => setBranchId(v === ALL ? undefined : v)}>
                 <SelectTrigger className="w-44">
                   <SelectValue placeholder="All branches" />
                 </SelectTrigger>
@@ -288,9 +296,22 @@ export function PatientRequestsPage() {
                 </SelectContent>
               </Select>
               <Select
-                value={repliedBy ?? ALL}
-                onValueChange={(v) => setRepliedBy(v === ALL ? undefined : v)}
+                value={category ?? ALL}
+                onValueChange={(v) => setCategory(v === ALL ? undefined : (v as PatientRequestCategory))}
               >
+                <SelectTrigger className="w-48" aria-label="Category">
+                  <SelectValue placeholder="All categories" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value={ALL}>All categories</SelectItem>
+                  {(Object.keys(REQUEST_CATEGORY_LABELS) as PatientRequestCategory[]).map((c) => (
+                    <SelectItem key={c} value={c}>
+                      {REQUEST_CATEGORY_LABELS[c]}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+              <Select value={repliedBy ?? ALL} onValueChange={(v) => setRepliedBy(v === ALL ? undefined : v)}>
                 <SelectTrigger className="w-44">
                   <SelectValue placeholder="Replied by" />
                 </SelectTrigger>

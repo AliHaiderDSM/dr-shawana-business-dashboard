@@ -19779,6 +19779,7 @@ export interface paths {
                     patientId?: string;
                     branchId?: string;
                     repliedBy?: string;
+                    category?: "appointment" | "prescription" | "medicine_order" | "billing" | "profile_correction" | "general" | "other" | "ask_doctor";
                     from?: string;
                     to?: string;
                 };

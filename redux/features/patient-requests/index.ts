@@ -19,7 +19,7 @@ const accessTag = (patientId: string) => ({ type: 'patient-app-access' as const,
 export const patientRequestsApi = baseApi.injectEndpoints({
   endpoints: (build) => ({
     getPatientRequests: build.query<PatientRequestList, PatientRequestQuery>({
-      queryFn: ({ status, branchId, repliedBy, from, to }) =>
+      queryFn: ({ status, branchId, repliedBy, category, from, to }) =>
         fromApi<PatientRequestList>(() =>
           unwrap(
             api.GET('/branch/patient-requests', {
@@ -28,6 +28,7 @@ export const patientRequestsApi = baseApi.injectEndpoints({
                   ...(status === 'all' ? {} : { status }),
                   ...(branchId ? { branchId } : {}),
                   ...(repliedBy ? { repliedBy } : {}),
+                  ...(category ? { category } : {}),
                   ...(from ? { from } : {}),
                   ...(to ? { to } : {}),
                 },

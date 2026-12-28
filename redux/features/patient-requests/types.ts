@@ -16,6 +16,7 @@ export interface PatientRequestQuery {
   status: PatientRequestFilter;
   branchId?: string;
   repliedBy?: string;
+  category?: PatientRequestCategory;
   from?: string;
   to?: string;
 }
