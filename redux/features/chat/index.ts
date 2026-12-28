@@ -82,9 +82,15 @@ export const chatApi = baseApi.injectEndpoints({
         ),
       providesTags: ['doctor-chats'],
     }),
-    getAdminChatOverview: build.query<AdminChatOverview, void>({
-      queryFn: () =>
-        fromApi<AdminChatOverview>(() => unwrap(api.GET('/admin/chats/overview')).then((r) => r.data)),
+    getAdminChatOverview: build.query<AdminChatOverview, { doctorId?: string } | void>({
+      queryFn: (arg) =>
+        fromApi<AdminChatOverview>(() =>
+          unwrap(
+            api.GET('/admin/chats/overview', {
+              params: { query: arg?.doctorId ? { doctorId: arg.doctorId } : {} },
+            }),
+          ).then((r) => r.data),
+        ),
       providesTags: ['admin-chats'],
     }),
     getAdminChats: build.infiniteQuery<AdminChatPage, AdminChatListArg, number>({

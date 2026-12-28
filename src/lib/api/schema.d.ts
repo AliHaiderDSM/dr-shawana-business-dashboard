@@ -21785,10 +21785,12 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Super Admin only: totals of every patient chat and the doctors who have chats */
+        /** Super Admin only: totals of every patient chat, the doctors who have chats and the patient tags. With doctorId the tags are only that doctor's own tags on their chats. */
         get: {
             parameters: {
-                query?: never;
+                query?: {
+                    doctorId?: string;
+                };
                 header?: never;
                 path?: never;
                 cookie?: never;

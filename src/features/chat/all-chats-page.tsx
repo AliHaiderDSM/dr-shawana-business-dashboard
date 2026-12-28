@@ -3,6 +3,7 @@ import {
   ArrowLeftRight,
   Ban,
   ClipboardList,
+  Clock,
   FileImage,
   FileText,
   FolderUp,
@@ -21,6 +22,7 @@ import {
   X,
 } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { skipToken } from '@reduxjs/toolkit/query';
 import { Link } from 'react-router';
 import { toast } from 'sonner';
 import { openSignedUrl } from '@/components/shared/attachment-list';
@@ -132,11 +134,12 @@ function ChatRow({
   );
 }
 
-type ListView = 'all' | 'tags';
+type ListView = 'all' | 'awaiting' | 'tags';
 
-const VIEWS: { value: ListView; label: string }[] = [
-  { value: 'all', label: 'All chats' },
-  { value: 'tags', label: 'Tags' },
+const VIEWS: { value: ListView; label: string; icon: typeof Tags }[] = [
+  { value: 'all', label: 'All chats', icon: MessagesSquare },
+  { value: 'awaiting', label: 'Awaiting', icon: Clock },
+  { value: 'tags', label: 'Tags', icon: Tags },
 ];
 
 function TagPicker({
@@ -144,15 +147,23 @@ function TagPicker({
   selected,
   onSelect,
   loading,
+  forDoctor,
 }: {
   tags: AdminChatOverview['tags'];
   selected: string | null;
   onSelect: (key: string | null) => void;
   loading: boolean;
+  forDoctor: boolean;
 }) {
   if (loading) return <Skeleton className="h-16 w-full" />;
   if (tags.length === 0)
-    return <p className="py-2 text-xs text-muted-foreground">No tagged patient has a chat yet.</p>;
+    return (
+      <p className="py-2 text-xs text-muted-foreground">
+        {forDoctor
+          ? 'This doctor has no tagged patient with a chat yet.'
+          : 'No tagged patient has a chat yet.'}
+      </p>
+    );
   return (
     <div className="flex max-h-32 flex-wrap gap-1.5 overflow-y-auto">
       {tags.map((t) => {
@@ -191,13 +202,14 @@ function ChatList({
   const overview = useGetAdminChatOverviewQuery();
   const [search, setSearch] = useState('');
   const [doctorId, setDoctorId] = useState<string | null>(null);
+  const doctorOverview = useGetAdminChatOverviewQuery(doctorId ? { doctorId } : skipToken);
   const [view, setView] = useState<ListView>('all');
   const [tag, setTag] = useState<string | null>(null);
   const term = useDebounced(search.trim());
   const waitingForTag = view === 'tags' && !tag;
   const chats = useGetAdminChatsInfiniteQuery(
     {
-      status: 'all',
+      status: view === 'awaiting' ? 'awaiting_reply' : 'all',
       ...(term ? { search: term } : {}),
       ...(doctorId ? { doctorId } : {}),
       ...(view === 'tags' && tag ? { tag } : {}),
@@ -207,7 +219,15 @@ function ChatList({
   const pages = chats.data?.pages ?? [];
   const items = waitingForTag ? [] : pages.flatMap((p) => p.items);
   const total = pages[0]?.total ?? 0;
-  const tags = overview.data?.tags ?? [];
+  const tagSource = doctorId ? doctorOverview : overview;
+  const tags = tagSource.data?.tags ?? [];
+  const awaitingCount = doctorId
+    ? overview.data?.doctors.find((d) => d.id === doctorId)?.awaitingReply
+    : overview.data?.awaitingReply;
+  const chooseDoctor = (value: string | null) => {
+    setDoctorId(value);
+    setTag(null);
+  };
   const doctorOptions = (overview.data?.doctors ?? []).map((d) => ({
     value: d.id,
     label: d.name,
@@ -228,7 +248,7 @@ function ChatList({
         </div>
         <Combobox
           value={doctorId}
-          onChange={(value) => setDoctorId(value)}
+          onChange={chooseDoctor}
           options={doctorOptions}
           loading={overview.isLoading}
           placeholder="All doctors"
@@ -237,7 +257,7 @@ function ChatList({
           clearable
           aria-label="Filter by doctor"
         />
-        <div className="grid grid-cols-2 gap-1 rounded-lg bg-muted p-1">
+        <div className="grid grid-cols-3 gap-1 rounded-lg bg-muted p-1">
           {VIEWS.map((v) => (
             <button
               key={v.value}
@@ -250,16 +270,27 @@ function ChatList({
                   : 'text-muted-foreground hover:text-foreground',
               )}
             >
-              {v.value === 'tags' ? <Tags className="size-3.5" /> : <MessagesSquare className="size-3.5" />}
+              <v.icon className="size-3.5" />
               {v.label}
               {v.value === 'tags' && tags.length ? (
                 <span className="text-muted-foreground tabular-nums">{tags.length}</span>
+              ) : null}
+              {v.value === 'awaiting' && awaitingCount ? (
+                <span className="rounded-full bg-warning-soft px-1.5 text-[10px] font-semibold text-warning-soft-foreground tabular-nums">
+                  {formatCount(awaitingCount)}
+                </span>
               ) : null}
             </button>
           ))}
         </div>
         {view === 'tags' ? (
-          <TagPicker tags={tags} selected={tag} onSelect={setTag} loading={overview.isLoading} />
+          <TagPicker
+            tags={tags}
+            selected={tag}
+            onSelect={setTag}
+            loading={tagSource.isLoading}
+            forDoctor={Boolean(doctorId)}
+          />
         ) : null}
         {waitingForTag ? null : (
           <div className="text-xs text-muted-foreground">
@@ -295,7 +326,11 @@ function ChatList({
           ))}
           {items.length === 0 ? (
             <li className="px-3 py-10 text-center text-sm text-muted-foreground">
-              {term || doctorId || tag ? 'No chat matches these filters' : 'No patient chats yet'}
+              {view === 'awaiting' && !term && !doctorId
+                ? 'No chat is awaiting a reply'
+                : term || doctorId || tag || view === 'awaiting'
+                  ? 'No chat matches these filters'
+                  : 'No patient chats yet'}
             </li>
           ) : null}
           {chats.hasNextPage ? (
