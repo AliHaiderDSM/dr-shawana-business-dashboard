@@ -3,7 +3,6 @@ import {
   ArrowLeftRight,
   Ban,
   ClipboardList,
-  Clock,
   FileImage,
   FileText,
   FolderUp,
@@ -16,10 +15,8 @@ import {
   Search,
   Send,
   ShieldCheck,
-  Stethoscope,
   Tags,
   UserRound,
-  Users,
   Video,
   X,
 } from 'lucide-react';
@@ -32,7 +29,6 @@ import { EmptyState } from '@/components/shared/empty-state';
 import { ErrorState } from '@/components/shared/error-state';
 import { PageHeader } from '@/components/shared/page-header';
 import { PatientId } from '@/components/shared/patient-id';
-import { StatCard } from '@/components/shared/stat-card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -119,13 +115,6 @@ function ChatRow({
               {listTime(chat.lastMessageAt)}
             </span>
           </div>
-          <div className="flex items-center gap-1 truncate text-xs text-muted-foreground">
-            <Stethoscope className="size-3 shrink-0" />
-            <span className="truncate">
-              {chat.doctor.name}
-              {chat.doctor.branchName ? ` · ${chat.doctor.branchName}` : ''}
-            </span>
-          </div>
           <div className="flex items-center justify-between gap-2">
             <span className="truncate text-xs text-muted-foreground">
               {chat.lastSender === 'doctor' ? <span className="font-medium">Doctor: </span> : null}
@@ -173,6 +162,7 @@ function TagPicker({
             key={t.key}
             type="button"
             onClick={() => onSelect(active ? null : t.key)}
+            title={active ? 'Clear this tag' : undefined}
             className={cn(
               'flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-medium transition-colors',
               active ? 'border-primary bg-primary-soft text-primary' : 'bg-card hover:bg-muted',
@@ -181,6 +171,7 @@ function TagPicker({
             <span className="size-2 shrink-0 rounded-full" style={{ backgroundColor: t.color }} />
             {t.name}
             <span className="text-muted-foreground tabular-nums">{formatCount(t.conversations)}</span>
+            {active ? <X className="size-3.5" aria-label="Clear tag" /> : null}
           </button>
         );
       })}
@@ -700,11 +691,6 @@ function Composer({
           )}
         </div>
       )}
-      <p className="flex items-center gap-1.5 text-[11px] text-muted-foreground">
-        <ShieldCheck className="size-3.5 shrink-0" />
-        The patient sees your reply from {chat.doctor.name} and gets a notification. The doctor sees it marked
-        Super Admin.
-      </p>
     </div>
   );
 }
@@ -816,7 +802,6 @@ function Thread({ chat, onBack }: { chat: AdminChatConversation; onBack: () => v
 
 export function AllChatsPage() {
   const { isSuperAdmin } = useAuth();
-  const overview = useGetAdminChatOverviewQuery(undefined, { skip: !isSuperAdmin });
   const [active, setActive] = useState<AdminChatConversation | null>(null);
 
   if (!isSuperAdmin) {
@@ -829,38 +814,13 @@ export function AllChatsPage() {
     );
   }
 
-  const stats = overview.data;
   return (
     <div className="space-y-4">
       <PageHeader
         title="Patient Chats"
-        description="Every conversation between patients and their doctors in the mobile app, across all branches. Your replies reach the patient from their doctor."
+        description="Every conversation between patients and their doctors in the mobile app, across all branches."
       />
-      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-        <StatCard
-          icon={MessagesSquare}
-          label="Chats"
-          value={stats ? formatCount(stats.conversations) : <Skeleton className="h-7 w-16" />}
-        />
-        <StatCard
-          icon={Users}
-          label="Patients"
-          value={stats ? formatCount(stats.patients) : <Skeleton className="h-7 w-16" />}
-        />
-        <StatCard
-          icon={Stethoscope}
-          label="Doctors"
-          value={stats ? formatCount(stats.doctors.length) : <Skeleton className="h-7 w-16" />}
-        />
-        <StatCard
-          icon={Clock}
-          label="Awaiting doctor reply"
-          value={stats ? formatCount(stats.awaitingReply) : <Skeleton className="h-7 w-16" />}
-          hint="The patient sent the last message"
-          tone={stats && stats.awaitingReply > 0 ? 'warning' : undefined}
-        />
-      </div>
-      <div className="grid h-[calc(100vh-20rem)] min-h-[32rem] overflow-hidden rounded-xl border bg-card shadow-xs lg:grid-cols-[23rem_minmax(0,1fr)]">
+      <div className="grid h-[calc(100vh-13rem)] min-h-[32rem] overflow-hidden rounded-xl border bg-card shadow-xs lg:grid-cols-[23rem_minmax(0,1fr)]">
         <ChatList
           activeId={active?.id ?? null}
           onOpen={setActive}
