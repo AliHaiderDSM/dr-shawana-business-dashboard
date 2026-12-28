@@ -16583,9 +16583,9 @@ export interface paths {
                     occupation?: string;
                     /** @description Husband's occupation, any case */
                     husbandOccupation?: string;
-                    /** @description Last visit (the latest prescription date) on or after this date */
+                    /** @description Last visit (lastVisit: the latest completed appointment) on or after this date */
                     visitFrom?: string;
-                    /** @description Last visit (the latest prescription date) on or before this date */
+                    /** @description Last visit (lastVisit: the latest completed appointment) on or before this date */
                     visitTo?: string;
                     /** @description Next appointment on or after this date (hides rows without one) */
                     appointmentFrom?: string;
@@ -42955,6 +42955,11 @@ export interface components {
              * @description Date of the latest prescription, or of the latest appointment when there is none
              */
             date: string;
+            /**
+             * Format: date
+             * @description Last visit: date of the latest completed appointment of the patient in the branch (with that doctor when the list is one doctor). Falls back to date when there is none. visitFrom, visitTo and sort=date use it
+             */
+            lastVisit: string;
             /**
              * Format: date
              * @description null when the prescription has no follow up date

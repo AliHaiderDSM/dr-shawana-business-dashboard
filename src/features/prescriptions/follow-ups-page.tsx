@@ -301,15 +301,17 @@ export function FollowUpsPage() {
     {
       id: 'date',
       header: 'Last visit',
-      accessorKey: 'date',
+      accessorKey: 'lastVisit',
       meta: { sortKey: 'date' },
       cell: ({ row }) => (
         <div className="whitespace-nowrap">
-          <div>{formatDate(row.original.date)}</div>
+          <div>{formatDate(row.original.lastVisit)}</div>
           <div className="text-xs text-muted-foreground">
             {row.original.prescriptionNo === null
-              ? 'Appointment'
-              : `Prescription #${row.original.prescriptionNo}`}
+              ? 'No prescription yet'
+              : row.original.date === row.original.lastVisit
+                ? `Prescription #${row.original.prescriptionNo}`
+                : `Prescription #${row.original.prescriptionNo} · ${formatDate(row.original.date, 'dd MMM yyyy')}`}
           </div>
         </div>
       ),
@@ -356,7 +358,7 @@ export function FollowUpsPage() {
     <>
       <PageHeader
         title="Follow-up Patients"
-        description="Each patient's follow up date from their latest prescription. Patients with a prescription and a follow up date show by default, upcoming first; choose No follow up date, New (no prescription) or All patients (everyone the doctor saw, with or without a prescription or follow up date) to see the rest, Overdue or All follow ups in the status filter, and filter by last visit date (this week, this month…), app use or when the patient last messaged."
+        description="Each patient's follow up date from their latest prescription. Patients with a prescription and a follow up date show by default, upcoming first; choose No follow up date, New (no prescription) or All patients (everyone the doctor saw, with or without a prescription or follow up date) to see the rest, Overdue or All follow ups in the status filter, and filter by last visit (the latest completed appointment: this week, this month…), app use or when the patient last messaged."
       />
       <DataTable
         columns={columns}
