@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { Link } from 'react-router';
 import { toast } from 'sonner';
 import { DataTable } from '@/components/shared/data-table';
+import { ErrorState } from '@/components/shared/error-state';
 import { PageHeader } from '@/components/shared/page-header';
 import { PatientId } from '@/components/shared/patient-id';
 import { StatusBadge, type Tone } from '@/components/shared/status-badge';
@@ -112,10 +113,18 @@ function RequestSheet({ id, onClose }: { id: string | null; onClose: () => void 
         <SheetHeader className="border-b">
           <SheetTitle>{r ? r.requestNo : 'Patient request'}</SheetTitle>
           <SheetDescription>
-            {r ? `${REQUEST_CATEGORY_LABELS[r.category]} · ${formatDateTime(r.createdAt)}` : 'Loading…'}
+            {r
+              ? `${REQUEST_CATEGORY_LABELS[r.category]} · ${formatDateTime(r.createdAt)}`
+              : request.isError
+                ? 'Could not open this request'
+                : 'Loading…'}
           </SheetDescription>
         </SheetHeader>
-        {!r ? (
+        {!r && request.isError ? (
+          <div className="p-4">
+            <ErrorState error={request.error} onRetry={() => void request.refetch()} />
+          </div>
+        ) : !r ? (
           <div className="space-y-3 p-4">
             <Skeleton className="h-6 w-1/2" />
             <Skeleton className="h-24 w-full" />

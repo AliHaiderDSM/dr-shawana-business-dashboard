@@ -19777,7 +19777,8 @@ export interface paths {
                 query?: {
                     status?: "submitted" | "in_review" | "in_progress" | "resolved" | "closed" | "open";
                     patientId?: string;
-                    branchId?: string;
+                    /** @description Empty or left out = every branch the viewer may see */
+                    branchId?: string | "";
                     repliedBy?: string;
                     category?: "appointment" | "prescription" | "medicine_order" | "billing" | "profile_correction" | "general" | "other" | "ask_doctor";
                     from?: string;

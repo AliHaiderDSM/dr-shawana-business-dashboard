@@ -32,7 +32,7 @@
 - Follow-up Patients: the Last visit column and the last visit filter use `lastVisit` (the latest completed appointment). Under it the prescription number shows, with its date when it is not the same day; rows without a prescription say No prescription yet.
 - Follow-up Patients with All patients: the date filter is Any appointment date (every patient with an appointment in the range, cancelled too, like All Appointments).
 - Follow-up Patients: the Super Admin and doctors get a Follow up done filter (`appointment=visited`: the next appointment after the latest prescription is completed), in every mode. The Last visit cell no longer shows the appointment in the range.
-- Patient Requests has a category filter (all-branch view). The Super Admin opens it on Ask Dr. Shawana; All categories or another category shows the rest.
+- Patient Requests has a category filter (all-branch view). The Super Admin opens it on Ask Dr. Shawana; All categories or another category shows the rest. The menu item now shows for the Super Admin in every selected branch (a warehouse too), and All branches really lists every branch (the list, the request sheet and its save send an empty `branchId` so the selected branch is not added). The request sheet shows an error with retry instead of loading forever when it cannot open.
 
 ## Country list never falls back to one country (2026-12-28)
 

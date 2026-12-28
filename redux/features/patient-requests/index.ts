@@ -48,16 +48,21 @@ export const patientRequestsApi = baseApi.injectEndpoints({
     getPatientRequest: build.query<PatientRequestDetail, string>({
       queryFn: (id) =>
         fromApi<PatientRequestDetail>(() =>
-          unwrap(api.GET('/branch/patient-requests/{id}', { params: { path: { id } } })).then((r) => r.data),
+          unwrap(
+            api.GET('/branch/patient-requests/{id}', { params: { path: { id }, query: { branchId: '' } } }),
+          ).then((r) => r.data),
         ),
       providesTags: ['patient-requests'],
     }),
     updatePatientRequest: build.mutation<UpdatedPatientRequest, UpdatePatientRequestArg>({
       queryFn: ({ id, body }) =>
         toApi<UpdatedPatientRequest>(() =>
-          unwrap(api.PATCH('/branch/patient-requests/{id}', { params: { path: { id } }, body })).then(
-            (r) => r.data,
-          ),
+          unwrap(
+            api.PATCH('/branch/patient-requests/{id}', {
+              params: { path: { id }, query: { branchId: '' } },
+              body,
+            }),
+          ).then((r) => r.data),
         ),
       invalidatesTags: (_r, error) => (error ? [] : ['patient-requests', 'sidebar-badges']),
     }),
