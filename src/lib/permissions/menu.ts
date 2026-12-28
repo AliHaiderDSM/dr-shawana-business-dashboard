@@ -311,6 +311,7 @@ export const MENU: MenuGroup[] = [
         anyOf: ['patients.view'],
         scope: 'any',
         clinicOnly: true,
+        superAdminInEveryBranch: true,
       },
       {
         key: 'patient-history',

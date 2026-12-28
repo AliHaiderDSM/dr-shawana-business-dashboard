@@ -26,7 +26,7 @@ export const patientRequestsApi = baseApi.injectEndpoints({
               params: {
                 query: {
                   ...(status === 'all' ? {} : { status }),
-                  ...(branchId ? { branchId } : {}),
+                  branchId: branchId ?? '',
                   ...(repliedBy ? { repliedBy } : {}),
                   ...(category ? { category } : {}),
                   ...(from ? { from } : {}),
