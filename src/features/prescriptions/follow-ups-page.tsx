@@ -17,6 +17,7 @@ import { useListState, type ListState } from '@/hooks/use-list-state';
 import { useAuth } from '@/lib/auth/auth-context';
 import { selectableBranchOptions, useBranchOptions } from '@/lib/auth/branches';
 import { formatDate, formatDateTime, formatRelative, isoDate } from '@/lib/format';
+import { cn } from '@/lib/utils';
 import { doctorsApi, useAllBranchesDoctorOptions } from '@redux/features/doctors';
 import { useListOccupationsQuery } from '@redux/features/occupations';
 import { useGetFollowUpsQuery, type FollowUpPatient } from '@redux/features/prescriptions';
@@ -311,8 +312,21 @@ export function FollowUpsPage() {
               ? 'No prescription yet'
               : row.original.date === row.original.lastVisit
                 ? `Prescription #${row.original.prescriptionNo}`
-                : `Prescription #${row.original.prescriptionNo} · ${formatDate(row.original.date, 'dd MMM yyyy')}`}
+                : `Prescription #${row.original.prescriptionNo} · ${formatDate(row.original.date)}`}
           </div>
+          {row.original.rangeAppointment ? (
+            <div className="text-xs text-muted-foreground">
+              Appointment {formatDate(row.original.rangeAppointment.date, 'dd MMM')} ·{' '}
+              <span
+                className={cn(
+                  'capitalize',
+                  row.original.rangeAppointment.status === 'cancelled' && 'text-destructive',
+                )}
+              >
+                {row.original.rangeAppointment.status.replace(/_/g, ' ')}
+              </span>
+            </div>
+          ) : null}
         </div>
       ),
     },
@@ -358,7 +372,7 @@ export function FollowUpsPage() {
     <>
       <PageHeader
         title="Follow-up Patients"
-        description="Each patient's follow up date from their latest prescription. Patients with a prescription and a follow up date show by default, upcoming first; choose No follow up date, New (no prescription) or All patients (everyone the doctor saw, with or without a prescription or follow up date) to see the rest, Overdue or All follow ups in the status filter, and filter by last visit (the latest completed appointment: this week, this month…), app use or when the patient last messaged."
+        description="Each patient's follow up date from their latest prescription. Patients with a prescription and a follow up date show by default, upcoming first; choose No follow up date, New (no prescription) or All patients (everyone the doctor saw, with or without a prescription or follow up date) to see the rest, Overdue or All follow ups in the status filter, and filter by last visit (the latest completed appointment; with All patients the appointment date, cancelled included, like All Appointments), app use or when the patient last messaged."
       />
       <DataTable
         columns={columns}
@@ -401,7 +415,7 @@ export function FollowUpsPage() {
             )}
             <DateRangeFilter
               list={list}
-              placeholder="Any last visit date"
+              placeholder={everyone ? 'Any appointment date' : 'Any last visit date'}
               fromKey="visitFrom"
               toKey="visitTo"
               presets

@@ -16583,7 +16583,7 @@ export interface paths {
                     occupation?: string;
                     /** @description Husband's occupation, any case */
                     husbandOccupation?: string;
-                    /** @description Last visit (lastVisit: the latest completed appointment) on or after this date */
+                    /** @description Last visit (lastVisit: the latest completed appointment) on or after this date. With patients=all it is the appointment date instead: every patient with an appointment of any status, cancelled too, in the range */
                     visitFrom?: string;
                     /** @description Last visit (lastVisit: the latest completed appointment) on or before this date */
                     visitTo?: string;
@@ -43017,6 +43017,15 @@ export interface components {
             };
             /** @description First appointment of the patient in the prescription branch after the prescription, if any */
             nextAppointment: {
+                /** Format: uuid */
+                id: string;
+                /** Format: date */
+                date: string;
+                timeFrom: string;
+                status: string;
+            } | null;
+            /** @description With patients=all and visitFrom or visitTo: the latest appointment of the patient in that range (any status, cancelled too). Otherwise null */
+            rangeAppointment: {
                 /** Format: uuid */
                 id: string;
                 /** Format: date */
