@@ -893,7 +893,6 @@ export const SECTIONS: Record<SectionKey, SectionDef> = {
           {
             title: 'ERT (Estrogen Replacement Therapy)',
             single: true,
-            requiredOnFollowUp: true,
             options: choices(
               'start_ert:Start ERT',
               'stop_ert:Stop ERT',
@@ -904,7 +903,6 @@ export const SECTIONS: Record<SectionKey, SectionDef> = {
           {
             title: 'TRT (Testosterone Replacement Therapy)',
             single: true,
-            requiredOnFollowUp: true,
             options: choices(
               'start_trt:Start TRT',
               'stop_trt:Stop TRT',
