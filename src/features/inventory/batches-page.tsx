@@ -489,8 +489,8 @@ export function BatchDetailPage() {
         }
         description={
           b.earlyDispatch
-            ? 'Labels of this batch will again wait until older batches of the product are used up.'
-            : 'Labels of this batch can be sold and dispatched now, even while older batches of the product are still in stock.'
+            ? 'In the Main Warehouse and every branch, this batch will again wait until older batches of the product are used up.'
+            : 'In the Main Warehouse and every branch (Dispatch included, also for stock that arrives later), this batch can be sent out, sold and dispatched now, even while older batches of the product are still in stock.'
         }
         confirmLabel={b.earlyDispatch ? 'Stop early dispatch' : 'Allow early dispatch'}
         onConfirm={() =>
