@@ -188,7 +188,7 @@ export function sectionResolver(section: SectionDef): Resolver<FormValues> {
         raw === undefined ||
         (typeof raw === 'string' && raw.trim() === '') ||
         (Array.isArray(raw) && raw.length === 0);
-      if (field.required && empty) {
+      if ((field.required || field.requiredWhen?.(values)) && empty) {
         errors[field.key] = { type: 'required', message: `${field.label} is required` };
         continue;
       }

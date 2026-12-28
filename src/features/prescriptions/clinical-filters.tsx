@@ -47,7 +47,9 @@ const CLINICAL_FILTERS: { name: string; label: string; width: string; options: O
   { name: 'treatment', label: 'Treatment plan', width: 'w-44', options: therapies },
 ];
 
-export const CLINICAL_FILTER_NAMES = CLINICAL_FILTERS.map((filter) => filter.name);
+export const OTHER_DIAGNOSES_STAGE = 'other_diagnoses';
+
+export const CLINICAL_FILTER_NAMES = [...CLINICAL_FILTERS.map((filter) => filter.name), 'diagnosis'];
 
 export function ClinicalFilters({ list }: { list: ListState }) {
   return (
@@ -63,6 +65,16 @@ export function ClinicalFilters({ list }: { list: ListState }) {
           options={filter.options}
         />
       ))}
+      {list.filters.menopauseStage === OTHER_DIAGNOSES_STAGE ? (
+        <FilterCombobox
+          list={list}
+          name="diagnosis"
+          allLabel="Other clinical diagnosis"
+          className="w-52"
+          contentClassName="w-80"
+          options={flat('diagnoses')}
+        />
+      ) : null}
     </>
   );
 }

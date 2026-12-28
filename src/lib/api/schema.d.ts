@@ -16560,9 +16560,11 @@ export interface paths {
                     /** @description upcoming: the follow up date is today or later; overdue: the date has passed and no appointment was booked; not_booked: no appointment after the prescription yet; booked: the next appointment is booked; done: the next appointment is completed (the follow up happened) */
                     state?: "upcoming" | "overdue" | "not_booked" | "booked" | "done";
                     /** @description Super admin only: menopause stage in the latest Clinical Remarks of the patient in the branch */
-                    menopauseStage?: "perimenopause" | "early_menopause" | "menopause" | "late_menopause" | "postmenopause";
+                    menopauseStage?: "perimenopause" | "early_menopause" | "menopause" | "late_menopause" | "postmenopause" | "other_diagnoses";
                     /** @description Super admin only: menopause type in the latest Clinical Remarks of the patient in the branch */
                     menopauseType?: "natural" | "surgical" | "induced" | "poi";
+                    /** @description Super admin only: other clinical diagnosis in the latest Clinical Remarks of the patient in the branch */
+                    diagnosis?: "osteopenia" | "osteoporosis" | "pcos" | "pms_pmdd" | "endometriosis" | "adenomyosis" | "ovarian_cyst" | "aub" | "dub" | "uterine_fibroids" | "endometrial_polyp" | "cervical_polyp" | "thickened_endometrium" | "other";
                     /** @description Super admin only: complaint in the latest Clinical Remarks of the patient in the branch */
                     complaint?: "vasomotor" | "gsm" | "musculoskeletal_disorder" | "hsdd" | "mood" | "sleep_disorder" | "cognitive" | "weight_metabolic" | "hair_loss" | "acne" | "other" | "no_complaints";
                     /** @description Super admin only: treatment adherence in the latest Clinical Remarks of the patient in the branch */
@@ -44068,7 +44070,7 @@ export interface components {
         };
         Section_clinical_assessment: {
             /** @default [] */
-            menopauseStage: ("perimenopause" | "early_menopause" | "menopause" | "late_menopause" | "postmenopause")[];
+            menopauseStage: ("perimenopause" | "early_menopause" | "menopause" | "late_menopause" | "postmenopause" | "other_diagnoses")[];
             /** @default [] */
             menopauseType: ("natural" | "surgical" | "induced" | "poi")[];
             /** @default [] */

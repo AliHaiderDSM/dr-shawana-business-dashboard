@@ -20,7 +20,7 @@ import { formatDate, formatDateTime, formatRelative, isoDate } from '@/lib/forma
 import { doctorsApi, useAllBranchesDoctorOptions } from '@redux/features/doctors';
 import { useListOccupationsQuery } from '@redux/features/occupations';
 import { useGetFollowUpsQuery, type FollowUpPatient } from '@redux/features/prescriptions';
-import { CLINICAL_FILTER_NAMES, ClinicalFilters } from './clinical-filters';
+import { CLINICAL_FILTER_NAMES, ClinicalFilters, OTHER_DIAGNOSES_STAGE } from './clinical-filters';
 import { FollowupChangeNote } from './followup-change-note';
 import {
   PATIENT_FLAG_DETAILS,
@@ -130,6 +130,7 @@ export function FollowUpsPage() {
     appointmentFrom: undefined,
     appointmentTo: undefined,
     appointment: undefined,
+    diagnosis: list.filters.menopauseStage === OTHER_DIAGNOSES_STAGE ? list.filters.diagnosis : undefined,
     ...(isSuperAdmin ? {} : Object.fromEntries(CLINICAL_FILTER_NAMES.map((name) => [name, undefined]))),
   });
   const branches = useBranchOptions(isSuperAdmin);

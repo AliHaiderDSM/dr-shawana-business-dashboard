@@ -57,6 +57,8 @@ function CheckGroupField({
   field: Extract<FieldDef, { kind: 'checks' }>;
   disabled?: boolean;
 }) {
+  const values = useWatch({ control }) as FormValues;
+  const required = field.required || Boolean(field.requiredWhen?.(values));
   return (
     <FormField
       control={control}
@@ -90,7 +92,7 @@ function CheckGroupField({
           <FormItem>
             <FormLabel className={cn(field.groups.some((g) => g.title) && 'text-base font-semibold')}>
               {field.label}
-              {field.required ? <span className="text-destructive">*</span> : null}
+              {required ? <span className="text-destructive">*</span> : null}
             </FormLabel>
             <div className="space-y-4">
               {field.groups.map((group, index) => (

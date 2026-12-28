@@ -10,6 +10,7 @@ interface Base {
   when?: Condition;
   required?: boolean;
   requiredOnFollowUp?: boolean;
+  requiredWhen?: Condition;
   description?: string;
   wide?: boolean;
 }
@@ -766,6 +767,7 @@ export const SECTIONS: Record<SectionKey, SectionDef> = {
               'menopause:Menopause at typical age (45–55 years)',
               'late_menopause:Late menopause (after age 55)',
               'postmenopause:Postmenopause',
+              'other_diagnoses:Other clinical diagnoses',
             ),
           },
         ],
@@ -790,6 +792,7 @@ export const SECTIONS: Record<SectionKey, SectionDef> = {
         kind: 'checks',
         key: 'diagnoses',
         label: 'Other clinical diagnoses',
+        requiredWhen: ticked('menopauseStage', 'other_diagnoses'),
         wide: true,
         groups: [
           {
