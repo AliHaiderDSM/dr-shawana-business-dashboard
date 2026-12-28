@@ -102,6 +102,7 @@ export const chatApi = baseApi.injectEndpoints({
                   status: queryArg.status,
                   ...(queryArg.search ? { search: queryArg.search } : {}),
                   ...(queryArg.doctorId ? { doctorId: queryArg.doctorId } : {}),
+                  ...(queryArg.tag ? { tag: queryArg.tag } : {}),
                 },
               },
             }),
@@ -132,6 +133,18 @@ export const chatApi = baseApi.injectEndpoints({
         ),
       providesTags: ['admin-chats'],
     }),
+    sendAdminChatReply: build.mutation<ChatMessage, SendDoctorChatReplyArg>({
+      queryFn: ({ conversationId, body, file, replyToId, durationMs }) =>
+        toApi<ChatMessage>(() => {
+          const form = new FormData();
+          if (body.trim()) form.append('body', body.trim());
+          if (file) form.append('file', file);
+          if (replyToId) form.append('replyToId', replyToId);
+          if (durationMs) form.append('durationMs', String(Math.round(durationMs)));
+          return uploadForm<ChatMessage>(`/admin/chats/${conversationId}/messages`, form);
+        }),
+      invalidatesTags: (_r, error) => (error ? [] : ['admin-chats']),
+    }),
     getAdminChatFileUrl: build.query<DoctorChatFileUrl, DoctorChatFileArg>({
       queryFn: ({ conversationId, messageId }) =>
         toApi<DoctorChatFileUrl>(() =>
@@ -161,6 +174,7 @@ export const {
   useGetAdminChatOverviewQuery,
   useGetAdminChatsInfiniteQuery,
   useGetAdminChatThreadInfiniteQuery,
+  useSendAdminChatReplyMutation,
 } = chatApi;
 
 export async function adminChatFileUrl(conversationId: string, messageId: string) {

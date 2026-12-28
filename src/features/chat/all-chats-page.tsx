@@ -4,23 +4,28 @@ import {
   Ban,
   ClipboardList,
   Clock,
-  Eye,
   FileImage,
   FileText,
   FolderUp,
   Loader2,
-  Lock,
   MessagesSquare,
   Mic,
+  Paperclip,
   Play,
+  Reply,
   Search,
+  Send,
+  ShieldCheck,
   Stethoscope,
+  Tags,
   UserRound,
   Users,
   Video,
+  X,
 } from 'lucide-react';
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router';
+import { toast } from 'sonner';
 import { openSignedUrl } from '@/components/shared/attachment-list';
 import { Combobox } from '@/components/shared/combobox';
 import { EmptyState } from '@/components/shared/empty-state';
@@ -31,6 +36,7 @@ import { StatCard } from '@/components/shared/stat-card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Skeleton } from '@/components/ui/skeleton';
+import { Textarea } from '@/components/ui/textarea';
 import { toastError } from '@/lib/api/errors';
 import { useAuth } from '@/lib/auth/auth-context';
 import { formatCount, formatDate, formatDateTime, initials } from '@/lib/format';
@@ -40,17 +46,12 @@ import {
   useGetAdminChatOverviewQuery,
   useGetAdminChatsInfiniteQuery,
   useGetAdminChatThreadInfiniteQuery,
+  useSendAdminChatReplyMutation,
   type AdminChatConversation,
-  type AdminChatListArg,
+  type AdminChatOverview,
   type ChatMessage,
 } from '@redux/features/chat';
-
-type Status = AdminChatListArg['status'];
-
-const STATUSES: { value: Status; label: string }[] = [
-  { value: 'all', label: 'All chats' },
-  { value: 'awaiting_reply', label: 'Awaiting reply' },
-];
+import { MAX_VOICE_SECONDS, useVoiceRecorder, voiceSupported } from './use-voice-recorder';
 
 function useDebounced<T>(value: T, delay = 350) {
   const [debounced, setDebounced] = useState(value);
@@ -142,6 +143,51 @@ function ChatRow({
   );
 }
 
+type ListView = 'all' | 'tags';
+
+const VIEWS: { value: ListView; label: string }[] = [
+  { value: 'all', label: 'All chats' },
+  { value: 'tags', label: 'Tags' },
+];
+
+function TagPicker({
+  tags,
+  selected,
+  onSelect,
+  loading,
+}: {
+  tags: AdminChatOverview['tags'];
+  selected: string | null;
+  onSelect: (key: string | null) => void;
+  loading: boolean;
+}) {
+  if (loading) return <Skeleton className="h-16 w-full" />;
+  if (tags.length === 0)
+    return <p className="py-2 text-xs text-muted-foreground">No tagged patient has a chat yet.</p>;
+  return (
+    <div className="flex max-h-32 flex-wrap gap-1.5 overflow-y-auto">
+      {tags.map((t) => {
+        const active = t.key === selected;
+        return (
+          <button
+            key={t.key}
+            type="button"
+            onClick={() => onSelect(active ? null : t.key)}
+            className={cn(
+              'flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-medium transition-colors',
+              active ? 'border-primary bg-primary-soft text-primary' : 'bg-card hover:bg-muted',
+            )}
+          >
+            <span className="size-2 shrink-0 rounded-full" style={{ backgroundColor: t.color }} />
+            {t.name}
+            <span className="text-muted-foreground tabular-nums">{formatCount(t.conversations)}</span>
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
 function ChatList({
   activeId,
   onOpen,
@@ -154,16 +200,23 @@ function ChatList({
   const overview = useGetAdminChatOverviewQuery();
   const [search, setSearch] = useState('');
   const [doctorId, setDoctorId] = useState<string | null>(null);
-  const [status, setStatus] = useState<Status>('all');
+  const [view, setView] = useState<ListView>('all');
+  const [tag, setTag] = useState<string | null>(null);
   const term = useDebounced(search.trim());
-  const chats = useGetAdminChatsInfiniteQuery({
-    status,
-    ...(term ? { search: term } : {}),
-    ...(doctorId ? { doctorId } : {}),
-  });
+  const waitingForTag = view === 'tags' && !tag;
+  const chats = useGetAdminChatsInfiniteQuery(
+    {
+      status: 'all',
+      ...(term ? { search: term } : {}),
+      ...(doctorId ? { doctorId } : {}),
+      ...(view === 'tags' && tag ? { tag } : {}),
+    },
+    { skip: waitingForTag },
+  );
   const pages = chats.data?.pages ?? [];
-  const items = pages.flatMap((p) => p.items);
+  const items = waitingForTag ? [] : pages.flatMap((p) => p.items);
   const total = pages[0]?.total ?? 0;
+  const tags = overview.data?.tags ?? [];
   const doctorOptions = (overview.data?.doctors ?? []).map((d) => ({
     value: d.id,
     label: d.name,
@@ -194,27 +247,41 @@ function ChatList({
           aria-label="Filter by doctor"
         />
         <div className="grid grid-cols-2 gap-1 rounded-lg bg-muted p-1">
-          {STATUSES.map((s) => (
+          {VIEWS.map((v) => (
             <button
-              key={s.value}
+              key={v.value}
               type="button"
-              onClick={() => setStatus(s.value)}
+              onClick={() => setView(v.value)}
               className={cn(
-                'rounded-md px-2 py-1.5 text-xs font-medium transition-colors',
-                status === s.value
+                'flex items-center justify-center gap-1.5 rounded-md px-2 py-1.5 text-xs font-medium transition-colors',
+                view === v.value
                   ? 'bg-card text-foreground shadow-xs'
                   : 'text-muted-foreground hover:text-foreground',
               )}
             >
-              {s.label}
+              {v.value === 'tags' ? <Tags className="size-3.5" /> : <MessagesSquare className="size-3.5" />}
+              {v.label}
+              {v.value === 'tags' && tags.length ? (
+                <span className="text-muted-foreground tabular-nums">{tags.length}</span>
+              ) : null}
             </button>
           ))}
         </div>
-        <div className="text-xs text-muted-foreground">
-          {chats.isLoading ? 'Loading chats…' : `${formatCount(total)} ${total === 1 ? 'chat' : 'chats'}`}
-        </div>
+        {view === 'tags' ? (
+          <TagPicker tags={tags} selected={tag} onSelect={setTag} loading={overview.isLoading} />
+        ) : null}
+        {waitingForTag ? null : (
+          <div className="text-xs text-muted-foreground">
+            {chats.isLoading ? 'Loading chats…' : `${formatCount(total)} ${total === 1 ? 'chat' : 'chats'}`}
+          </div>
+        )}
       </div>
-      {chats.isError ? (
+      {waitingForTag ? (
+        <div className="flex flex-1 flex-col items-center justify-center gap-2 p-6 text-center">
+          <Tags className="size-6 text-muted-foreground" />
+          <p className="text-sm text-muted-foreground">Choose a tag to see the chats of its patients.</p>
+        </div>
+      ) : chats.isError ? (
         <div className="p-3">
           <ErrorState error={chats.error} onRetry={() => void chats.refetch()} />
         </div>
@@ -237,9 +304,7 @@ function ChatList({
           ))}
           {items.length === 0 ? (
             <li className="px-3 py-10 text-center text-sm text-muted-foreground">
-              {term || doctorId || status !== 'all'
-                ? 'No chat matches these filters'
-                : 'No patient chats yet'}
+              {term || doctorId || tag ? 'No chat matches these filters' : 'No patient chats yet'}
             </li>
           ) : null}
           {chats.hasNextPage ? (
@@ -306,104 +371,340 @@ function MeetingCard({ meeting }: { meeting: NonNullable<ChatMessage['meeting']>
   );
 }
 
+function authorKey(message: ChatMessage) {
+  if (message.mine) return 'me';
+  if (message.fromAdmin) return 'admin';
+  return message.sender;
+}
+
 function Bubble({
   conversationId,
   message,
   showName,
   doctorName,
   patientName,
+  onReply,
 }: {
   conversationId: string;
   message: ChatMessage;
   showName: boolean;
   doctorName: string;
   patientName: string;
+  onReply: (message: ChatMessage) => void;
 }) {
   const fromDoctor = message.sender === 'doctor';
   const FileIcon = message.file?.type.startsWith('image/') ? FileImage : FileText;
+  const author = message.mine
+    ? 'You'
+    : message.fromAdmin
+      ? 'Super Admin'
+      : fromDoctor
+        ? doctorName
+        : patientName;
+  const replyButton = message.deleted ? null : (
+    <button
+      type="button"
+      aria-label="Reply"
+      title="Reply"
+      onClick={() => onReply(message)}
+      className="rounded-full p-1.5 text-muted-foreground opacity-0 transition-opacity group-hover:opacity-100 hover:bg-muted focus-visible:opacity-100"
+    >
+      <Reply className="size-4" />
+    </button>
+  );
   return (
-    <div className={cn('flex flex-col', fromDoctor ? 'items-end' : 'items-start')}>
+    <div className={cn('group flex flex-col', fromDoctor ? 'items-end' : 'items-start')}>
       {showName ? (
-        <span className="mb-1 px-1 text-[11px] font-medium text-muted-foreground">
-          {fromDoctor ? doctorName : patientName}
+        <span className="mb-1 flex items-center gap-1 px-1 text-[11px] font-medium text-muted-foreground">
+          {message.fromAdmin ? <ShieldCheck className="size-3 text-primary" /> : null}
+          {author}
+          {message.fromAdmin ? <span className="font-normal">· as {doctorName}</span> : null}
         </span>
       ) : null}
-      <div
-        className={cn(
-          'max-w-[78%] space-y-1.5 rounded-2xl px-3 py-2 text-sm shadow-xs',
-          fromDoctor ? 'rounded-tr-sm bg-primary text-primary-foreground' : 'rounded-tl-sm border bg-card',
-          message.deleted && 'italic opacity-80',
-        )}
-      >
-        {message.deleted ? (
-          <span className="flex items-center gap-1.5">
-            <Ban className="size-3.5 shrink-0" />
-            This message was deleted
-          </span>
-        ) : (
-          <>
-            {message.replyTo ? (
-              <div
-                className={cn(
-                  'rounded-md border-l-4 px-2 py-1 text-xs',
-                  fromDoctor
-                    ? 'border-primary-foreground/70 bg-primary-foreground/15'
-                    : 'border-primary bg-muted',
-                )}
-              >
-                <div className="font-semibold">
-                  {message.replyTo.sender === 'doctor' ? doctorName : patientName}
-                </div>
-                <div className="line-clamp-2 opacity-80">
-                  {message.replyTo.deleted
-                    ? 'This message was deleted'
-                    : message.replyTo.body ||
-                      (message.replyTo.file?.type.startsWith('audio/')
-                        ? 'Voice message'
-                        : (message.replyTo.file?.name ?? 'Message'))}
-                </div>
-              </div>
-            ) : null}
-            {message.kind === 'meeting' && message.meeting ? <MeetingCard meeting={message.meeting} /> : null}
-            {message.kind === 'record_upload' ? (
-              <div className="flex items-center gap-1.5 text-xs font-medium opacity-90">
-                <FolderUp className="size-3.5" />
-                Uploaded medical records
-              </div>
-            ) : null}
-            {message.planId ? (
-              <div className="flex items-center gap-1.5 text-xs font-medium opacity-90">
-                <ClipboardList className="size-3.5" />
-                Plan of treatment
-              </div>
-            ) : null}
-            {message.file?.type.startsWith('audio/') ? (
-              <VoiceMessage conversationId={conversationId} message={message} />
-            ) : message.file ? (
-              <button
-                type="button"
-                onClick={() => void openSignedUrl(() => adminChatFileUrl(conversationId, message.id))}
-                className={cn(
-                  'flex items-center gap-2 rounded-lg px-2 py-1.5 text-left',
-                  fromDoctor ? 'bg-primary-foreground/15' : 'bg-muted',
-                )}
-              >
-                <FileIcon className="size-4 shrink-0" />
-                <span className="truncate underline-offset-2 hover:underline">{message.file.name}</span>
-              </button>
-            ) : null}
-            {message.body ? <p className="break-words whitespace-pre-wrap">{message.body}</p> : null}
-          </>
-        )}
+      <div className={cn('flex max-w-full items-center gap-1', fromDoctor ? 'flex-row' : 'flex-row-reverse')}>
+        {replyButton}
         <div
+          onDoubleClick={() => (message.deleted ? undefined : onReply(message))}
           className={cn(
-            'text-right text-[11px] not-italic',
-            fromDoctor ? 'text-primary-foreground/75' : 'text-muted-foreground',
+            'max-w-[min(78%,36rem)] space-y-1.5 rounded-2xl px-3 py-2 text-sm shadow-xs',
+            fromDoctor ? 'rounded-tr-sm bg-primary text-primary-foreground' : 'rounded-tl-sm border bg-card',
+            message.deleted && 'italic opacity-80',
           )}
         >
-          {time(message.createdAt)}
+          {message.deleted ? (
+            <span className="flex items-center gap-1.5">
+              <Ban className="size-3.5 shrink-0" />
+              This message was deleted
+            </span>
+          ) : (
+            <>
+              {message.replyTo ? (
+                <div
+                  className={cn(
+                    'rounded-md border-l-4 px-2 py-1 text-xs',
+                    fromDoctor
+                      ? 'border-primary-foreground/70 bg-primary-foreground/15'
+                      : 'border-primary bg-muted',
+                  )}
+                >
+                  <div className="font-semibold">
+                    {message.replyTo.sender === 'doctor' ? doctorName : patientName}
+                  </div>
+                  <div className="line-clamp-2 opacity-80">
+                    {message.replyTo.deleted
+                      ? 'This message was deleted'
+                      : message.replyTo.body ||
+                        (message.replyTo.file?.type.startsWith('audio/')
+                          ? 'Voice message'
+                          : (message.replyTo.file?.name ?? 'Message'))}
+                  </div>
+                </div>
+              ) : null}
+              {message.kind === 'meeting' && message.meeting ? (
+                <MeetingCard meeting={message.meeting} />
+              ) : null}
+              {message.kind === 'record_upload' ? (
+                <div className="flex items-center gap-1.5 text-xs font-medium opacity-90">
+                  <FolderUp className="size-3.5" />
+                  Uploaded medical records
+                </div>
+              ) : null}
+              {message.planId ? (
+                <div className="flex items-center gap-1.5 text-xs font-medium opacity-90">
+                  <ClipboardList className="size-3.5" />
+                  Plan of treatment
+                </div>
+              ) : null}
+              {message.file?.type.startsWith('audio/') ? (
+                <VoiceMessage conversationId={conversationId} message={message} />
+              ) : message.file ? (
+                <button
+                  type="button"
+                  onClick={() => void openSignedUrl(() => adminChatFileUrl(conversationId, message.id))}
+                  className={cn(
+                    'flex items-center gap-2 rounded-lg px-2 py-1.5 text-left',
+                    fromDoctor ? 'bg-primary-foreground/15' : 'bg-muted',
+                  )}
+                >
+                  <FileIcon className="size-4 shrink-0" />
+                  <span className="truncate underline-offset-2 hover:underline">{message.file.name}</span>
+                </button>
+              ) : null}
+              {message.body ? <p className="break-words whitespace-pre-wrap">{message.body}</p> : null}
+            </>
+          )}
+          <div
+            className={cn(
+              'text-right text-[11px] not-italic',
+              fromDoctor ? 'text-primary-foreground/75' : 'text-muted-foreground',
+            )}
+          >
+            {time(message.createdAt)}
+          </div>
         </div>
       </div>
+    </div>
+  );
+}
+
+const ACCEPT = 'application/pdf,image/jpeg,image/png,image/webp';
+const MAX_BYTES = 10 * 1024 * 1024;
+
+function clock(total: number) {
+  return `${Math.floor(total / 60)}:${String(total % 60).padStart(2, '0')}`;
+}
+
+function quoteText(message: ChatMessage) {
+  return (
+    message.body?.trim() ||
+    (message.file?.type.startsWith('audio/') ? 'Voice message' : (message.file?.name ?? 'Message'))
+  );
+}
+
+function Composer({
+  chat,
+  replyTo,
+  onClearReply,
+}: {
+  chat: AdminChatConversation;
+  replyTo: ChatMessage | null;
+  onClearReply: () => void;
+}) {
+  const [sendReply, send] = useSendAdminChatReplyMutation();
+  const [text, setText] = useState('');
+  const [file, setFile] = useState<File | null>(null);
+  const fileInput = useRef<HTMLInputElement>(null);
+  const composer = useRef<HTMLTextAreaElement>(null);
+  const voice = useVoiceRecorder();
+  const canRecord = voiceSupported();
+
+  useEffect(() => {
+    if (replyTo) composer.current?.focus();
+  }, [replyTo]);
+
+  const submit = () => {
+    if (send.isLoading || (!text.trim() && !file)) return;
+    sendReply({ conversationId: chat.id, body: text, file, replyToId: replyTo?.id ?? null })
+      .unwrap()
+      .then(() => {
+        setText('');
+        setFile(null);
+        onClearReply();
+      })
+      .catch(toastError);
+  };
+
+  const startVoice = () => {
+    voice.start().catch((error: unknown) => {
+      const denied = error instanceof DOMException && error.name === 'NotAllowedError';
+      toast.error(
+        denied
+          ? 'Allow the microphone for this site to record a voice note.'
+          : error instanceof Error
+            ? error.message
+            : 'The microphone could not be opened.',
+      );
+    });
+  };
+
+  const sendVoice = useCallback(async () => {
+    const recorded = await voice.stop();
+    if (!recorded) return;
+    if (recorded.file.size > MAX_BYTES) {
+      toast.error('The voice note is larger than 10 MB.');
+      return;
+    }
+    sendReply({
+      conversationId: chat.id,
+      body: '',
+      file: recorded.file,
+      durationMs: recorded.durationMs,
+      replyToId: replyTo?.id ?? null,
+    })
+      .unwrap()
+      .then(onClearReply)
+      .catch(toastError);
+  }, [voice, sendReply, chat.id, replyTo, onClearReply]);
+
+  useEffect(() => {
+    if (voice.recording && voice.seconds >= MAX_VOICE_SECONDS) void sendVoice();
+  }, [voice.recording, voice.seconds, sendVoice]);
+
+  return (
+    <div className="space-y-2 border-t p-3">
+      {replyTo ? (
+        <div className="flex items-center gap-2">
+          <div className="min-w-0 flex-1 rounded-md border-l-4 border-primary bg-muted px-2 py-1 text-xs">
+            <div className="font-semibold">
+              {replyTo.mine ? 'You' : replyTo.sender === 'doctor' ? chat.doctor.name : chat.patient.name}
+            </div>
+            <div className="line-clamp-1 text-muted-foreground">{quoteText(replyTo)}</div>
+          </div>
+          <Button
+            variant="ghost"
+            size="icon"
+            className="size-7"
+            aria-label="Cancel the reply"
+            onClick={onClearReply}
+          >
+            <X />
+          </Button>
+        </div>
+      ) : null}
+      {file ? (
+        <div className="flex items-center gap-2 rounded-lg border bg-muted/40 px-3 py-1.5 text-sm">
+          <Paperclip className="size-4 text-muted-foreground" />
+          <span className="min-w-0 flex-1 truncate">{file.name}</span>
+          <Button
+            variant="ghost"
+            size="icon"
+            className="size-7"
+            aria-label="Remove file"
+            onClick={() => setFile(null)}
+          >
+            <X />
+          </Button>
+        </div>
+      ) : null}
+      {voice.recording ? (
+        <div className="flex items-center gap-2">
+          <Button variant="outline" size="icon" aria-label="Discard voice note" onClick={voice.cancel}>
+            <X />
+          </Button>
+          <div className="flex h-10 flex-1 items-center gap-2 rounded-md border bg-destructive/5 px-3 text-sm">
+            <span className="size-2.5 animate-pulse rounded-full bg-destructive" />
+            <span className="font-medium">Recording</span>
+            <span className="text-muted-foreground tabular-nums">{clock(voice.seconds)}</span>
+            <span className="ml-auto text-xs text-muted-foreground">Up to {clock(MAX_VOICE_SECONDS)}</span>
+          </div>
+          <Button aria-label="Send voice note" onClick={() => void sendVoice()}>
+            <Send />
+            Send
+          </Button>
+        </div>
+      ) : (
+        <div className="flex items-end gap-2">
+          <input
+            ref={fileInput}
+            type="file"
+            accept={ACCEPT}
+            className="hidden"
+            onChange={(e) => {
+              const picked = e.target.files?.[0] ?? null;
+              e.target.value = '';
+              if (!picked) return;
+              if (picked.size > MAX_BYTES) {
+                toast.error('The file is larger than 10 MB.');
+                return;
+              }
+              setFile(picked);
+            }}
+          />
+          <Button
+            variant="outline"
+            size="icon"
+            aria-label="Attach a PDF or photo"
+            onClick={() => fileInput.current?.click()}
+          >
+            <Paperclip />
+          </Button>
+          <Textarea
+            ref={composer}
+            rows={1}
+            value={text}
+            maxLength={4000}
+            placeholder={`Reply as ${chat.doctor.name}…`}
+            className="max-h-40 min-h-10 flex-1 resize-none"
+            onChange={(e) => setText(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter' && !e.shiftKey) {
+                e.preventDefault();
+                submit();
+              }
+            }}
+          />
+          {canRecord && !text.trim() && !file ? (
+            <Button
+              variant="outline"
+              size="icon"
+              aria-label="Record a voice note"
+              disabled={send.isLoading}
+              onClick={startVoice}
+            >
+              {send.isLoading ? <Loader2 className="animate-spin" /> : <Mic />}
+            </Button>
+          ) : (
+            <Button aria-label="Send" disabled={send.isLoading || (!text.trim() && !file)} onClick={submit}>
+              {send.isLoading ? <Loader2 className="animate-spin" /> : <Send />}
+            </Button>
+          )}
+        </div>
+      )}
+      <p className="flex items-center gap-1.5 text-[11px] text-muted-foreground">
+        <ShieldCheck className="size-3.5 shrink-0" />
+        The patient sees your reply from {chat.doctor.name} and gets a notification. The doctor sees it marked
+        Super Admin.
+      </p>
     </div>
   );
 }
@@ -418,6 +719,8 @@ function Thread({ chat, onBack }: { chat: AdminChatConversation; onBack: () => v
   useEffect(() => {
     bottom.current?.scrollIntoView({ block: 'end' });
   }, [lastId]);
+
+  const [replyTo, setReplyTo] = useState<ChatMessage | null>(null);
 
   let lastDay = '';
   let lastSender = '';
@@ -446,10 +749,6 @@ function Thread({ chat, onBack }: { chat: AdminChatConversation; onBack: () => v
           </div>
         </div>
         <div className="ml-auto flex items-center gap-2">
-          <span className="hidden items-center gap-1 rounded-full bg-muted px-2.5 py-1 text-xs font-medium text-muted-foreground md:flex">
-            <Eye className="size-3.5" />
-            Read only
-          </span>
           <Button asChild variant="outline" size="sm">
             <Link to={`/patients/${chat.patient.id}`}>
               <UserRound />
@@ -484,9 +783,9 @@ function Thread({ chat, onBack }: { chat: AdminChatConversation; onBack: () => v
           messages.map((m) => {
             const day = formatDate(m.createdAt);
             const divider = day !== lastDay;
-            const showName = divider || m.sender !== lastSender;
+            const showName = divider || authorKey(m) !== lastSender;
             lastDay = day;
-            lastSender = m.sender;
+            lastSender = authorKey(m);
             return (
               <div key={m.id} className="space-y-2">
                 {divider ? (
@@ -502,6 +801,7 @@ function Thread({ chat, onBack }: { chat: AdminChatConversation; onBack: () => v
                   showName={showName}
                   doctorName={chat.doctor.name}
                   patientName={chat.patient.name}
+                  onReply={setReplyTo}
                 />
               </div>
             );
@@ -509,11 +809,7 @@ function Thread({ chat, onBack }: { chat: AdminChatConversation; onBack: () => v
         )}
         <div ref={bottom} />
       </div>
-      <div className="flex items-center gap-2 border-t px-4 py-3 text-xs text-muted-foreground">
-        <Lock className="size-3.5 shrink-0" />
-        You are viewing this chat as Super Admin. Only {chat.doctor.name} can reply, from their Patient
-        Messages. Opening a chat is recorded in the audit log.
-      </div>
+      <Composer chat={chat} replyTo={replyTo} onClearReply={() => setReplyTo(null)} />
     </div>
   );
 }
@@ -538,7 +834,7 @@ export function AllChatsPage() {
     <div className="space-y-4">
       <PageHeader
         title="Patient Chats"
-        description="Every conversation between patients and their doctors in the mobile app, across all branches. Read only."
+        description="Every conversation between patients and their doctors in the mobile app, across all branches. Your replies reach the patient from their doctor."
       />
       <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
         <StatCard

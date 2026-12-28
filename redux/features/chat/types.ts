@@ -10,6 +10,7 @@ export type AdminChatOverview = Schemas['AdminChatOverview'];
 export interface AdminChatListArg {
   search?: string;
   doctorId?: string;
+  tag?: string;
   status: 'all' | 'awaiting_reply';
 }
 

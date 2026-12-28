@@ -21868,7 +21868,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Super Admin only: every patient chat with every doctor, newest first. Read only. */
+        /** Super Admin only: every patient chat with every doctor, newest first. */
         get: {
             parameters: {
                 query?: {
@@ -21877,6 +21877,8 @@ export interface paths {
                     /** @description Patient name, phone, patient number or doctor name */
                     search?: string;
                     doctorId?: string;
+                    /** @description Tag key from the overview: chats of patients with an appointment that has this tag */
+                    tag?: string;
                     /** @description awaiting_reply: the patient sent the last message */
                     status?: "all" | "awaiting_reply";
                 };
@@ -21960,7 +21962,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Super Admin only: messages of one chat, oldest first (50 per page; ?before= for older). Read only: does not mark anything read for the doctor. Opening a chat is written to the audit log. */
+        /** Super Admin only: messages of one chat, oldest first (50 per page; ?before= for older). Does not mark anything read for the doctor; messages carry fromAdmin and mine. Opening a chat is written to the audit log. */
         get: {
             parameters: {
                 query?: {
@@ -22036,7 +22038,76 @@ export interface paths {
             };
         };
         put?: never;
-        post?: never;
+        /** Super Admin only: reply in a patient chat. The patient sees it from the doctor and gets a push notification; the doctor sees it marked as sent by the Super Admin. Written to the audit log. Send text in "body" and/or one PDF, photo (JPG, PNG, WebP) or voice note (M4A, AAC, MP3, WebM, OGG) up to 10 MB in "file" (multipart). */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    conversationId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Sent */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: components["schemas"]["ChatMessage"];
+                        };
+                    };
+                };
+                /** @description Validation error */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Not authenticated */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Not allowed */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Not found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Conflict */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
         delete?: never;
         options?: never;
         head?: never;
@@ -43285,6 +43356,10 @@ export interface components {
                 /** @description 30 minutes after the end */
                 joinClosesAt: string;
             } | null;
+            /** @description Staff views only: the Super Admin sent it on behalf of the doctor (the patient sees it as the doctor) */
+            fromAdmin?: boolean;
+            /** @description Super Admin view only: you sent it (show "You") */
+            mine?: boolean;
             /** @description The doctor deleted this message for everyone. Body, file, reply, plan and meeting are null; show "This message was deleted". */
             deleted: boolean;
             createdAt: string;
@@ -43360,6 +43435,14 @@ export interface components {
                 branchName: string | null;
                 conversations: number;
                 awaitingReply: number;
+            }[];
+            /** @description Appointment tags of patients who have a chat, with the number of those chats */
+            tags: {
+                /** @description Tag name in lower case; same-named tags of every doctor and branch */
+                key: string;
+                name: string;
+                color: string;
+                conversations: number;
             }[];
         };
         ReportStockHold: {

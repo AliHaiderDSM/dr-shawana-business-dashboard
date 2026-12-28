@@ -12,6 +12,10 @@
 | D7 — Accounts, reports and dashboards                          | Done   | 2026-10-01 |
 | D8 — Polish and deployment                                     | Next   |            |
 
+## Patient Chats: reply and tags (2026-12-28)
+
+- The Super Admin can reply on Patient Chats (text, PDF or photo, voice note, reply to a message). Own messages show "You", another Super Admin's show "Super Admin · as <doctor>". The Awaiting reply tab became Tags: it lists every patient tag that has chats (colour, count); picking one lists those chats. The doctor's Patient Messages marks Super Admin replies with a "Super Admin" label (the doctor app too).
+
 ## Patient Chats for the Super Admin (2026-12-28)
 
 - The Super Admin menu item Patient Activity is gone (its page file removed); Patient Chats (`/patient-chats`, `all-chats-page.tsx`) takes its place. It shows totals (chats, patients, doctors, awaiting doctor reply), a list of every patient-doctor chat with search, a doctor filter and an Awaiting reply tab, and a read-only thread with the patient and doctor in the header, day dividers, sender names, files, voice notes, meeting cards and a link to the patient profile. The follow-up patient page keeps its activity details.

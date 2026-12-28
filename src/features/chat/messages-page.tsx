@@ -19,6 +19,7 @@ import {
   Play,
   Reply,
   Send,
+  ShieldCheck,
   Trash2,
   X,
 } from 'lucide-react';
@@ -387,6 +388,12 @@ function Bubble({
           mine ? 'rounded-br-sm bg-primary text-primary-foreground' : 'rounded-bl-sm border bg-card',
         )}
       >
+        {message.fromAdmin ? (
+          <div className="flex items-center gap-1 text-[11px] font-semibold text-primary-foreground/80">
+            <ShieldCheck className="size-3" />
+            Super Admin
+          </div>
+        ) : null}
         {message.replyTo ? <Quote message={message.replyTo} mine={mine} /> : null}
         {message.file?.type.startsWith('audio/') ? (
           <VoiceMessage message={message} conversationId={conversationId} mine={mine} />
