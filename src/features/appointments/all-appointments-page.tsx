@@ -31,7 +31,14 @@ import {
   useGetAllBranchesEntryNamesQuery,
   type AllBranchesAppointment,
 } from '@redux/features/appointments';
-import { appointmentNumber, MODE_LABELS, STATUS_LABELS, timeLabel, VISIT_LABELS } from './constants';
+import {
+  appointmentNumber,
+  MODE_LABELS,
+  STATUS_LABELS,
+  timeLabel,
+  timeRange,
+  VISIT_LABELS,
+} from './constants';
 import { VisitCell } from './visit-cell';
 
 export const branchAppointmentColumns = <
@@ -70,9 +77,12 @@ export const branchAppointmentColumns = <
   {
     id: 'time',
     header: 'Time',
-    accessorFn: (a) => a.timeFrom,
+    accessorFn: (a) => timeRange(a.timeFrom, a.timeTo),
     cell: ({ row }) => (
-      <span className="whitespace-nowrap tabular-nums">{timeLabel(row.original.timeFrom)}</span>
+      <div className="leading-tight whitespace-nowrap tabular-nums">
+        <div className="font-medium">{timeLabel(row.original.timeFrom)}</div>
+        <div className="text-xs text-muted-foreground">to {timeLabel(row.original.timeTo)}</div>
+      </div>
     ),
   },
   {

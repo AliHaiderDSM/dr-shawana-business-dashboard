@@ -12,6 +12,11 @@
 | D7 — Accounts, reports and dashboards                          | Done   | 2026-10-01 |
 | D8 — Polish and deployment                                     | Next   |            |
 
+## Remove an appointment payment from Edit, end time on other branches (2026-12-28)
+
+- Edit appointment: each saved payment has Remove next to Edit (with confirm, `appointmentPayments.delete`), using the existing `DELETE /branch/appointments/:id/payments/:paymentId`. Setting an amount to 0 is not allowed, so a wrong payment is removed instead.
+- Other branches and All Appointments show the time as start with "to <end>" below, like the main Appointments list.
+
 ## Patient Chats: reply and tags (2026-12-28)
 
 - The Super Admin can reply on Patient Chats (text, PDF or photo, voice note, reply to a message). Own messages show "You", another Super Admin's show "Super Admin · as <doctor>". The Awaiting reply tab became Tags: it lists every patient tag that has chats (colour, count); picking one lists those chats. The doctor's Patient Messages marks Super Admin replies with a "Super Admin" label (the doctor app too).

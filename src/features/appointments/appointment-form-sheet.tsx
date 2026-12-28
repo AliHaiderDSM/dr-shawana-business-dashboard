@@ -1,6 +1,6 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useIdempotencyKey } from '@/lib/api/idempotency';
-import { Pencil, Plus, UserPlus, X } from 'lucide-react';
+import { Pencil, Plus, Trash2, UserPlus, X } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useFieldArray, useForm, useWatch } from 'react-hook-form';
 import { useNavigate } from 'react-router';
@@ -17,6 +17,7 @@ import {
   SwitchField,
   TextField,
 } from '@/components/shared/form-fields';
+import { ConfirmDialog } from '@/components/shared/confirm-dialog';
 import { FormSheet } from '@/components/shared/form-sheet';
 import { Button } from '@/components/ui/button';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
@@ -48,6 +49,7 @@ import {
   useGetBookingBranchesQuery,
   useGetBookingDoctorsQuery,
   useGetBranchAccountsQuery,
+  useRemoveAppointmentPaymentMutation,
   useSaveAppointmentPaymentMutation,
   type Appointment,
   type AppointmentPayment,
@@ -192,6 +194,9 @@ export function AppointmentFormSheet({
   const myDoctor = useMyDoctorProfile(open && isDoctor);
   const canPay = can('appointmentPayments.create');
   const canEditPayment = can('appointmentPayments.update');
+  const canRemovePayment = can('appointmentPayments.delete');
+  const [removePayment] = useRemoveAppointmentPaymentMutation();
+  const [removingPayment, setRemovingPayment] = useState<AppointmentPayment | null>(null);
   const [savePayment, savePaymentState] = useSaveAppointmentPaymentMutation();
   const detail = appointmentsApi.useDetail(open && editing ? appointment?.id : undefined);
   const existingPayments = detail.data?.payments ?? [];
@@ -840,12 +845,31 @@ export function AppointmentFormSheet({
                     {payment.senderBank ? ` · ${payment.senderBank}` : ''}
                   </div>
                 </div>
-                {canEditPayment ? (
-                  <Button type="button" variant="ghost" size="sm" onClick={() => setEditingPayment(payment)}>
-                    <Pencil />
-                    Edit
-                  </Button>
-                ) : null}
+                <div className="flex shrink-0 items-center gap-1">
+                  {canEditPayment ? (
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => setEditingPayment(payment)}
+                    >
+                      <Pencil />
+                      Edit
+                    </Button>
+                  ) : null}
+                  {canRemovePayment ? (
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="sm"
+                      className="text-destructive hover:text-destructive"
+                      onClick={() => setRemovingPayment(payment)}
+                    >
+                      <Trash2 />
+                      Remove
+                    </Button>
+                  ) : null}
+                </div>
               </div>
             ))}
             {payments.fields.map((field, index) => (
@@ -970,6 +994,26 @@ export function AppointmentFormSheet({
           onOpenChange={(value) => !value && setEditingPayment(null)}
         />
       ) : null}
+      <ConfirmDialog
+        open={removingPayment !== null}
+        onOpenChange={(o) => !o && setRemovingPayment(null)}
+        title="Remove this payment?"
+        description={
+          removingPayment
+            ? `${formatMoney(removingPayment.amount)} · ${METHOD_LABELS[removingPayment.method]} is removed from the account balance and payment reports.`
+            : undefined
+        }
+        confirmLabel="Remove"
+        destructive
+        onConfirm={() =>
+          appointment && removingPayment
+            ? removePayment({ appointmentId: appointment.id, paymentId: removingPayment.id })
+                .unwrap()
+                .then(() => toast.success('Payment removed'))
+                .catch(toastError)
+            : undefined
+        }
+      />
     </Form>
   );
 }
