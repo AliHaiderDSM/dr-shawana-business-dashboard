@@ -412,12 +412,17 @@ function Bubble({
           {message.fromAdmin ? <span className="font-normal">· as {doctorName}</span> : null}
         </span>
       ) : null}
-      <div className={cn('flex max-w-full items-center gap-1', fromDoctor ? 'flex-row' : 'flex-row-reverse')}>
+      <div
+        className={cn(
+          'flex w-full items-center justify-end gap-1',
+          fromDoctor ? 'flex-row' : 'flex-row-reverse',
+        )}
+      >
         {replyButton}
         <div
           onDoubleClick={() => (message.deleted ? undefined : onReply(message))}
           className={cn(
-            'max-w-[min(78%,36rem)] space-y-1.5 rounded-2xl px-3 py-2 text-sm shadow-xs',
+            'max-w-[min(78%,36rem)] min-w-0 space-y-1.5 rounded-2xl px-3 py-2 text-sm shadow-xs',
             fromDoctor ? 'rounded-tr-sm bg-primary text-primary-foreground' : 'rounded-tl-sm border bg-card',
             message.deleted && 'italic opacity-80',
           )}
@@ -473,15 +478,19 @@ function Bubble({
                   type="button"
                   onClick={() => void openSignedUrl(() => adminChatFileUrl(conversationId, message.id))}
                   className={cn(
-                    'flex items-center gap-2 rounded-lg px-2 py-1.5 text-left',
+                    'flex w-full min-w-0 items-center gap-2 rounded-lg px-2 py-1.5 text-left',
                     fromDoctor ? 'bg-primary-foreground/15' : 'bg-muted',
                   )}
                 >
                   <FileIcon className="size-4 shrink-0" />
-                  <span className="truncate underline-offset-2 hover:underline">{message.file.name}</span>
+                  <span className="min-w-0 truncate underline-offset-2 hover:underline">
+                    {message.file.name}
+                  </span>
                 </button>
               ) : null}
-              {message.body ? <p className="break-words whitespace-pre-wrap">{message.body}</p> : null}
+              {message.body ? (
+                <p className="[overflow-wrap:anywhere] whitespace-pre-wrap">{message.body}</p>
+              ) : null}
             </>
           )}
           <div

@@ -384,7 +384,7 @@ function Bubble({
       <div
         onDoubleClick={() => onReply(message)}
         className={cn(
-          'max-w-[80%] space-y-1.5 rounded-2xl px-3 py-2 text-sm shadow-xs',
+          'max-w-[80%] min-w-0 space-y-1.5 rounded-2xl px-3 py-2 text-sm shadow-xs',
           mine ? 'rounded-br-sm bg-primary text-primary-foreground' : 'rounded-bl-sm border bg-card',
         )}
       >
@@ -402,15 +402,15 @@ function Bubble({
             type="button"
             onClick={() => void openSignedUrl(() => chatFileUrl(conversationId, message.id))}
             className={cn(
-              'flex items-center gap-2 rounded-lg px-2 py-1.5 text-left',
+              'flex w-full min-w-0 items-center gap-2 rounded-lg px-2 py-1.5 text-left',
               mine ? 'bg-primary-foreground/15' : 'bg-muted',
             )}
           >
             <Icon className="size-4 shrink-0" />
-            <span className="truncate underline-offset-2 hover:underline">{message.file.name}</span>
+            <span className="min-w-0 truncate underline-offset-2 hover:underline">{message.file.name}</span>
           </button>
         ) : null}
-        {message.body ? <p className="break-words whitespace-pre-wrap">{message.body}</p> : null}
+        {message.body ? <p className="[overflow-wrap:anywhere] whitespace-pre-wrap">{message.body}</p> : null}
         <div
           className={cn(
             'text-right text-[11px]',
