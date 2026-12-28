@@ -16564,7 +16564,7 @@ export interface paths {
                     /** @description Super admin only: menopause type in the latest Clinical Remarks of the patient in the branch */
                     menopauseType?: "natural" | "surgical" | "induced" | "poi";
                     /** @description Super admin only: complaint in the latest Clinical Remarks of the patient in the branch */
-                    complaint?: "vasomotor" | "gsm" | "musculoskeletal_disorder" | "hsdd" | "mood" | "sleep_disorder" | "cognitive" | "weight_metabolic" | "hair_loss" | "acne" | "other";
+                    complaint?: "vasomotor" | "gsm" | "musculoskeletal_disorder" | "hsdd" | "mood" | "sleep_disorder" | "cognitive" | "weight_metabolic" | "hair_loss" | "acne" | "other" | "no_complaints";
                     /** @description Super admin only: treatment adherence in the latest Clinical Remarks of the patient in the branch */
                     adherence?: "fully_adherent" | "partially_adherent" | "non_adherent" | "adherence_not_assessed";
                     /** @description Super admin only: clinical progress in the latest Clinical Remarks of the patient in the branch */
@@ -44076,7 +44076,7 @@ export interface components {
             /** @default null */
             diagnosesOther: string | null;
             /** @default [] */
-            complaints: ("vasomotor" | "gsm" | "musculoskeletal_disorder" | "hsdd" | "mood" | "sleep_disorder" | "cognitive" | "weight_metabolic" | "hair_loss" | "acne" | "other")[];
+            complaints: ("vasomotor" | "gsm" | "musculoskeletal_disorder" | "hsdd" | "mood" | "sleep_disorder" | "cognitive" | "weight_metabolic" | "hair_loss" | "acne" | "other" | "no_complaints")[];
             /** @default null */
             complaintsOther: string | null;
             /** @default [] */

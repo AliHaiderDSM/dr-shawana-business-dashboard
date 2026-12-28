@@ -96,7 +96,10 @@ function CheckGroupField({
               {field.groups.map((group, index) => (
                 <div key={group.title ?? index} className="space-y-2">
                   {group.title ? (
-                    <div className="text-xs font-medium text-muted-foreground">{group.title}</div>
+                    <div className="text-xs font-medium text-muted-foreground">
+                      {group.title}
+                      {group.required ? <span className="text-destructive">*</span> : null}
+                    </div>
                   ) : null}
                   <div className="grid gap-x-4 gap-y-2 sm:grid-cols-2 xl:grid-cols-3">
                     {group.options.map(([value, label]) => (
@@ -804,6 +807,7 @@ interface SectionFormProps {
   aside?: ReactNode;
   footer?: (saved: boolean) => ReactNode;
   onSaved?: () => void;
+  saveBlockedBy?: string | null;
 }
 
 export function SectionForm({
@@ -818,6 +822,7 @@ export function SectionForm({
   aside,
   footer,
   onSaved,
+  saveBlockedBy,
 }: SectionFormProps) {
   const [saveSection, save] = useSaveConsultationSectionMutation();
   const form = useForm<FormValues>({
@@ -831,6 +836,10 @@ export function SectionForm({
   }, [dirty, onDirtyChange]);
 
   const submit = form.handleSubmit((values) => {
+    if (saveBlockedBy) {
+      toast.error(saveBlockedBy);
+      return;
+    }
     void saveSection({ consultation, key: section.key, data: toApiData(section, values) })
       .unwrap()
       .then(() => {

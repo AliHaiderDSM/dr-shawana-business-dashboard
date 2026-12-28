@@ -4,13 +4,7 @@ import { toast } from 'sonner';
 import { Panel } from '@/components/shared/panel';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
-import {
-  Dialog,
-  DialogContent,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog';
+import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import {
   useAssignAppointmentTagMutation,
@@ -101,9 +95,7 @@ function ChooseListModal({
                 >
                   <ColorDot color={tag.color} />
                   <span className="flex-1 truncate text-sm">{tag.name}</span>
-                  <span className="text-xs tabular-nums text-muted-foreground">
-                    {tag.patientCount}
-                  </span>
+                  <span className="text-xs text-muted-foreground tabular-nums">{tag.patientCount}</span>
                   <Checkbox checked={Boolean(tag.hasPatient)} className="pointer-events-none" />
                 </button>
               </li>
@@ -184,12 +176,7 @@ export function TagsPanel({ patientId }: { patientId: string }) {
       )}
 
       {canEdit ? (
-        <ChooseListModal
-          patientId={patientId}
-          tags={list}
-          open={choosing}
-          onOpenChange={setChoosing}
-        />
+        <ChooseListModal patientId={patientId} tags={list} open={choosing} onOpenChange={setChoosing} />
       ) : null}
     </Panel>
   );

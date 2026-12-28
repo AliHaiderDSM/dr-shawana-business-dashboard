@@ -9,8 +9,17 @@ interface Base {
   label: string;
   when?: Condition;
   required?: boolean;
+  requiredOnFollowUp?: boolean;
   description?: string;
   wide?: boolean;
+}
+
+export interface CheckGroup {
+  title?: string;
+  single?: boolean;
+  required?: boolean;
+  requiredOnFollowUp?: boolean;
+  options: readonly Choice[];
 }
 
 export type FieldDef =
@@ -22,7 +31,7 @@ export type FieldDef =
   | (Base & { kind: 'occupation' })
   | (Base & {
       kind: 'checks';
-      groups: { title?: string; single?: boolean; options: readonly Choice[] }[];
+      groups: CheckGroup[];
       severityKey?: string;
       allNoneLabel?: string;
     })
@@ -747,6 +756,7 @@ export const SECTIONS: Record<SectionKey, SectionDef> = {
         kind: 'checks',
         key: 'menopauseStage',
         label: 'Menopause stage',
+        required: true,
         wide: true,
         groups: [
           {
@@ -828,6 +838,7 @@ export const SECTIONS: Record<SectionKey, SectionDef> = {
               'hair_loss:Hair loss',
               'acne:Acne',
               'other:Other',
+              'no_complaints:None',
             ),
           },
         ],
@@ -879,6 +890,7 @@ export const SECTIONS: Record<SectionKey, SectionDef> = {
           {
             title: 'ERT (Estrogen Replacement Therapy)',
             single: true,
+            requiredOnFollowUp: true,
             options: choices(
               'start_ert:Start ERT',
               'stop_ert:Stop ERT',
@@ -889,6 +901,7 @@ export const SECTIONS: Record<SectionKey, SectionDef> = {
           {
             title: 'TRT (Testosterone Replacement Therapy)',
             single: true,
+            requiredOnFollowUp: true,
             options: choices(
               'start_trt:Start TRT',
               'stop_trt:Stop TRT',
@@ -983,3 +996,22 @@ export const SECTIONS: Record<SectionKey, SectionDef> = {
 export const MRS_SCORES = ['0', '1', '2', '3', '4'] as const;
 export const MRS_LABELS = ['None', 'Mild', 'Moderate', 'Severe', 'Very severe'];
 export const SCAN_STATUSES = choices('normal:Normal', 'abnormal:Abnormal', 'not_done:Not done');
+
+export function sectionForVisit(section: SectionDef, followUp: boolean): SectionDef {
+  return {
+    ...section,
+    fields: section.fields.map((field) => {
+      if (field.kind === 'heading' || field.kind === 'bmi') return field;
+      const required = field.required || (followUp && field.requiredOnFollowUp) || undefined;
+      if (field.kind !== 'checks') return { ...field, required };
+      return {
+        ...field,
+        required,
+        groups: field.groups.map((group) => ({
+          ...group,
+          required: group.required || (followUp && group.requiredOnFollowUp) || undefined,
+        })),
+      };
+    }),
+  };
+}

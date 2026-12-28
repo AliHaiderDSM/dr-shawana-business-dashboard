@@ -192,6 +192,16 @@ export function sectionResolver(section: SectionDef): Resolver<FormValues> {
         errors[field.key] = { type: 'required', message: `${field.label} is required` };
         continue;
       }
+      if (field.kind === 'checks') {
+        const picked = new Set(Array.isArray(raw) ? (raw as string[]) : []);
+        const missing = field.groups
+          .filter((group) => group.required && !group.options.some(([value]) => picked.has(value)))
+          .map((group) => group.title?.split(' (')[0] ?? field.label);
+        if (missing.length) {
+          errors[field.key] = { type: 'required', message: `Choose ${missing.join(' and ')}` };
+          continue;
+        }
+      }
       if (field.kind === 'number' && !empty) {
         const value = String(raw).trim();
         if (field.integer ? !/^\d{1,3}$/.test(value) || Number(value) > 150 : !NUMBER.test(value))

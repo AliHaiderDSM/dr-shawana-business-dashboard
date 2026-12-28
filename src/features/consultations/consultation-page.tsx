@@ -51,7 +51,7 @@ import {
   type Consultation,
   type SectionKey,
 } from '@redux/features/consultations';
-import { SECTIONS, type FormValues } from './clinical-fields';
+import { SECTIONS, sectionForVisit, type FormValues } from './clinical-fields';
 import { type PreviousEntry } from './field-history';
 import { SectionForm } from './section-form';
 import { PatientFlags } from './patient-flags';
@@ -225,7 +225,10 @@ function ClinicalRemarks({
   return (
     <SectionForm
       consultation={consultation}
-      section={SECTIONS.clinical_assessment}
+      section={sectionForVisit(
+        SECTIONS.clinical_assessment,
+        consultation.appointment?.visitType === 'followup',
+      )}
       state={consultation.sections.clinical_assessment}
       defaults={start.data}
       previous={earlier}
@@ -316,8 +319,15 @@ function Workspace({
       <SectionForm
         key={`${key}-${patient.isSuccess}-${previous.isSuccess}`}
         consultation={consultation}
-        section={SECTIONS[key]}
+        section={sectionForVisit(SECTIONS[key], consultation.appointment?.visitType === 'followup')}
         state={consultation.sections[key]}
+        saveBlockedBy={
+          key === 'basic_info' &&
+          consultation.appointment?.visitType === 'followup' &&
+          !consultation.flags.affordability
+            ? 'Choose Treatment Affordability in Patient Flags. It is required on a follow up visit.'
+            : null
+        }
         defaults={{ ...start.data, ...defaults[key] }}
         previous={earlier(key)}
         prefilledFrom={start.from}

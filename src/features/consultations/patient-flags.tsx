@@ -85,10 +85,15 @@ function Options<T extends string>({
   );
 }
 
-function Group({ title, children }: { title?: string; children: ReactNode }) {
+function Group({ title, required, children }: { title?: string; required?: boolean; children: ReactNode }) {
   return (
     <div className="border-t pt-4 first:border-t-0 first:pt-0">
-      {title ? <div className="mb-2 text-xs font-medium text-muted-foreground">{title}</div> : null}
+      {title ? (
+        <div className="mb-2 text-xs font-medium text-muted-foreground">
+          {title}
+          {required ? <span className="text-destructive">*</span> : null}
+        </div>
+      ) : null}
       {children}
     </div>
   );
@@ -155,7 +160,7 @@ export function PatientFlags({ consultation }: { consultation: Consultation }) {
         </div>
       </Group>
 
-      <Group title="Treatment Affordability">
+      <Group title="Treatment Affordability" required={consultation.appointment?.visitType === 'followup'}>
         <div className="flex flex-wrap gap-1.5">
           {AFFORDABILITY.map((option) => {
             const active = flags.affordability === option.value;
