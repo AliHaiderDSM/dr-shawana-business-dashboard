@@ -17,7 +17,6 @@ import { useListState, type ListState } from '@/hooks/use-list-state';
 import { useAuth } from '@/lib/auth/auth-context';
 import { selectableBranchOptions, useBranchOptions } from '@/lib/auth/branches';
 import { formatDate, formatDateTime, formatRelative, isoDate } from '@/lib/format';
-import { cn } from '@/lib/utils';
 import { doctorsApi, useAllBranchesDoctorOptions } from '@redux/features/doctors';
 import { useListOccupationsQuery } from '@redux/features/occupations';
 import { useGetFollowUpsQuery, type FollowUpPatient } from '@redux/features/prescriptions';
@@ -117,6 +116,7 @@ export function FollowUpsPage() {
   const everyone = followup === 'everyone';
   const datedOnly = !followup;
   const chosenState = list.filters.state;
+  const canFilterDone = isSuperAdmin || me?.role === 'doctor';
   const query = useGetFollowUpsQuery({
     ...list.query,
     branch: undefined,
@@ -128,9 +128,10 @@ export function FollowUpsPage() {
     state: !datedOnly || chosenState === 'all' ? undefined : (chosenState ?? 'upcoming'),
     flag: patientFlagQuery(list.filters.flag, list.filters.flagDetail),
     flagDetail: undefined,
+    visit: undefined,
     appointmentFrom: undefined,
     appointmentTo: undefined,
-    appointment: undefined,
+    appointment: canFilterDone && list.filters.visit === 'done' ? 'visited' : undefined,
     diagnosis: list.filters.menopauseStage === OTHER_DIAGNOSES_STAGE ? list.filters.diagnosis : undefined,
     ...(isSuperAdmin ? {} : Object.fromEntries(CLINICAL_FILTER_NAMES.map((name) => [name, undefined]))),
   });
@@ -314,19 +315,6 @@ export function FollowUpsPage() {
                 ? `Prescription #${row.original.prescriptionNo}`
                 : `Prescription #${row.original.prescriptionNo} · ${formatDate(row.original.date)}`}
           </div>
-          {row.original.rangeAppointment ? (
-            <div className="text-xs text-muted-foreground">
-              Appointment {formatDate(row.original.rangeAppointment.date, 'dd MMM')} ·{' '}
-              <span
-                className={cn(
-                  'capitalize',
-                  row.original.rangeAppointment.status === 'cancelled' && 'text-destructive',
-                )}
-              >
-                {row.original.rangeAppointment.status.replace(/_/g, ' ')}
-              </span>
-            </div>
-          ) : null}
         </div>
       ),
     },
@@ -441,6 +429,15 @@ export function FollowUpsPage() {
                   { value: 'overdue', label: 'Overdue' },
                   { value: 'all', label: 'All follow ups' },
                 ]}
+              />
+            ) : null}
+            {canFilterDone ? (
+              <FilterSelect
+                list={list}
+                name="visit"
+                allLabel="Any follow up visit"
+                className="w-44"
+                options={[{ value: 'done', label: 'Follow up done' }]}
               />
             ) : null}
             <FilterSelect
