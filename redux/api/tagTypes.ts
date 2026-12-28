@@ -13,6 +13,7 @@ export const TAG_TYPES = [
   'consultations',
   'dashboard',
   'discount-requests',
+  'admin-chats',
   'doctor-chats',
   'doctors',
   'expense-categories',

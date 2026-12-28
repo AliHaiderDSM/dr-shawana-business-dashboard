@@ -12,6 +12,10 @@
 | D7 — Accounts, reports and dashboards                          | Done   | 2026-10-01 |
 | D8 — Polish and deployment                                     | Next   |            |
 
+## Patient Chats for the Super Admin (2026-12-28)
+
+- The Super Admin menu item Patient Activity is gone (its page file removed); Patient Chats (`/patient-chats`, `all-chats-page.tsx`) takes its place. It shows totals (chats, patients, doctors, awaiting doctor reply), a list of every patient-doctor chat with search, a doctor filter and an Awaiting reply tab, and a read-only thread with the patient and doctor in the header, day dividers, sender names, files, voice notes, meeting cards and a link to the patient profile. The follow-up patient page keeps its activity details.
+
 ## Country list never falls back to one country (2026-12-28)
 
 - The patient form's Country list comes from api.geocoded.me in the browser. When that request failed (network, blocker), the list showed only the current value (Pakistan) until a reload (reported for the Appointment Management role). A built-in list of every country (`country-codes.ts`, names from `Intl.DisplayNames`) is now used when the request fails or returns nothing, for every role.

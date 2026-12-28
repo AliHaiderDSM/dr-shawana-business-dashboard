@@ -248,9 +248,9 @@ export const screenRoutes: ScreenRoute[] = [
     scope: 'platform',
   },
   {
-    path: 'patient-activity',
-    element: page(() => import('@/features/patient-activity/patient-activity-page'), 'PatientActivityPage'),
-    anyOf: ['patients.view'],
+    path: 'patient-chats',
+    element: page(() => import('@/features/chat/all-chats-page'), 'AllChatsPage'),
+    anyOf: ['consultations.view'],
     scope: 'platform',
   },
   {

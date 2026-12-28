@@ -2,6 +2,9 @@ import { baseApi, fromApi, toApi } from '@redux/api/baseApi';
 import { store } from '@redux/store';
 import { api, unwrap, uploadForm } from '@/lib/api/client';
 import type {
+  AdminChatListArg,
+  AdminChatOverview,
+  AdminChatPage,
   ChatMessage,
   DoctorChatFileArg,
   DoctorChatFileUrl,
@@ -79,6 +82,66 @@ export const chatApi = baseApi.injectEndpoints({
         ),
       providesTags: ['doctor-chats'],
     }),
+    getAdminChatOverview: build.query<AdminChatOverview, void>({
+      queryFn: () =>
+        fromApi<AdminChatOverview>(() => unwrap(api.GET('/admin/chats/overview')).then((r) => r.data)),
+      providesTags: ['admin-chats'],
+    }),
+    getAdminChats: build.infiniteQuery<AdminChatPage, AdminChatListArg, number>({
+      infiniteQueryOptions: {
+        initialPageParam: 1,
+        getNextPageParam: (last) => (last.page < last.totalPages ? last.page + 1 : undefined),
+      },
+      queryFn: ({ queryArg, pageParam }) =>
+        fromApi<AdminChatPage>(() =>
+          unwrap(
+            api.GET('/admin/chats', {
+              params: {
+                query: {
+                  page: pageParam,
+                  status: queryArg.status,
+                  ...(queryArg.search ? { search: queryArg.search } : {}),
+                  ...(queryArg.doctorId ? { doctorId: queryArg.doctorId } : {}),
+                },
+              },
+            }),
+          ).then((r) => ({
+            items: r.data,
+            page: r.meta?.page ?? pageParam,
+            totalPages: r.meta?.totalPages ?? 1,
+            total: r.meta?.total ?? r.data.length,
+          })),
+        ),
+      providesTags: ['admin-chats'],
+    }),
+    getAdminChatThread: build.infiniteQuery<DoctorChatThreadPage, string, string | undefined>({
+      infiniteQueryOptions: {
+        initialPageParam: undefined,
+        getNextPageParam: (last) => (last.hasMore ? last.items[0]?.createdAt : undefined),
+      },
+      queryFn: ({ queryArg: conversationId, pageParam }) =>
+        fromApi<DoctorChatThreadPage>(() =>
+          unwrap(
+            api.GET('/admin/chats/{conversationId}/messages', {
+              params: {
+                path: { conversationId },
+                query: pageParam ? { before: pageParam } : {},
+              },
+            }),
+          ).then((r) => r.data),
+        ),
+      providesTags: ['admin-chats'],
+    }),
+    getAdminChatFileUrl: build.query<DoctorChatFileUrl, DoctorChatFileArg>({
+      queryFn: ({ conversationId, messageId }) =>
+        toApi<DoctorChatFileUrl>(() =>
+          unwrap(
+            api.GET('/admin/chats/{conversationId}/messages/{messageId}/file', {
+              params: { path: { conversationId, messageId } },
+            }),
+          ).then((r) => r.data),
+        ),
+    }),
     getDoctorChatRealtimeConfig: build.query<DoctorChatRealtimeConfig, void>({
       queryFn: () =>
         toApi<DoctorChatRealtimeConfig>(() => unwrap(api.GET('/branch/chats/realtime')).then((r) => r.data)),
@@ -95,7 +158,21 @@ export const {
   useOrganizeDoctorChatMutation,
   useDeleteDoctorChatMessageMutation,
   useGetDoctorChatRealtimeConfigQuery,
+  useGetAdminChatOverviewQuery,
+  useGetAdminChatsInfiniteQuery,
+  useGetAdminChatThreadInfiniteQuery,
 } = chatApi;
+
+export async function adminChatFileUrl(conversationId: string, messageId: string) {
+  return store
+    .dispatch(
+      chatApi.endpoints.getAdminChatFileUrl.initiate(
+        { conversationId, messageId },
+        { subscribe: false, forceRefetch: true },
+      ),
+    )
+    .unwrap();
+}
 
 export function useConversations() {
   return useGetDoctorConversationsQuery();

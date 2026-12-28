@@ -4,6 +4,21 @@ import type { ClinicGetResponse } from '@redux/features/patients/types';
 export type ChatConversation = Schemas['ChatConversation'];
 export type ChatMessage = Schemas['ChatMessage'];
 export type ChatOrganize = Schemas['ChatOrganize'];
+export type AdminChatConversation = Schemas['AdminChatConversation'];
+export type AdminChatOverview = Schemas['AdminChatOverview'];
+
+export interface AdminChatListArg {
+  search?: string;
+  doctorId?: string;
+  status: 'all' | 'awaiting_reply';
+}
+
+export interface AdminChatPage {
+  items: AdminChatConversation[];
+  page: number;
+  totalPages: number;
+  total: number;
+}
 
 export interface OrganizeDoctorChatArg extends ChatOrganize {
   conversationId: string;
