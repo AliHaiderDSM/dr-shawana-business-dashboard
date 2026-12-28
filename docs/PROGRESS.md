@@ -12,6 +12,10 @@
 | D7 — Accounts, reports and dashboards                          | Done   | 2026-10-01 |
 | D8 — Polish and deployment                                     | Next   |            |
 
+## Ask Dr. Shawana branch switch (2026-12-28)
+
+- Branch form: "Receives Ask Dr. Shawana" switch (clinic branches only; one branch at a time). Patient Requests shows the category as "Ask Dr. Shawana".
+
 ## Remove an appointment payment from Edit, end time on other branches (2026-12-28)
 
 - Edit appointment: each saved payment has Remove next to Edit (with confirm, `appointmentPayments.delete`), using the existing `DELETE /branch/appointments/:id/payments/:paymentId`. Setting an amount to 0 is not allowed, so a wrong payment is removed instead.

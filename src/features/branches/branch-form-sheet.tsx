@@ -35,6 +35,7 @@ const schema = z.object({
   email: optionalEmail,
   kind: z.enum(['branch', 'dispatch']),
   onlineSales: z.boolean(),
+  doctorQuestions: z.boolean(),
 });
 
 type Values = z.input<typeof schema>;
@@ -59,12 +60,17 @@ export function BranchFormSheet({ open, onOpenChange, branch }: BranchFormSheetP
       email: branch?.email ?? null,
       kind: branch?.kind === 'dispatch' ? 'dispatch' : 'branch',
       onlineSales: branch?.onlineSales ?? false,
+      doctorQuestions: branch?.doctorQuestions ?? false,
     },
   });
 
   const submit = form.handleSubmit((values) => {
-    const { onlineSales, ...rest } = values;
-    void saveBranch({ id: branch?.id, body: { ...rest, onlineSales: rest.kind === 'branch' && onlineSales } })
+    const { onlineSales, doctorQuestions, ...rest } = values;
+    const clinic = rest.kind === 'branch';
+    void saveBranch({
+      id: branch?.id,
+      body: { ...rest, onlineSales: clinic && onlineSales, doctorQuestions: clinic && doctorQuestions },
+    })
       .unwrap()
       .then(() => {
         toast.success(branch ? 'Branch updated' : 'Branch created');
@@ -126,6 +132,14 @@ export function BranchFormSheet({ open, onOpenChange, branch }: BranchFormSheetP
             name="onlineSales"
             label="Online sales"
             description="This branch may book online orders. The Dispatch Department ships them."
+          />
+        ) : null}
+        {form.watch('kind') === 'branch' && branch?.kind !== 'warehouse' ? (
+          <SwitchField
+            control={form.control}
+            name="doctorQuestions"
+            label="Receives Ask Dr. Shawana"
+            description="Questions patients send from Ask Dr. Shawana in the app come to this branch and the Super Admin only. One branch at a time; turning it on here turns it off elsewhere."
           />
         ) : null}
       </FormSheet>

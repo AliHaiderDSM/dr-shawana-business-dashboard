@@ -40494,6 +40494,8 @@ export interface components {
             logoPath?: string | null;
             /** @description The branch may book online orders (shipped by the Dispatch Department) */
             onlineSales?: boolean;
+            /** @description This branch receives the "Ask Dr. Shawana" requests from the patient app. Only one branch at a time; turning it on here turns it off on the other branch. */
+            doctorQuestions?: boolean;
             /**
              * @description dispatch: the single Dispatch Department that ships every online order from its own stock
              * @default branch
@@ -40515,6 +40517,8 @@ export interface components {
             logoPath?: string | null;
             /** @description The branch may book online orders (shipped by the Dispatch Department) */
             onlineSales?: boolean;
+            /** @description This branch receives the "Ask Dr. Shawana" requests from the patient app. Only one branch at a time; turning it on here turns it off on the other branch. */
+            doctorQuestions?: boolean;
         };
         Branch: {
             /** Format: uuid */
@@ -40534,6 +40538,8 @@ export interface components {
             /** @enum {string} */
             status: "active" | "inactive";
             onlineSales: boolean;
+            /** @description Receives the "Ask Dr. Shawana" requests */
+            doctorQuestions: boolean;
             /** Format: date-time */
             createdAt: string;
             /** Format: date-time */
@@ -43218,7 +43224,7 @@ export interface components {
         };
         CreatePatientRequest: {
             /** @enum {string} */
-            category: "appointment" | "prescription" | "medicine_order" | "billing" | "profile_correction" | "general" | "other";
+            category: "appointment" | "prescription" | "medicine_order" | "billing" | "profile_correction" | "general" | "other" | "ask_doctor";
             subject: string;
             message: string;
         };
@@ -43263,7 +43269,7 @@ export interface components {
                 phone: string;
             };
             /** @enum {string} */
-            category: "appointment" | "prescription" | "medicine_order" | "billing" | "profile_correction" | "general" | "other";
+            category: "appointment" | "prescription" | "medicine_order" | "billing" | "profile_correction" | "general" | "other" | "ask_doctor";
             subject: string;
             message: string;
             /** @enum {string} */

@@ -16,4 +16,5 @@ export const REQUEST_CATEGORY_LABELS: Record<PatientRequestCategory, string> = {
   profile_correction: 'Profile correction',
   general: 'General inquiry',
   other: 'Other',
+  ask_doctor: 'Ask Dr. Shawana',
 };
