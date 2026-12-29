@@ -12,6 +12,11 @@
 | D7 — Accounts, reports and dashboards                          | Done   | 2026-10-01 |
 | D8 — Polish and deployment                                     | Next   |            |
 
+## Appointment report Entered By; follow-ups New / Follow up filter (2026-12-29)
+
+- Appointment Report: Entered By column and "Entered by" filter.
+- Follow-up Patients (Super Admin): "New / Follow up" filter on the type of the last visit.
+
 ## Audit Log page (2026-12-29)
 
 - Organization → Audit Log (`/admin/audit-log`, Super Admin): tabs All, Chats, Appointments, Patients & clinical, Sales, Inventory, Finance, Staff & settings, Other; filters for dates, action, record, staff and branch; search by number, name or id. Clicking a row opens the entry with the before/after values (changed fields highlighted).

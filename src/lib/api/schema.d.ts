@@ -16762,6 +16762,8 @@ export interface paths {
                     occupation?: string;
                     /** @description Husband's occupation, any case */
                     husbandOccupation?: string;
+                    /** @description Type of the last visit (latest completed appointment): new or followup. Patients without one are left out */
+                    lastVisitType?: "new" | "followup";
                     /** @description Last visit (lastVisit: the latest completed appointment) on or after this date. With patients=all it is the appointment date instead: every patient with an appointment of any status, cancelled too, in the range */
                     visitFrom?: string;
                     /** @description Last visit (lastVisit: the latest completed appointment) on or before this date */
@@ -38999,6 +39001,8 @@ export interface paths {
                     visitType?: "new" | "followup";
                     bhrtStatus?: "none" | "on" | "off" | "recommended";
                     method?: "cash" | "online";
+                    /** @description Name of who entered the appointment (staff or posSoft), as listed by the filters */
+                    enteredBy?: string;
                 };
                 header?: never;
                 path?: never;
@@ -39760,6 +39764,91 @@ export interface paths {
                     content: {
                         "application/json": {
                             data: components["schemas"]["DoctorSaleFilters"];
+                        };
+                    };
+                };
+                /** @description Validation error */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Not authenticated */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Not allowed */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Not found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Conflict */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/branch/reports/appointments/filters": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Names of who entered appointments (staff and posSoft), to filter the appointment report by. Accountant, Payments & Sales and Super Admin without branchId: every branch. */
+        get: {
+            parameters: {
+                query?: {
+                    branchId?: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Filter values */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: components["schemas"]["AppointmentReportFilters"];
                         };
                     };
                 };
@@ -47192,6 +47281,9 @@ export interface components {
                 id: string;
                 name: string;
             }[];
+        };
+        AppointmentReportFilters: {
+            enteredBy: string[];
         };
         AppointmentPaymentFilters: {
             doctors: {

@@ -132,6 +132,7 @@ export function FollowUpsPage() {
     appointmentFrom: undefined,
     appointmentTo: undefined,
     appointment: canFilterDone && list.filters.visit === 'done' ? 'visited' : undefined,
+    lastVisitType: isSuperAdmin ? (list.filters.lastVisitType as 'new' | 'followup' | undefined) : undefined,
     diagnosis: list.filters.menopauseStage === OTHER_DIAGNOSES_STAGE ? list.filters.diagnosis : undefined,
     ...(isSuperAdmin ? {} : Object.fromEntries(CLINICAL_FILTER_NAMES.map((name) => [name, undefined]))),
   });
@@ -438,6 +439,18 @@ export function FollowUpsPage() {
                 allLabel="Any follow up visit"
                 className="w-44"
                 options={[{ value: 'done', label: 'Follow up done' }]}
+              />
+            ) : null}
+            {isSuperAdmin ? (
+              <FilterSelect
+                list={list}
+                name="lastVisitType"
+                allLabel="New / Follow up"
+                className="w-40"
+                options={[
+                  { value: 'new', label: 'Last visit: New' },
+                  { value: 'followup', label: 'Last visit: Follow up' },
+                ]}
               />
             ) : null}
             <FilterSelect

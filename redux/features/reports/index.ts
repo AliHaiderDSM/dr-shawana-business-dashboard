@@ -50,6 +50,13 @@ export const reportsApi = baseApi.injectEndpoints({
         ),
       providesTags: ['reports', 'staff'],
     }),
+    getAppointmentReportFilters: build.query<Schemas['AppointmentReportFilters'], { branchId?: string }>({
+      queryFn: (query) =>
+        fromApi<Schemas['AppointmentReportFilters']>(() =>
+          unwrap(api.GET('/branch/reports/appointments/filters', { params: { query } })).then((r) => r.data),
+        ),
+      providesTags: ['reports', 'appointments'],
+    }),
     getAppointmentPaymentFilters: build.query<Schemas['AppointmentPaymentFilters'], string | null>({
       queryFn: (branchId) =>
         fromApi<Schemas['AppointmentPaymentFilters']>(() =>
@@ -154,7 +161,11 @@ export function useSourceOptions(source: OptionSource, branchId?: string, everyB
   const accounts = accountSheetsApi.useOptions(scope, source === 'accounts');
   const expenseCategories = expenseCategoriesApi.useOptions(scope, source === 'expenseCategories');
   const staff = useStaffList({ pageSize: 100, ...scope }, source === 'staff');
-  const saleEntries = reportsApi.useGetDoctorSaleFiltersQuery(everyBranch ? { branchId: '' } : scope, {
+  const entryScope = everyBranch ? { branchId: '' } : scope;
+  const appointmentEntries = reportsApi.useGetAppointmentReportFiltersQuery(entryScope, {
+    skip: source !== 'appointmentEntries',
+  });
+  const saleEntries = reportsApi.useGetDoctorSaleFiltersQuery(entryScope, {
     skip: source !== 'saleEntries',
   });
   switch (source) {
@@ -177,6 +188,8 @@ export function useSourceOptions(source: OptionSource, branchId?: string, everyB
       return (expenseCategories.data ?? []).map((c) => ({ value: c.id, label: c.name }));
     case 'staff':
       return (staff.data?.data ?? []).map((s) => ({ value: s.id, label: `${s.firstName} ${s.lastName}` }));
+    case 'appointmentEntries':
+      return (appointmentEntries.data?.enteredBy ?? []).map((name) => ({ value: name, label: name }));
     case 'saleEntries':
       return (saleEntries.data?.staff ?? []).map((s) => ({ value: s.id, label: s.name }));
   }

@@ -474,14 +474,16 @@ function ReportBody({ report, standalone }: { report: ReportDef; standalone?: bo
                 {report.filters.map((filter) =>
                   filter.kind === 'source' && saleProductFilters ? (
                     <SaleProductSourceFilter key={filter.key} list={list} filter={filter} />
-                  ) : filter.kind === 'source' && appointmentPaymentFilters ? (
+                  ) : filter.kind === 'source' &&
+                    appointmentPaymentFilters &&
+                    filter.source !== 'appointmentEntries' ? (
                     <AppointmentPaymentSourceFilter key={filter.key} list={list} filter={filter} />
                   ) : filter.kind === 'source' ? (
                     <SourceFilter
                       key={filter.key}
                       list={list}
                       filter={filter}
-                      branchId={sourceBranch}
+                      branchId={filter.source === 'appointmentEntries' ? list.filters.branchId : sourceBranch}
                       everyBranch={isSuperAdmin && !list.filters.branchId}
                     />
                   ) : filter.kind === 'text' ? (

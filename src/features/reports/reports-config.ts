@@ -24,6 +24,7 @@ export type OptionSource =
   | 'accounts'
   | 'staff'
   | 'saleEntries'
+  | 'appointmentEntries'
   | 'expenseCategories';
 
 export type ReportFilter =
@@ -215,7 +216,15 @@ export const REPORTS: ReportDef[] = [
     allBranchesForRoles: ['accountant', 'payment_approver'],
     serial: true,
     pageSizes: [10, 20, 50, 100, 500, 1000],
-    filters: [source('doctorId', 'Doctor', 'doctors'), STATUS, MODE, VISIT, BHRT, METHOD],
+    filters: [
+      source('doctorId', 'Doctor', 'doctors'),
+      STATUS,
+      MODE,
+      VISIT,
+      BHRT,
+      METHOD,
+      { ...source('enteredBy', 'Entered by', 'appointmentEntries'), allLabel: 'Entered by: all' },
+    ],
   },
   {
     key: 'appointment-payments',
