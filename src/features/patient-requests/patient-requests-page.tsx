@@ -102,10 +102,10 @@ function RequestEditor({ request: r }: { request: PatientRequest }) {
 }
 
 function RequestSheet({ id, onClose }: { id: string | null; onClose: () => void }) {
-  const { can } = useAuth();
+  const { can, isSuperAdmin } = useAuth();
   const request = usePatientRequest(id);
   const r = request.data;
-  const canEdit = can('patients.update');
+  const canEdit = isSuperAdmin || can('patients.update');
 
   return (
     <Sheet open={id !== null} onOpenChange={(open) => !open && onClose()}>
