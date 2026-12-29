@@ -122,23 +122,19 @@ function CatalogItemRow({ item, fixed }: { item: CatalogItem; fixed: boolean }) 
         />
         <span className="min-w-0 flex-1">
           <span className="font-medium">{item.name}</span>
-          {item.defaultDose && !selected ? (
+          {fixed && selected && state?.dose.trim() ? (
+            <span className="block text-xs text-muted-foreground">{state.dose}</span>
+          ) : item.defaultDose && (!selected || fixed) ? (
             <span className="block text-xs text-muted-foreground">{item.defaultDose}</span>
-          ) : !item.defaultDose && item.category === 'bhrt' && item.defaultInstructions && !selected ? (
+          ) : !item.defaultDose &&
+            item.category === 'bhrt' &&
+            item.defaultInstructions &&
+            (!selected || fixed) ? (
             <span className="block text-xs text-muted-foreground">{item.defaultInstructions}</span>
           ) : null}
         </span>
       </label>
-      {selected && detailed && fixed ? (
-        state?.dose.trim() || state?.instructions.trim() ? (
-          <div className="space-y-1 border-t px-3 py-2.5 text-sm">
-            {state.dose.trim() ? <p className="whitespace-pre-wrap">{state.dose}</p> : null}
-            {state.instructions.trim() ? (
-              <p className="whitespace-pre-wrap text-muted-foreground">{state.instructions}</p>
-            ) : null}
-          </div>
-        ) : null
-      ) : selected && detailed ? (
+      {selected && detailed && !fixed ? (
         <div className="space-y-2 border-t px-3 py-2.5">
           <Input
             aria-label={`${item.name} dose`}

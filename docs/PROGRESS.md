@@ -34,7 +34,7 @@
 - Follow-up Patients: the Super Admin and doctors get a Follow up done filter (`appointment=visited`: the next appointment after the latest prescription is completed), in every mode. The Last visit cell no longer shows the appointment in the range.
 - Patient Requests has a category filter (all-branch view). The Super Admin opens it on Ask Dr. Shawana; All categories or another category shows the rest. The menu item now shows for the Super Admin in every selected branch (a warehouse too), and All branches really lists every branch (the list, the request sheet and its save send an empty `branchId` so the selected branch is not added). The request sheet shows an error with retry instead of loading forever when it cannot open. The Super Admin gets the status and reply form there in every branch (the clinic view-only rule for the Super Admin does not apply to patient requests).
 - Dashboard By Branch and Revenue contribution each have their own Month / Dates switch (`section-period-filter.tsx`): Month keeps the month picker, Dates picks any range up to today (the backend period limit applies). Clearing it follows the dashboard dates again.
-- Prescription builder: a doctor ticks catalog items only; the dose and How to use of a ticked item show as plain text from the catalog defaults (or the saved prescription), not as inputs. Other roles can still edit them. The backend does not enforce this.
+- Prescription builder: a doctor ticks catalog items only; a ticked item looks the same as an unticked one (name and dose line, no inputs, How to use not repeated since the group shows it). Other roles can still edit the dose and How to use. The backend enforces it too.
 
 ## Country list never falls back to one country (2026-12-28)
 
