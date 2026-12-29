@@ -212,6 +212,7 @@ export const REPORTS: ReportDef[] = [
     group: 'Clinic',
     allowed: permission('appointments.view'),
     rowView: 'appointment',
+    allBranchesForRoles: ['accountant', 'payment_approver'],
     filters: [source('doctorId', 'Doctor', 'doctors'), STATUS, MODE, VISIT, BHRT, METHOD],
   },
   {

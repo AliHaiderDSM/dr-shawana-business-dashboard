@@ -12,6 +12,15 @@
 | D7 — Accounts, reports and dashboards                          | Done   | 2026-10-01 |
 | D8 — Polish and deployment                                     | Next   |            |
 
+## Appointments report branch filter; Entered by options for Super Admin (2026-12-29)
+
+- Appointment Report: Accountant and Payments & Sales get the All branches filter and see every branch by default (Payments & Sales take their doctor list from the appointment payment filters).
+- Doctor sales "Entered by": Super Admin without a branch gets the staff of every branch (sends `branchId=''`), not the Super Admin Stock.
+
+## Follow-up patient: open an appointment, Payment column (2026-12-29)
+
+- The Appointments table on the follow-up patient page has a Payment column (money received) and a View button; clicking a row or the button opens the appointment in its own branch, and Back returns to the patient.
+
 ## Doctor sale report: Sr., 500/1000 rows, Entered By (2026-12-29)
 
 - The Doctor sales report shows a Sr. column, offers 500 and 1000 rows per page (`pageSizes` on the report and on `DataTable`), and has an Entered By column with an "Entered by" filter (staff from `GET /branch/reports/doctor-sales/filters`).

@@ -154,7 +154,9 @@ export function useSourceOptions(source: OptionSource, branchId?: string, everyB
   const accounts = accountSheetsApi.useOptions(scope, source === 'accounts');
   const expenseCategories = expenseCategoriesApi.useOptions(scope, source === 'expenseCategories');
   const staff = useStaffList({ pageSize: 100, ...scope }, source === 'staff');
-  const saleEntries = reportsApi.useGetDoctorSaleFiltersQuery(scope, { skip: source !== 'saleEntries' });
+  const saleEntries = reportsApi.useGetDoctorSaleFiltersQuery(everyBranch ? { branchId: '' } : scope, {
+    skip: source !== 'saleEntries',
+  });
   switch (source) {
     case 'doctors':
       if (everyBranch)

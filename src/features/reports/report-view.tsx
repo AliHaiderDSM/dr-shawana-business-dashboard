@@ -375,7 +375,9 @@ function ReportBody({ report, standalone }: { report: ReportDef; standalone?: bo
         me?.role === 'payment_approver' ||
         me?.profile?.canBookAllBranches === true));
   const saleProductFilters = report.key === 'sale-products' && me?.role === 'payment_approver';
-  const appointmentPaymentFilters = report.key === 'appointment-payments' && me?.role === 'payment_approver';
+  const appointmentPaymentFilters =
+    (report.key === 'appointment-payments' || report.key === 'appointments') &&
+    me?.role === 'payment_approver';
   const branches = useBranchOptions(allBranchesFilter);
   const superAdminStock = (branches.data ?? []).find((b) => b.kind === 'warehouse')?.id;
   const sourceBranch = allBranchesFilter ? (list.filters.branchId ?? superAdminStock) : undefined;

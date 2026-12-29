@@ -1,10 +1,12 @@
-import { CalendarDays, Receipt, Stethoscope } from 'lucide-react';
+import { CalendarDays, Eye, Receipt, Stethoscope } from 'lucide-react';
+import { useLocation, useNavigate } from 'react-router';
 import { EmptyState } from '@/components/shared/empty-state';
 import { ErrorState } from '@/components/shared/error-state';
 import { PatientId } from '@/components/shared/patient-id';
 import { Panel } from '@/components/shared/panel';
 import { DetailSkeleton } from '@/components/shared/skeletons';
 import { StatusBadge } from '@/components/shared/status-badge';
+import { Button } from '@/components/ui/button';
 import { appointmentNumber } from '@/features/appointments/constants';
 import { VisitCell } from '@/features/appointments/visit-cell';
 import {
@@ -12,6 +14,7 @@ import {
   VISIT_CATEGORIES,
   visitCategoryOf,
 } from '@/features/consultations/visit-categories';
+import { branchStore } from '@/lib/auth/session';
 import { formatDate, formatMoney } from '@/lib/format';
 import { cn } from '@/lib/utils';
 import { usePatientActivity, type PatientActivityCategory } from '@redux/features/patient-activity';
@@ -66,6 +69,12 @@ export function PatientActivityDetails({
 }) {
   const activity = usePatientActivity(patientId, category ?? undefined, branch);
   const patient = activity.data?.patient;
+  const navigate = useNavigate();
+  const location = useLocation();
+  const openAppointment = (id: string, branchId: string) => {
+    branchStore.setViewBranch(branchId);
+    void navigate(`/appointments/${id}`, { state: { from: `${location.pathname}${location.search}` } });
+  };
 
   if (activity.isLoading) return <DetailSkeleton />;
   if (activity.error) return <ErrorState error={activity.error} onRetry={() => void activity.refetch()} />;
@@ -166,12 +175,20 @@ export function PatientActivityDetails({
                   <th className="px-5 py-2.5 font-medium">Doctor</th>
                   <th className="px-5 py-2.5 font-medium">Type</th>
                   <th className="px-5 py-2.5 font-medium">Status</th>
+                  <th className="px-5 py-2.5 text-right font-medium">Payment</th>
                   {showCategories ? <th className="px-5 py-2.5 font-medium">Category</th> : null}
+                  <th className="w-0 px-3 py-2.5">
+                    <span className="sr-only">View</span>
+                  </th>
                 </tr>
               </thead>
               <tbody>
                 {activity.data.appointments.map((a) => (
-                  <tr key={a.id} className="border-b last:border-0">
+                  <tr
+                    key={a.id}
+                    className="cursor-pointer border-b transition-colors last:border-0 hover:bg-muted/50"
+                    onClick={() => openAppointment(a.id, a.branchId)}
+                  >
                     <td className="px-5 py-2.5 tabular-nums">{appointmentNumber(a)}</td>
                     <td className="px-5 py-2.5 whitespace-nowrap">{formatDate(a.date)}</td>
                     <td className="px-5 py-2.5">{a.branchName}</td>
@@ -185,11 +202,26 @@ export function PatientActivityDetails({
                     <td className="px-5 py-2.5">
                       <StatusBadge status={a.status} />
                     </td>
+                    <td className="px-5 py-2.5 text-right tabular-nums">{formatMoney(a.received)}</td>
                     {showCategories ? (
                       <td className="px-5 py-2.5">
                         <CategoryBadge category={a.category} />
                       </td>
                     ) : null}
+                    <td className="px-3 py-1.5 text-right">
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        className="size-8"
+                        aria-label={`View appointment ${appointmentNumber(a)}`}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          openAppointment(a.id, a.branchId);
+                        }}
+                      >
+                        <Eye />
+                      </Button>
+                    </td>
                   </tr>
                 ))}
               </tbody>

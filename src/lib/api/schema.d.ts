@@ -44864,9 +44864,13 @@ export interface components {
                 status: string;
                 visitType: string;
                 mode: string;
+                /** Format: uuid */
+                branchId: string;
                 branchName: string;
                 branchCode: string;
                 doctor: string | null;
+                /** @description Money received for the appointment (sum of its payments) */
+                received: string;
                 /** Format: uuid */
                 consultationId: string | null;
                 /** @enum {string|null} */
