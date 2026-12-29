@@ -213,6 +213,8 @@ export const REPORTS: ReportDef[] = [
     allowed: permission('appointments.view'),
     rowView: 'appointment',
     allBranchesForRoles: ['accountant', 'payment_approver'],
+    serial: true,
+    pageSizes: [10, 20, 50, 100, 500, 1000],
     filters: [source('doctorId', 'Doctor', 'doctors'), STATUS, MODE, VISIT, BHRT, METHOD],
   },
   {
