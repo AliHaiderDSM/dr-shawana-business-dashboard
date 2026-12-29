@@ -17,7 +17,14 @@ import type { Role } from '@/lib/api/types';
 import { getRegion } from '@/lib/region';
 
 export type OptionSource =
-  'doctors' | 'products' | 'categories' | 'suppliers' | 'accounts' | 'staff' | 'expenseCategories';
+  | 'doctors'
+  | 'products'
+  | 'categories'
+  | 'suppliers'
+  | 'accounts'
+  | 'staff'
+  | 'saleEntries'
+  | 'expenseCategories';
 
 export type ReportFilter =
   | {
@@ -33,6 +40,7 @@ export type ReportFilter =
       label: string;
       source: OptionSource;
       extra?: { value: string; label: string }[];
+      allLabel?: string;
     }
   | { kind: 'text'; key: string; label: string }
   | { kind: 'date'; key: string; label: string }
@@ -49,6 +57,7 @@ export interface ReportDef {
   path?: string;
   columnsMenu?: boolean;
   serial?: boolean;
+  pageSizes?: number[];
   exportQuery?: Record<string, string>;
   rowView?: 'sale' | 'appointment';
   allBranchesForAppointmentAccess?: boolean;
@@ -186,10 +195,13 @@ export const REPORTS: ReportDef[] = [
     group: 'Sales',
     allowed: roles('branch_admin', 'accountant', 'doctor'),
     rowView: 'sale',
+    serial: true,
+    pageSizes: [10, 20, 50, 100, 500, 1000],
     filters: [
       { ...source('doctorId', 'Doctor', 'doctors'), extra: [{ value: 'none', label: 'No doctor' }] },
       source('productId', 'Product', 'products'),
       SALE_TYPE,
+      { ...source('createdBy', 'Entered by', 'saleEntries'), allLabel: 'Entered by: all' },
     ],
   },
   {

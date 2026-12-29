@@ -12,6 +12,11 @@
 | D7 — Accounts, reports and dashboards                          | Done   | 2026-10-01 |
 | D8 — Polish and deployment                                     | Next   |            |
 
+## Doctor sale report: Sr., 500/1000 rows, Entered By (2026-12-29)
+
+- The Doctor sales report shows a Sr. column, offers 500 and 1000 rows per page (`pageSizes` on the report and on `DataTable`), and has an Entered By column with an "Entered by" filter (staff from `GET /branch/reports/doctor-sales/filters`).
+- Receive a return: the refund amount starts empty, so only the money actually given back is entered.
+
 ## Ask Dr. Shawana branch switch (2026-12-28)
 
 - Branch form: "Receives Ask Dr. Shawana" switch (clinic branches only; one branch at a time). Patient Requests shows the category as "Ask Dr. Shawana".

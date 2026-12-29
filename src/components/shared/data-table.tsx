@@ -75,6 +75,7 @@ interface DataTableProps<T> {
   totalsRow?: Partial<Record<string, ReactNode>>;
   dense?: boolean;
   clientPagination?: boolean;
+  pageSizes?: number[];
   pinnedRow?: (row: T) => boolean;
   searchable?: boolean;
   inlineToolbar?: boolean;
@@ -114,6 +115,7 @@ export function DataTable<T>({
   totalsRow,
   dense,
   clientPagination,
+  pageSizes = PAGE_SIZES,
   pinnedRow,
   searchable = true,
   inlineToolbar,
@@ -441,11 +443,11 @@ export function DataTable<T>({
             <div className="flex items-center gap-2">
               <span className="text-muted-foreground">Rows</span>
               <Select value={String(list.pageSize)} onValueChange={(v) => list.setPageSize(Number(v))}>
-                <SelectTrigger size="sm" className="w-[4.5rem]" aria-label="Rows per page">
+                <SelectTrigger size="sm" className="w-20" aria-label="Rows per page">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  {PAGE_SIZES.map((size) => (
+                  {pageSizes.map((size) => (
                     <SelectItem key={size} value={String(size)}>
                       {size}
                     </SelectItem>

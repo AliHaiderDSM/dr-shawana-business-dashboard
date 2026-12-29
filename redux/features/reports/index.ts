@@ -43,6 +43,13 @@ export const reportsApi = baseApi.injectEndpoints({
         ),
       providesTags: ['reports', 'staff'],
     }),
+    getDoctorSaleFilters: build.query<Schemas['DoctorSaleFilters'], { branchId?: string }>({
+      queryFn: (query) =>
+        fromApi<Schemas['DoctorSaleFilters']>(() =>
+          unwrap(api.GET('/branch/reports/doctor-sales/filters', { params: { query } })).then((r) => r.data),
+        ),
+      providesTags: ['reports', 'staff'],
+    }),
     getAppointmentPaymentFilters: build.query<Schemas['AppointmentPaymentFilters'], string | null>({
       queryFn: (branchId) =>
         fromApi<Schemas['AppointmentPaymentFilters']>(() =>
@@ -147,6 +154,7 @@ export function useSourceOptions(source: OptionSource, branchId?: string, everyB
   const accounts = accountSheetsApi.useOptions(scope, source === 'accounts');
   const expenseCategories = expenseCategoriesApi.useOptions(scope, source === 'expenseCategories');
   const staff = useStaffList({ pageSize: 100, ...scope }, source === 'staff');
+  const saleEntries = reportsApi.useGetDoctorSaleFiltersQuery(scope, { skip: source !== 'saleEntries' });
   switch (source) {
     case 'doctors':
       if (everyBranch)
@@ -167,5 +175,7 @@ export function useSourceOptions(source: OptionSource, branchId?: string, everyB
       return (expenseCategories.data ?? []).map((c) => ({ value: c.id, label: c.name }));
     case 'staff':
       return (staff.data?.data ?? []).map((s) => ({ value: s.id, label: `${s.firstName} ${s.lastName}` }));
+    case 'saleEntries':
+      return (saleEntries.data?.staff ?? []).map((s) => ({ value: s.id, label: s.name }));
   }
 }

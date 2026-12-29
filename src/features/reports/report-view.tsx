@@ -57,7 +57,7 @@ function SourceFilter({
     <FilterSelect
       list={list}
       name={filter.key}
-      allLabel={`All ${filter.label.toLowerCase()}s`}
+      allLabel={filter.allLabel ?? `All ${filter.label.toLowerCase()}s`}
       className="w-44"
       options={filter.extra ? [...filter.extra, ...options] : options}
     />
@@ -448,6 +448,7 @@ function ReportBody({ report, standalone }: { report: ReportDef; standalone?: bo
             totalsRow={data.data ? totalsRowFor(data.data) : undefined}
             list={list}
             clientPagination
+            pageSizes={report.pageSizes}
             searchable={false}
             isLoading={data.isLoading}
             isFetching={data.isFetching}
