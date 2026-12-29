@@ -2,7 +2,7 @@ import { getRegion } from '@/lib/region';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useIdempotencyKey } from '@/lib/api/idempotency';
 import { errorMessage } from '@/components/shared/error-state';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
 import { useNavigate } from 'react-router';
 import { toast } from 'sonner';
@@ -164,12 +164,6 @@ export function ReturnFormSheet({
         0,
       ) * 100,
     ) / 100;
-  const suggestedRefund = Math.max(0, Math.min(returnValue, refundable));
-
-  useEffect(() => {
-    if (!withRefund || form.getFieldState('refundAmount').isDirty) return;
-    form.setValue('refundAmount', suggestedRefund > 0 ? suggestedRefund.toFixed(2) : '');
-  }, [form, withRefund, suggestedRefund]);
 
   const chooseSale = (id: string | null, label: string | null) => {
     form.setValue('saleId', id ?? '', { shouldValidate: true });
@@ -381,7 +375,7 @@ export function ReturnFormSheet({
                     Number(returnable.data.discountPercent) > 0
                       ? ` (sale discount ${Number(returnable.data.discountPercent)}%, shared by price)`
                       : ''
-                  }. Up to ${formatMoney(refundable)} can still be refunded on this sale.`
+                  }. Enter only the amount you give back, up to ${formatMoney(refundable)}.`
                 : 'Leave off when no money is given back.'
             }
           />
