@@ -96,7 +96,7 @@ function splitGroup(entries: CatalogItem[]) {
   return { choices, startOptions: entries.filter(isStartOption), howToUse };
 }
 
-function CatalogItemRow({ item }: { item: CatalogItem }) {
+function CatalogItemRow({ item, fixed }: { item: CatalogItem; fixed: boolean }) {
   const form = useFormContext<Values>();
   const state = useWatch({ control: form.control, name: `items.${item.id}` }) as ItemState | undefined;
   const selected = state?.selected ?? false;
@@ -129,7 +129,16 @@ function CatalogItemRow({ item }: { item: CatalogItem }) {
           ) : null}
         </span>
       </label>
-      {selected && detailed ? (
+      {selected && detailed && fixed ? (
+        state?.dose.trim() || state?.instructions.trim() ? (
+          <div className="space-y-1 border-t px-3 py-2.5 text-sm">
+            {state.dose.trim() ? <p className="whitespace-pre-wrap">{state.dose}</p> : null}
+            {state.instructions.trim() ? (
+              <p className="whitespace-pre-wrap text-muted-foreground">{state.instructions}</p>
+            ) : null}
+          </div>
+        ) : null
+      ) : selected && detailed ? (
         <div className="space-y-2 border-t px-3 py-2.5">
           <Input
             aria-label={`${item.name} dose`}
@@ -371,7 +380,7 @@ function Builder({
                       </div>
                       <div className={grid}>
                         {choices.map((entry) => (
-                          <CatalogItemRow key={entry.id} item={entry} />
+                          <CatalogItemRow key={entry.id} item={entry} fixed={isDoctor} />
                         ))}
                       </div>
                       {howToUse.length || startOptions.length ? (
@@ -385,7 +394,7 @@ function Builder({
                           {startOptions.length ? (
                             <div className={grid}>
                               {startOptions.map((entry) => (
-                                <CatalogItemRow key={entry.id} item={entry} />
+                                <CatalogItemRow key={entry.id} item={entry} fixed={isDoctor} />
                               ))}
                             </div>
                           ) : null}
