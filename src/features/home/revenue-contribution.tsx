@@ -2,7 +2,7 @@ import { ChevronDown } from 'lucide-react';
 import { useState } from 'react';
 import { ErrorState } from '@/components/shared/error-state';
 import { Skeleton } from '@/components/ui/skeleton';
-import { formatCompactMoney, formatCount, formatDate, formatMoney } from '@/lib/format';
+import { formatCompactMoney, formatCount, formatMoney } from '@/lib/format';
 import { cn } from '@/lib/utils';
 import { useDashboard, type DashboardData, type DashboardPeriod } from '@redux/features/home';
 import {
@@ -13,9 +13,8 @@ import {
   type ContributionPart,
   type MoneyKey,
 } from './contribution';
-import { isCustomPeriod, monthPeriod, periodLabel } from './constants';
 import { FactsTooltip, type Facts } from './facts-tooltip';
-import { MonthFilter } from './month-filter';
+import { SectionPeriodFilter, useSectionPeriod } from './section-period-filter';
 
 type Kind = 'appointments' | 'office' | 'online';
 
@@ -373,10 +372,10 @@ export function RevenueContribution({
   period: DashboardPeriod;
   overview: DashboardData;
 }) {
-  const [picked, setPicked] = useState<string | null>(null);
-  const query = useDashboard(year, picked ? monthPeriod(picked, overview.date) : period);
+  const section = useSectionPeriod(overview, period);
+  const query = useDashboard(year, section.period);
   const contribution = query.currentData && withAppointments(query.currentData);
-  const label = picked ? formatDate(`${picked}-01`, 'MMMM yyyy') : periodLabel(overview);
+  const label = section.label;
 
   return (
     <section className="rounded-xl border bg-card shadow-xs">
@@ -385,12 +384,7 @@ export function RevenueContribution({
           <h2 className="text-sm font-semibold">Revenue contribution</h2>
           <p className="mt-0.5 text-xs text-muted-foreground">{label}. Open a branch to see its doctors.</p>
         </div>
-        <MonthFilter
-          month={picked ?? (isCustomPeriod(overview) ? '' : overview.month)}
-          picked={picked !== null}
-          current={overview.month}
-          onChange={setPicked}
-        />
+        <SectionPeriodFilter overview={overview} picked={section.picked} onChange={section.setPicked} />
       </header>
       <div className="space-y-5 p-5">
         {contribution ? (

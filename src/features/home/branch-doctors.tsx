@@ -1,16 +1,15 @@
 import { Building2 } from 'lucide-react';
-import { useState, type ReactNode } from 'react';
+import { type ReactNode } from 'react';
 import { Link } from 'react-router';
 import { ErrorState } from '@/components/shared/error-state';
 import { Skeleton } from '@/components/ui/skeleton';
-import { formatCompactMoney, formatCount, formatDate, formatMoney } from '@/lib/format';
+import { formatCompactMoney, formatCount, formatMoney } from '@/lib/format';
 import { cn } from '@/lib/utils';
 import { useDashboard, type DashboardData, type DashboardPeriod } from '@redux/features/home';
 import type { VisitingDoctorFigures } from '@redux/features/visiting-doctors';
 import { belongsToBranch, sumParts, type ContributionPart } from './contribution';
-import { isCustomPeriod, monthPeriod, periodLabel } from './constants';
 import { FactsTooltip, type Facts } from './facts-tooltip';
-import { MonthFilter } from './month-filter';
+import { SectionPeriodFilter, useSectionPeriod } from './section-period-filter';
 
 type BranchGroup = NonNullable<DashboardData['doctorsByBranch']>[number];
 type BranchTotals = NonNullable<DashboardData['byBranch']>[number];
@@ -290,8 +289,8 @@ export function BranchDoctors({
   overview: DashboardData;
   lastCard?: ReactNode;
 }) {
-  const [picked, setPicked] = useState<string | null>(null);
-  const query = useDashboard(year, picked ? monthPeriod(picked, overview.date) : period);
+  const section = useSectionPeriod(overview, period);
+  const query = useDashboard(year, section.period);
   const data = query.currentData;
   const groups = data?.doctorsByBranch ?? [];
   const totalsOf = new Map((data?.byBranch ?? []).map((b) => [b.branch, b]));
@@ -308,7 +307,7 @@ export function BranchDoctors({
       ];
     }),
   );
-  const label = picked ? formatDate(`${picked}-01`, 'MMMM yyyy') : periodLabel(overview);
+  const label = section.label;
 
   return (
     <section className="space-y-4">
@@ -326,12 +325,7 @@ export function BranchDoctors({
             <LegendItem bar={ONLINE_BAR} label="Online sales" />
             <LegendItem bar={APPOINTMENT_BAR} label="Appointment pay" />
           </div>
-          <MonthFilter
-            month={picked ?? (isCustomPeriod(overview) ? '' : overview.month)}
-            picked={picked !== null}
-            current={overview.month}
-            onChange={setPicked}
-          />
+          <SectionPeriodFilter overview={overview} picked={section.picked} onChange={section.setPicked} />
         </div>
       </div>
       {query.error && !data ? (
