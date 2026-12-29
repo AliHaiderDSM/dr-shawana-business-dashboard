@@ -12,6 +12,10 @@
 | D7 — Accounts, reports and dashboards                          | Done   | 2026-10-01 |
 | D8 — Polish and deployment                                     | Next   |            |
 
+## Audit Log page (2026-12-29)
+
+- Organization → Audit Log (`/admin/audit-log`, Super Admin): tabs All, Chats, Appointments, Patients & clinical, Sales, Inventory, Finance, Staff & settings, Other; filters for dates, action, record, staff and branch; search by number, name or id. Clicking a row opens the entry with the before/after values (changed fields highlighted).
+
 ## Appointments report branch filter; Entered by options for Super Admin (2026-12-29)
 
 - Appointment Report: Accountant and Payments & Sales get the All branches filter and see every branch by default (Payments & Sales take their doctor list from the appointment payment filters).

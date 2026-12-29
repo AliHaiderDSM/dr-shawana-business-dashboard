@@ -201,6 +201,15 @@ export const MENU: MenuGroup[] = [
         superAdminOnly: true,
       },
       {
+        key: 'audit-log',
+        label: 'Audit Log',
+        path: '/admin/audit-log',
+        icon: ScrollText,
+        anyOf: ['auditLogs.view'],
+        scope: 'platform',
+        superAdminOnly: true,
+      },
+      {
         key: 'app-version',
         label: 'App Version',
         path: '/admin/app-version',

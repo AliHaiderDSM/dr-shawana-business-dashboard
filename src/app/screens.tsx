@@ -53,6 +53,12 @@ export const screenRoutes: ScreenRoute[] = [
     scope: 'platform',
   },
   {
+    path: 'admin/audit-log',
+    element: page(() => import('@/features/audit-logs/audit-logs-page'), 'AuditLogsPage'),
+    anyOf: ['auditLogs.view'],
+    scope: 'platform',
+  },
+  {
     path: 'admin/announcements',
     element: page(() => import('@/features/announcements/announcements-page'), 'AnnouncementsPage'),
     anyOf: ['announcements.view'],
