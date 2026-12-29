@@ -12,6 +12,10 @@
 | D7 — Accounts, reports and dashboards                          | Done   | 2026-10-01 |
 | D8 — Polish and deployment                                     | Next   |            |
 
+## Follow-ups: Referred to specialist in the Treatment plan filter (2026-12-29)
+
+- Super Admin's Treatment plan filter on Follow-up Patients also offers Referred to specialist.
+
 ## Appointment report Entered By; follow-ups New / Follow up filter (2026-12-29)
 
 - Appointment Report: Entered By column and "Entered by" filter.

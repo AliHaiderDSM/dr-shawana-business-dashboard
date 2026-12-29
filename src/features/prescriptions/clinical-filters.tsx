@@ -19,14 +19,17 @@ const group = (key: string, title: string): Option[] =>
 
 const shortTitle = (title = '') => title.replace(/\s*\(.*\)$/, '');
 
-const therapies: Option[] = groupsOf('treatmentPlan')
-  .filter((g) => g.title !== 'Other')
-  .flatMap((g) =>
-    g.options.map(([value, label]) => ({
-      value,
-      label: label === 'Dose change' ? `${shortTitle(g.title)}: dose change` : label,
-    })),
-  );
+const therapies: Option[] = [
+  ...groupsOf('treatmentPlan')
+    .filter((g) => g.title !== 'Other')
+    .flatMap((g) =>
+      g.options.map(([value, label]) => ({
+        value,
+        label: label === 'Dose change' ? `${shortTitle(g.title)}: dose change` : label,
+      })),
+    ),
+  ...group('treatmentPlan', 'Other').filter((option) => option.value === 'referred_to_specialist'),
+];
 
 const CLINICAL_FILTERS: { name: string; label: string; width: string; options: Option[] }[] = [
   { name: 'menopauseStage', label: 'Menopause stage', width: 'w-44', options: flat('menopauseStage') },
