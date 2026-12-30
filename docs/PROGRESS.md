@@ -12,6 +12,10 @@
 | D7 — Accounts, reports and dashboards                          | Done   | 2026-10-01 |
 | D8 — Polish and deployment                                     | Next   |            |
 
+## Treatment history: Imaging tab (2026-12-30)
+
+- Treatment history shows an Imaging tab (imaging added in the doctor app). Editing a plan's medicines or blood work keeps its imaging (`plan-sheet.tsx`).
+
 ## Patient flags Bitter and Overseas; every Other item in the follow-ups Treatment plan filter (2026-12-30)
 
 - Patient Flags add Bitter and Overseas (`visit-categories.ts`); the Follow-up Patients flag filter lists them too.

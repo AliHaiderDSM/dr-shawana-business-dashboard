@@ -8,6 +8,7 @@ import {
   Pencil,
   Pill,
   Plus,
+  ScanLine,
   Stethoscope,
 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
@@ -371,6 +372,7 @@ export function TreatmentPlansPanel({
   const written = all.filter((p) => !richTextIsEmpty(p.plan));
   const medicines = all.filter((p) => p.medicines.length);
   const bloodWork = all.filter((p) => p.bloodWork.length);
+  const imaging = all.filter((p) => p.imaging.length);
 
   const entryBadge = (plan: TreatmentPlan, focus: PlanFocus, title: string) => (
     <>
@@ -411,6 +413,10 @@ export function TreatmentPlansPanel({
             <TabsTrigger value="blood">
               <FlaskConical />
               Blood work ({bloodWork.length})
+            </TabsTrigger>
+            <TabsTrigger value="imaging">
+              <ScanLine />
+              Imaging ({imaging.length})
             </TabsTrigger>
             {withPrescriptions ? (
               <TabsTrigger value="prescriptions">
@@ -481,6 +487,33 @@ export function TreatmentPlansPanel({
                     {plan.bloodWork.map((b, i) => (
                       <li key={`${b.name}-${i}`} className="font-medium">
                         {b.name}
+                      </li>
+                    ))}
+                  </ul>
+                </Entry>
+              )}
+            />
+          </TabsContent>
+          <TabsContent value="imaging" className="mt-4">
+            <Timeline
+              items={imaging}
+              icon={ScanLine}
+              emptyTitle="No imaging yet"
+              emptyDescription="Imaging added by the doctor in the doctor app shows here."
+              render={(plan, index) => (
+                <Entry
+                  key={plan.id}
+                  date={plan.date}
+                  doctor={plan.doctor}
+                  summary={plural(plan.imaging.length, 'scan')}
+                  badge={updatedBadge(plan)}
+                  defaultOpen={index === 0}
+                  latest={index === 0}
+                >
+                  <ul className="list-disc space-y-1 pl-5 text-sm">
+                    {plan.imaging.map((item, i) => (
+                      <li key={`${item.name}-${i}`} className="font-medium">
+                        {item.name}
                       </li>
                     ))}
                   </ul>

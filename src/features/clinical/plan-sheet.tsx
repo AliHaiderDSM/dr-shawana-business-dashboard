@@ -134,7 +134,9 @@ export function PlanSheet({
   const copy = COPY[focus];
   const [html, setHtml] = useState(existing?.plan ?? null);
   const [ids, setIds] = useState(() =>
-    [...(existing?.medicines ?? []), ...(existing?.bloodWork ?? [])].map((item) => item.catalogItemId),
+    [...(existing?.medicines ?? []), ...(existing?.bloodWork ?? []), ...(existing?.imaging ?? [])].map(
+      (item) => item.catalogItemId,
+    ),
   );
   const options = useGetPlanOptionsQuery(undefined, { skip: focus === 'plan' });
   const [add, adding] = useAddTreatmentPlanMutation();

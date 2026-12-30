@@ -25069,7 +25069,7 @@ export interface paths {
             };
             requestBody?: never;
             responses: {
-                /** @description Medicines and blood tests */
+                /** @description Medicines, blood tests and imaging */
                 200: {
                     headers: {
                         [name: string]: unknown;
@@ -44091,7 +44091,7 @@ export interface components {
         DoctorTreatmentPlan: {
             /** @description Plan of treatment as HTML (bold, italic, lists); may be empty when items are ticked */
             plan: string | null;
-            /** @description Ticked medicines and blood tests from GET /doctor/plan-options; the whole list is replaced */
+            /** @description Ticked medicines, blood tests and imaging from GET /doctor/plan-options; the whole list is replaced */
             catalogItemIds: string[];
         };
         DoctorPlanOptions: {
@@ -44104,6 +44104,14 @@ export interface components {
                 dose: string | null;
             }[];
             bloodWork: {
+                /** Format: uuid */
+                id: string;
+                category: string;
+                groupName: string;
+                name: string;
+                dose: string | null;
+            }[];
+            imaging: {
                 /** Format: uuid */
                 id: string;
                 category: string;
@@ -45605,6 +45613,12 @@ export interface components {
                 groupName: string;
             }[];
             bloodWork: {
+                /** Format: uuid */
+                catalogItemId: string;
+                name: string;
+                groupName: string;
+            }[];
+            imaging: {
                 /** Format: uuid */
                 catalogItemId: string;
                 name: string;
