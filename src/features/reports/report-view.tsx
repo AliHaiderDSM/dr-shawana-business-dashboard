@@ -377,7 +377,7 @@ function ReportBody({ report, standalone }: { report: ReportDef; standalone?: bo
   const saleProductFilters = report.key === 'sale-products' && me?.role === 'payment_approver';
   const appointmentPaymentFilters =
     (report.key === 'appointment-payments' || report.key === 'appointments') &&
-    me?.role === 'payment_approver';
+    (me?.role === 'payment_approver' || me?.role === 'accountant');
   const branches = useBranchOptions(allBranchesFilter);
   const superAdminStock = (branches.data ?? []).find((b) => b.kind === 'warehouse')?.id;
   const sourceBranch = allBranchesFilter ? (list.filters.branchId ?? superAdminStock) : undefined;

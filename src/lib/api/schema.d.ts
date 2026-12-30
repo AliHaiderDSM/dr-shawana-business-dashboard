@@ -39001,6 +39001,8 @@ export interface paths {
                     visitType?: "new" | "followup";
                     bhrtStatus?: "none" | "on" | "off" | "recommended";
                     method?: "cash" | "online";
+                    /** @description `main` is the first visit of an appointment number, `repeat` its repeat visits (APP#n.1, APP#n.2, …) */
+                    appointmentType?: "main" | "repeat";
                     /** @description Name of who entered the appointment (staff or posSoft), as listed by the filters */
                     enteredBy?: string;
                 };
@@ -39103,6 +39105,8 @@ export interface paths {
                     visitType?: "new" | "followup";
                     bhrtStatus?: "none" | "on" | "off" | "recommended";
                     method?: "cash" | "online";
+                    /** @description `main` is the first visit of an appointment number, `repeat` its repeat visits (APP#n.1, APP#n.2, …) */
+                    appointmentType?: "main" | "repeat";
                     accountSheetId?: string;
                 };
                 header?: never;
@@ -39914,7 +39918,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Doctors and accounts to filter the appointment payments report by (Payments & Sales and Super Admin). Without branchId: the doctors of every branch, with the branch code after the name. */
+        /** Doctors and accounts to filter the appointment payments report by (Payments & Sales, Accountant and Super Admin). Without branchId: the doctors of every branch, with the branch code after the name. */
         get: {
             parameters: {
                 query?: {

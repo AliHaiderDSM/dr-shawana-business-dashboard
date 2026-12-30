@@ -119,6 +119,16 @@ const VISIT = {
     { value: 'followup', label: 'Follow up' },
   ],
 } as const;
+const APPOINTMENT_TYPE = {
+  kind: 'enum',
+  key: 'appointmentType',
+  label: 'Appointment type',
+  allLabel: 'Main & repeat',
+  options: [
+    { value: 'main', label: 'Main' },
+    { value: 'repeat', label: 'Repeat visit' },
+  ],
+} as const;
 const BHRT = {
   kind: 'enum',
   key: 'bhrtStatus',
@@ -220,6 +230,7 @@ export const REPORTS: ReportDef[] = [
       source('doctorId', 'Doctor', 'doctors'),
       STATUS,
       MODE,
+      APPOINTMENT_TYPE,
       VISIT,
       BHRT,
       METHOD,
@@ -240,6 +251,7 @@ export const REPORTS: ReportDef[] = [
       source('doctorId', 'Doctor', 'doctors'),
       STATUS,
       MODE,
+      APPOINTMENT_TYPE,
       METHOD,
       source('accountSheetId', 'Account', 'accounts'),
     ],

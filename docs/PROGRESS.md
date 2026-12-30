@@ -12,6 +12,11 @@
 | D7 — Accounts, reports and dashboards                          | Done   | 2026-10-01 |
 | D8 — Polish and deployment                                     | Next   |            |
 
+## Reports: Appointment type filter; Accountant doctor and account filters (2026-12-30)
+
+- Appointments and Appointment payments reports have an Appointment type filter (Main / Repeat visit).
+- Accountant now loads the Doctor and Account options from `/branch/reports/appointment-payments/filters`, like Payments & Sales, on both reports.
+
 ## Dashboard: no flicker on section filters, animate in view, Dates start today, thin scrollbar (2026-12-30)
 
 - By Branch and Revenue contribution keep showing the last figures (slightly faded) while a new period loads, instead of a skeleton.
