@@ -164,7 +164,7 @@ function LabelPicker({
         );
       })}
       <span className="text-xs text-muted-foreground">
-        {chosen.length} of {needed} labels
+        {chosen.length} picked{needed > 0 ? ` · at least ${needed}` : ''}
       </span>
     </div>
   );
@@ -238,7 +238,8 @@ function ExchangeDialog({
     (i) =>
       i.trackSerials &&
       Number(qty[i.productId] ?? 0) > 0 &&
-      (labels[i.productId] ?? []).length !== Number(qty[i.productId]),
+      ((labels[i.productId] ?? []).length > Number(qty[i.productId]) ||
+        Number(qty[i.productId]) - (labels[i.productId] ?? []).length > Number(i.unlabelled)),
   );
   const { quote, loading: quoting } = useQuote(saleId, tooMany ? [] : returned, given);
   const difference = quote ? Number(quote.difference) : 0;
@@ -336,11 +337,11 @@ function ExchangeDialog({
                       />
                     )}
                   </div>
-                  {item.trackSerials && Number(qty[item.productId] ?? 0) > 0 ? (
+                  {item.trackSerials && item.serials.length > 0 && Number(qty[item.productId] ?? 0) > 0 ? (
                     <LabelPicker
                       serials={item.serials}
                       chosen={labels[item.productId] ?? []}
-                      needed={Number(qty[item.productId])}
+                      needed={Math.max(Number(qty[item.productId]) - Number(item.unlabelled), 0)}
                       onChange={(next) => setLabels((current) => ({ ...current, [item.productId]: next }))}
                     />
                   ) : null}

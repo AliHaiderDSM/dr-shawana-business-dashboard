@@ -12,6 +12,11 @@
 | D7 — Accounts, reports and dashboards                          | Done   | 2026-10-01 |
 | D8 — Polish and deployment                                     | Next   |            |
 
+## Receive a return: unlabelled pieces and Expired (2026-12-30)
+
+- Receive a return: a labelled product sold without labels shows a "without label" quantity (up to `unlabelled`) next to the label picker, so old sales can be returned. The Exchange dialog follows the same rule.
+- Reason Expired is back in the form and in the returns filter.
+
 ## Exchanges of online orders (2026-12-30)
 
 - `src/features/returns/exchange-parts.tsx`: Exchanges panel on a dispatched online sale (Branch Admin, dispatcher, Super Admin) with the Exchange dialog: quantities sent back (labels picked from the sold labels), new products and quantities, server quote (sent back, new products, difference), account of the money moved, refund-the-difference tick when cheaper, extra payment (method, account, sender details) when dearer. Cards and the `/exchanges` page show status, money, the return and the new sale; the Super Admin approves or rejects, a waiting exchange can be deleted.

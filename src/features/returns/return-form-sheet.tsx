@@ -39,6 +39,7 @@ import { REASON_LABELS } from './constants';
 
 const REASONS = [
   'damaged',
+  'expired',
   'wrong_item',
   'customer_refused',
   'not_delivered',
@@ -58,6 +59,13 @@ const schema = z
         .trim()
         .regex(/^(\d{1,10}(\.\d{1,3})?)?$/, 'Use a number'),
     ),
+    noLabel: z.record(
+      z.string(),
+      z
+        .string()
+        .trim()
+        .regex(/^(\d{1,10})?$/, 'Use a whole number'),
+    ),
     serials: z.record(z.string(), z.array(z.string())),
     withRefund: z.boolean(),
     refundAmount: z.string(),
@@ -66,7 +74,7 @@ const schema = z
     refundDate: z.string(),
   })
   .superRefine((v, ctx) => {
-    if (!Object.values(v.qty).some((qty) => Number(qty) > 0))
+    if (![...Object.values(v.qty), ...Object.values(v.noLabel)].some((qty) => Number(qty) > 0))
       ctx.addIssue({ code: 'custom', path: ['qty'], message: 'Enter the quantity coming back' });
     if (!v.withRefund) return;
     if (!(Number(v.refundAmount) > 0))
@@ -84,6 +92,7 @@ function emptyValues(saleId = ''): Values {
     reason: undefined as unknown as Values['reason'],
     note: '',
     qty: {},
+    noLabel: {},
     serials: {},
     withRefund: false,
     refundAmount: '',
@@ -147,9 +156,9 @@ export function ReturnFormSheet({
     resolver: zodResolver(schema),
     defaultValues: emptyValues(initialSale?.id),
   });
-  const [saleId, withRefund, returning] = useWatch({
+  const [saleId, withRefund, returning, withoutLabel] = useWatch({
     control: form.control,
-    name: ['saleId', 'withRefund', 'qty'],
+    name: ['saleId', 'withRefund', 'qty', 'noLabel'],
   });
   const returnable = useReturnable(saleId || null);
   const accounts = useReceivingAccounts(open && withRefund);
@@ -160,7 +169,10 @@ export function ReturnFormSheet({
   const returnValue =
     Math.round(
       items.reduce(
-        (sum, item) => sum + (Number(returning?.[item.productId]) || 0) * Number(item.unitPrice),
+        (sum, item) =>
+          sum +
+          ((Number(returning?.[item.productId]) || 0) + (Number(withoutLabel?.[item.productId]) || 0)) *
+            Number(item.unitPrice),
         0,
       ) * 100,
     ) / 100;
@@ -168,6 +180,7 @@ export function ReturnFormSheet({
   const chooseSale = (id: string | null, label: string | null) => {
     form.setValue('saleId', id ?? '', { shouldValidate: true });
     form.setValue('qty', {});
+    form.setValue('noLabel', {});
     form.setValue('serials', {});
     setSaleLabel(label);
   };
@@ -195,22 +208,31 @@ export function ReturnFormSheet({
   };
 
   const submit = form.handleSubmit((values) => {
-    const tooMany = items.filter((item) => Number(values.qty[item.productId] ?? 0) > Number(item.returnable));
+    const totalOf = (productId: string) =>
+      Number(values.qty[productId] ?? 0) + Number(values.noLabel[productId] ?? 0);
+    const tooMany = items.filter((item) => totalOf(item.productId) > Number(item.returnable));
     for (const item of tooMany)
       form.setError(`qty.${item.productId}`, { message: `At most ${Number(item.returnable)}` });
-    if (tooMany.length) return;
+    const tooManyUnlabelled = items.filter(
+      (item) => Number(values.noLabel[item.productId] ?? 0) > Number(item.unlabelled),
+    );
+    for (const item of tooManyUnlabelled)
+      form.setError(`noLabel.${item.productId}`, {
+        message: `At most ${Number(item.unlabelled)} without a label`,
+      });
+    if (tooMany.length || tooManyUnlabelled.length) return;
     void create({
       idempotencyKey: returnKey.key,
       saleId: values.saleId,
       date: values.date,
       reason: values.reason,
       note: values.note,
-      items: Object.entries(values.qty)
-        .filter(([, qty]) => Number(qty) > 0)
-        .map(([productId, qty]) => ({
-          productId,
-          qty,
-          ...(values.serials[productId]?.length ? { serials: values.serials[productId] } : {}),
+      items: items
+        .filter((item) => totalOf(item.productId) > 0)
+        .map((item) => ({
+          productId: item.productId,
+          qty: String(totalOf(item.productId)),
+          ...(values.serials[item.productId]?.length ? { serials: values.serials[item.productId] } : {}),
         })),
       ...(values.withRefund
         ? {
@@ -328,12 +350,28 @@ export function ReturnFormSheet({
                       {formatMoney(item.unitPrice)}
                     </span>,
                     item.trackSerials ? (
-                      <PieceChooser
-                        key="qty"
-                        serials={item.serials}
-                        picked={pickedSerials[item.productId] ?? []}
-                        onToggle={(serial) => togglePiece(item.productId, serial)}
-                      />
+                      <div key="qty" className="flex flex-col gap-1.5">
+                        {item.serials.length > 0 || Number(item.unlabelled) === 0 ? (
+                          <PieceChooser
+                            serials={item.serials}
+                            picked={pickedSerials[item.productId] ?? []}
+                            onToggle={(serial) => togglePiece(item.productId, serial)}
+                          />
+                        ) : null}
+                        {Number(item.unlabelled) > 0 ? (
+                          <div className="flex flex-col gap-0.5">
+                            <InlineQuantityField
+                              control={form.control}
+                              name={`noLabel.${item.productId}`}
+                              label={`Returning ${item.product?.name ?? ''} without a label`}
+                              placeholder="0"
+                            />
+                            <span className="text-[11px] text-muted-foreground">
+                              Without label · up to {formatQuantity(item.unlabelled)}
+                            </span>
+                          </div>
+                        ) : null}
+                      </div>
                     ) : (
                       <InlineQuantityField
                         key="qty"

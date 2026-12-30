@@ -46601,10 +46601,10 @@ export interface components {
              */
             date?: string;
             /**
-             * @description Why the customer returned it. damaged: it reached the customer damaged; send a replacement from the return. expired is kept only on old returns.
+             * @description Why the customer returned it. damaged: it reached the customer damaged; send a replacement from the return. expired: it expired with the customer.
              * @enum {string}
              */
-            reason: "damaged" | "wrong_item" | "customer_refused" | "not_delivered" | "other";
+            reason: "damaged" | "expired" | "wrong_item" | "customer_refused" | "not_delivered" | "other";
             note: string;
             items: {
                 /** Format: uuid */
@@ -46806,6 +46806,11 @@ export interface components {
                  * @example 10.000
                  */
                 returnable: string;
+                /**
+                 * @description How many can come back without a label: pieces sold before labels were recorded (all of it for a product without labels)
+                 * @example 10.000
+                 */
+                unlabelled: string;
                 /**
                  * @description What one unit really cost the customer: its line total after the product discount, less its share of the overall discount (shared by price)
                  * @example 1250.50
@@ -47909,6 +47914,11 @@ export interface components {
                  */
                 unitPrice: string;
                 trackSerials: boolean;
+                /**
+                 * @description How many can be sent back without a label
+                 * @example 10.000
+                 */
+                unlabelled: string;
                 serials: string[];
             }[];
         };

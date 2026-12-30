@@ -230,10 +230,7 @@ function ReturnsTab({ onCreate }: { onCreate: () => void }) {
             list={list}
             name="reason"
             allLabel="All reasons"
-            options={enumOptions(
-              (Object.keys(REASON_LABELS) as (keyof typeof REASON_LABELS)[]).filter((r) => r !== 'expired'),
-              REASON_LABELS,
-            )}
+            options={enumOptions(Object.keys(REASON_LABELS) as (keyof typeof REASON_LABELS)[], REASON_LABELS)}
           />
           <DateRangeFilter list={list} />
         </>

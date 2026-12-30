@@ -2,7 +2,7 @@ import type { ReturnDisposition, ReturnReason } from '@redux/features/returns/ty
 
 export const REASON_LABELS: Record<ReturnReason, string> = {
   damaged: 'Damaged on arrival',
-  expired: 'Expired on arrival',
+  expired: 'Expired',
   wrong_item: 'Wrong item',
   customer_refused: 'Customer refused',
   not_delivered: 'Not delivered',
