@@ -12,6 +12,11 @@
 | D7 — Accounts, reports and dashboards                          | Done   | 2026-10-01 |
 | D8 — Polish and deployment                                     | Next   |            |
 
+## Blank page after a deploy (2026-12-30)
+
+- `vercel.json` no longer rewrites `/assets/*` to `index.html`, so a missing old chunk is a 404 instead of HTML with the wrong MIME type. HTML is sent with `Cache-Control: no-cache`, hashed assets as immutable.
+- `public/boot-recover.js` (loaded before the app) reloads the page once when a build file fails to load, which fixes the white page when a tab still runs the previous build.
+
 ## Reports: Appointment type filter; Accountant doctor and account filters (2026-12-30)
 
 - Appointments and Appointment payments reports have an Appointment type filter (Main / Repeat visit).
