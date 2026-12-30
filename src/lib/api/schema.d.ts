@@ -35274,7 +35274,7 @@ export interface paths {
                     search?: string;
                     sort?: "date" | "-date" | "createdAt" | "-createdAt" | "returnSeq" | "-returnSeq";
                     status?: "pending" | "completed";
-                    reason?: "damaged" | "expired" | "wrong_item" | "customer_refused" | "not_delivered" | "other";
+                    reason?: "damaged" | "expired" | "wrong_item" | "customer_refused" | "not_delivered" | "other" | "exchange";
                     disposition?: "pending" | "quarantined" | "restocked" | "damaged" | "expired" | "supplier" | "lab";
                     /** @description inspect: items nobody checked yet; approve: online return items waiting for the Super Admin */
                     stage?: "inspect" | "approve";
@@ -36610,7 +36610,7 @@ export interface paths {
                     search?: string;
                     sort?: "date" | "-date" | "createdAt" | "-createdAt" | "replacementNo" | "-replacementNo";
                     status?: "pending_approval" | "approved" | "rejected" | "sent";
-                    reason?: "damaged" | "expired" | "wrong_item" | "customer_refused" | "not_delivered" | "other";
+                    reason?: "damaged" | "expired" | "wrong_item" | "customer_refused" | "not_delivered" | "other" | "exchange";
                     kind?: "with_return" | "without_return";
                     saleId?: string;
                     saleReturnId?: string;
@@ -37149,6 +37149,701 @@ export interface paths {
                     content: {
                         "application/json": {
                             data: components["schemas"]["SaleReplacement"];
+                        };
+                    };
+                };
+                /** @description Validation error */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Not authenticated */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Not allowed */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Not found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Conflict */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/branch/sales/{id}/exchangeable": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Products of an online sale that can be exchanged (sold minus returned minus waiting exchanges), with the price paid per piece */
+        get: {
+            parameters: {
+                query?: {
+                    branchId?: string;
+                };
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Exchangeable */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: components["schemas"]["SaleExchangeable"];
+                        };
+                    };
+                };
+                /** @description Validation error */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Not authenticated */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Not allowed */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Not found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Conflict */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/branch/sales/{id}/exchanges/quote": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Value of the products sent back (price paid) and of the new products (current price), and the difference */
+        post: {
+            parameters: {
+                query?: {
+                    branchId?: string;
+                };
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": components["schemas"]["ExchangeQuoteInput"];
+                };
+            };
+            responses: {
+                /** @description Quote */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: components["schemas"]["SaleExchangeQuote"];
+                        };
+                    };
+                };
+                /** @description Validation error */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Not authenticated */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Not allowed */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Not found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Conflict */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/branch/sales/{id}/exchanges": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Branch Admin or dispatcher asks to exchange products of a dispatched online sale for other products. It waits for the Super Admin. Numbered <invoice>-EX1, -EX2 */
+        post: {
+            parameters: {
+                query?: {
+                    branchId?: string;
+                };
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": components["schemas"]["CreateSaleExchange"];
+                };
+            };
+            responses: {
+                /** @description Created */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: components["schemas"]["SaleExchange"];
+                        };
+                    };
+                };
+                /** @description Validation error */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Not authenticated */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Not allowed */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Not found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Conflict */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/branch/exchanges": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Exchanges of the branch (every branch for the Super Admin without branchId) */
+        get: {
+            parameters: {
+                query?: {
+                    page?: number;
+                    pageSize?: number;
+                    search?: string;
+                    sort?: "date" | "-date" | "createdAt" | "-createdAt" | "exchangeNo" | "-exchangeNo";
+                    status?: "pending_approval" | "approved" | "rejected";
+                    saleId?: string;
+                    from?: string;
+                    to?: string;
+                    branchId?: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Page */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: components["schemas"]["SaleExchange"][];
+                            meta: components["schemas"]["PageMeta"];
+                        };
+                    };
+                };
+                /** @description Validation error */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Not authenticated */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Not allowed */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Not found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Conflict */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/branch/exchanges/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get an exchange */
+        get: {
+            parameters: {
+                query?: {
+                    branchId?: string;
+                };
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Exchange */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: components["schemas"]["SaleExchange"];
+                        };
+                    };
+                };
+                /** @description Validation error */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Not authenticated */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Not allowed */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Not found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Conflict */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        /** Delete an exchange that is still waiting for approval */
+        delete: {
+            parameters: {
+                query?: {
+                    branchId?: string;
+                };
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Deleted */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Validation error */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Not authenticated */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Not allowed */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Not found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Conflict */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/exchanges/{id}/approve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Super Admin approves an exchange: a return (reason exchange) of the products sent back with the refund, and a new online sale of the new products paid by that refund (plus the extra payment) are made */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": components["schemas"]["DecideSaleExchange"];
+                };
+            };
+            responses: {
+                /** @description Approved */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: components["schemas"]["SaleExchange"];
+                        };
+                    };
+                };
+                /** @description Validation error */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Not authenticated */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Not allowed */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Not found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Conflict */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/exchanges/{id}/reject": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Super Admin rejects an exchange; a note is required */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": components["schemas"]["DecideSaleExchange"];
+                };
+            };
+            responses: {
+                /** @description Rejected */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: components["schemas"]["SaleExchange"];
                         };
                     };
                 };
@@ -46018,7 +46713,7 @@ export interface components {
             } | null;
             date: string;
             /** @enum {string} */
-            reason: "damaged" | "expired" | "wrong_item" | "customer_refused" | "not_delivered" | "other";
+            reason: "damaged" | "expired" | "wrong_item" | "customer_refused" | "not_delivered" | "other" | "exchange";
             note: string | null;
             /** @enum {string} */
             status: "pending" | "completed";
@@ -46842,6 +47537,7 @@ export interface components {
             observations: number;
             discountRequests: number;
             replacements: number;
+            exchanges: number;
             returns: number;
             stockReceipts: number;
             patientRequests: number;
@@ -47013,7 +47709,7 @@ export interface components {
             } | null;
             date: string;
             /** @enum {string} */
-            reason: "damaged" | "expired" | "wrong_item" | "customer_refused" | "not_delivered" | "other";
+            reason: "damaged" | "expired" | "wrong_item" | "customer_refused" | "not_delivered" | "other" | "exchange";
             note: string | null;
             /**
              * @description pending_approval: waiting for the Super Admin; approved: waiting to be sent; rejected: refused by the Super Admin; sent: the new pieces left the stock
@@ -47096,6 +47792,257 @@ export interface components {
                 /** @example 10.000 */
                 replaceable: string;
             }[];
+        };
+        ExchangeQuoteInput: {
+            returned: {
+                /** Format: uuid */
+                productId: string;
+                /** @example 10.000 */
+                qty: string;
+            }[];
+            given: {
+                /** Format: uuid */
+                productId: string;
+                /** @example 10.000 */
+                qty: string;
+            }[];
+        };
+        ExchangeExtraPaymentInput: {
+            /** @enum {string} */
+            method: "cash" | "online";
+            /** Format: uuid */
+            accountSheetId: string;
+            senderBank?: string | null;
+            senderAccountTitle?: string | null;
+            senderAccountNo?: string | null;
+        };
+        CreateSaleExchange: {
+            /**
+             * Format: date
+             * @example 2026-09-30
+             */
+            date?: string;
+            note: string;
+            /** @description Products of the sale the patient sends back. Labelled pieces need their labels. */
+            returned: {
+                /** Format: uuid */
+                productId: string;
+                /** @example 10.000 */
+                qty: string;
+                /** @description Scanned piece labels. Required for products tracked by label. */
+                serials?: string[];
+            }[];
+            /** @description Products sent instead, at their current price */
+            given: {
+                /** Format: uuid */
+                productId: string;
+                /** @example 10.000 */
+                qty: string;
+            }[];
+            /**
+             * @description Method of the money moved from the old sale to the new one
+             * @enum {string}
+             */
+            method: "cash" | "online";
+            /**
+             * Format: uuid
+             * @description Account the old sale is refunded from and the new sale is paid into (and the difference refunded from)
+             */
+            accountSheetId: string;
+            /** @description When the new products cost less: true refunds the difference to the patient */
+            refundDifference?: boolean;
+            extraPayment?: components["schemas"]["ExchangeExtraPaymentInput"] & unknown;
+        };
+        DecideSaleExchange: {
+            note?: string | null;
+        };
+        SaleExchangeQuote: {
+            /** @example 1250.50 */
+            returnedValue: string;
+            /** @example 1250.50 */
+            givenValue: string;
+            /**
+             * @description givenValue - returnedValue; negative when cheaper
+             * @example 1250.50
+             */
+            difference: string;
+            returned: {
+                /** Format: uuid */
+                productId: string;
+                name: string;
+                /** @example 10.000 */
+                qty: string;
+                /** @example 1250.50 */
+                unitPrice: string;
+                /** @example 1250.50 */
+                total: string;
+            }[];
+            given: {
+                /** Format: uuid */
+                productId: string;
+                name: string;
+                /** @example 10.000 */
+                qty: string;
+                /** @example 1250.50 */
+                unitPrice: string;
+                /** @example 1250.50 */
+                total: string;
+            }[];
+        };
+        SaleExchangeable: {
+            /** Format: uuid */
+            saleId: string;
+            invoiceNo: string;
+            allowed: boolean;
+            blockedReason: string | null;
+            items: {
+                /** Format: uuid */
+                productId: string;
+                name: string;
+                /** @example 10.000 */
+                sold: string;
+                /** @example 10.000 */
+                exchangeable: string;
+                /**
+                 * @description Price paid per piece after the sale discount
+                 * @example 1250.50
+                 */
+                unitPrice: string;
+                trackSerials: boolean;
+                serials: string[];
+            }[];
+        };
+        SaleExchange: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            branchId: string;
+            exchangeSeq: number;
+            /** @description Invoice number and EX number, e.g. LHR-000123-EX1 */
+            exchangeNo: string;
+            /** Format: uuid */
+            saleId: string;
+            sale: {
+                /** Format: uuid */
+                id: string;
+                invoiceNo: string;
+                date: string;
+                saleType: string;
+                patient: {
+                    /** Format: uuid */
+                    id: string;
+                    patientNo: number;
+                    name: string;
+                    phone: string;
+                } | null;
+            } | null;
+            date: string;
+            note: string;
+            /** @enum {string} */
+            status: "pending_approval" | "approved" | "rejected";
+            /** @example 1250.50 */
+            returnedValue: string;
+            /** @example 1250.50 */
+            givenValue: string;
+            /** @example 1250.50 */
+            difference: string;
+            /** @enum {string} */
+            method: "cash" | "online";
+            accountSheet: {
+                /** Format: uuid */
+                id: string;
+                accountName: string;
+            } | null;
+            refundDifference: boolean;
+            extraPayment: {
+                /** @enum {string} */
+                method: "cash" | "online";
+                accountSheet: {
+                    /** Format: uuid */
+                    id: string;
+                    accountName: string;
+                } | null;
+                senderBank: string | null;
+                senderAccountTitle: string | null;
+                senderAccountNo: string | null;
+            } | null;
+            settlement: {
+                /**
+                 * @description Refunded on the return and paid on the new sale from the same account (no money moves)
+                 * @example 1250.50
+                 */
+                transfer: string;
+                /**
+                 * @description The patient pays this difference
+                 * @example 1250.50
+                 */
+                extra: string;
+                /**
+                 * @description Refunded to the patient as the difference
+                 * @example 1250.50
+                 */
+                cashBack: string;
+                /**
+                 * @description Refund recorded on the return: transfer + cashBack
+                 * @example 1250.50
+                 */
+                refund: string;
+            };
+            returned: {
+                /** Format: uuid */
+                id: string;
+                /** Format: uuid */
+                productId: string;
+                product: {
+                    /** Format: uuid */
+                    id: string;
+                    name: string;
+                    barcode: string | null;
+                } | null;
+                /** @example 10.000 */
+                qty: string;
+                /** @example 1250.50 */
+                unitPrice: string;
+                /** @example 1250.50 */
+                total: string;
+                serials: string[];
+            }[];
+            given: {
+                /** Format: uuid */
+                id: string;
+                /** Format: uuid */
+                productId: string;
+                product: {
+                    /** Format: uuid */
+                    id: string;
+                    name: string;
+                    barcode: string | null;
+                } | null;
+                /** @example 10.000 */
+                qty: string;
+                /** @example 1250.50 */
+                unitPrice: string;
+                /** @example 1250.50 */
+                total: string;
+                serials: string[];
+            }[];
+            /** Format: uuid */
+            decidedBy: string | null;
+            /** Format: date-time */
+            decidedAt: string | null;
+            decisionNote: string | null;
+            /** Format: uuid */
+            saleReturnId: string | null;
+            returnNo: string | null;
+            /** Format: uuid */
+            newSaleId: string | null;
+            newInvoiceNo: string | null;
+            /** Format: uuid */
+            createdBy: string | null;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            updatedAt: string;
         };
         CreateJournalEntry: {
             /**

@@ -44,6 +44,7 @@ import {
 import { useReceivingAccounts } from '@redux/features/appointments';
 import { useReturns, type SaleReturn } from '@redux/features/returns';
 import { SaleReplacementsPanel } from '@/features/returns/replacement-parts';
+import { SaleExchangesPanel } from '@/features/returns/exchange-parts';
 import { applyServerErrors, toastError } from '@/lib/api/errors';
 import { useAuth } from '@/lib/auth/auth-context';
 import { useInDispatch } from '@/lib/auth/branches';
@@ -687,6 +688,7 @@ export function SaleDetailPage() {
             </Button>
           ) : null}
           {can('returns.view') ? <SaleReplacementsPanel sale={s} /> : null}
+          {can('returns.view') ? <SaleExchangesPanel sale={s} /> : null}
         </div>
       </div>
 

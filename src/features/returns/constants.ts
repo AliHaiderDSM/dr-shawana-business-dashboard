@@ -7,6 +7,7 @@ export const REASON_LABELS: Record<ReturnReason, string> = {
   customer_refused: 'Customer refused',
   not_delivered: 'Not delivered',
   other: 'Other',
+  exchange: 'Exchange',
 };
 
 export const DISPOSITION_LABELS: Record<ReturnDisposition, string> = {

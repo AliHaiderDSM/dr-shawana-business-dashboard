@@ -4,8 +4,11 @@ import { idempotencyHeaders } from '@/lib/api/idempotency';
 import type { TagType } from '@redux/api/tagTypes';
 import { api, jsonFormData, unwrap, uploadForm } from '@/lib/api/client';
 import type {
+  CreateExchangeArgs,
   CreateReplacementArgs,
   CreateReturnArgs,
+  DecideExchangeArgs,
+  ExchangeQuoteArgs,
   CreateSaleReplacementArgs,
   DecideReplacementArgs,
   SaleReplacement,
@@ -140,6 +143,38 @@ const requestSendReplacement = ({ replacementId, ...body }: SendReplacementArgs)
 const requestRemoveReplacement = (id: string) =>
   unwrap(api.DELETE('/branch/replacements/{id}', { params: { path: { id } } }));
 
+const requestExchanges = (query: Record<string, unknown>) =>
+  unwrap(api.GET('/branch/exchanges', { params: { query } }));
+
+const requestExchangeable = (saleId: string) =>
+  unwrap(api.GET('/branch/sales/{id}/exchangeable', { params: { path: { id: saleId } } })).then(
+    (r) => r.data,
+  );
+
+const requestExchangeQuote = ({ saleId, ...body }: ExchangeQuoteArgs) =>
+  unwrap(api.POST('/branch/sales/{id}/exchanges/quote', { params: { path: { id: saleId } }, body })).then(
+    (r) => r.data,
+  );
+
+const requestCreateExchange = ({ saleId, idempotencyKey, ...body }: CreateExchangeArgs) =>
+  unwrap(
+    api.POST('/branch/sales/{id}/exchanges', {
+      params: { path: { id: saleId } },
+      body,
+      headers: idempotencyHeaders(idempotencyKey),
+    }),
+  ).then((r) => r.data);
+
+const requestDecideExchange = ({ exchangeId, approve, note }: DecideExchangeArgs) =>
+  unwrap(
+    approve
+      ? api.POST('/admin/exchanges/{id}/approve', { params: { path: { id: exchangeId } }, body: { note } })
+      : api.POST('/admin/exchanges/{id}/reject', { params: { path: { id: exchangeId } }, body: { note } }),
+  ).then((r) => r.data);
+
+const requestRemoveExchange = (id: string) =>
+  unwrap(api.DELETE('/branch/exchanges/{id}', { params: { path: { id } } }));
+
 const requestLabReturns = (status: 'waiting' | 'done') =>
   unwrap(api.GET('/branch/lab-returns', { params: { query: { status } } })).then((r) => r.data);
 
@@ -234,6 +269,29 @@ export const returnsApi = baseApi.injectEndpoints({
       queryFn: (id) => toApi(() => requestRemoveReplacement(id)),
       invalidatesTags: invalidate,
     }),
+    getExchanges: build.query<Result<typeof requestExchanges>, Record<string, unknown>>({
+      queryFn: (query) => fromApi(() => requestExchanges(query)),
+      providesTags: ['returns'],
+    }),
+    getExchangeable: build.query<Result<typeof requestExchangeable>, string>({
+      queryFn: (saleId) => fromApi(() => requestExchangeable(saleId)),
+      providesTags: ['returns'],
+    }),
+    quoteExchange: build.mutation<Result<typeof requestExchangeQuote>, ExchangeQuoteArgs>({
+      queryFn: (args) => toApi(() => requestExchangeQuote(args)),
+    }),
+    createExchange: build.mutation<Result<typeof requestCreateExchange>, CreateExchangeArgs>({
+      queryFn: (args) => toApi(() => requestCreateExchange(args)),
+      invalidatesTags: invalidate,
+    }),
+    decideExchange: build.mutation<Result<typeof requestDecideExchange>, DecideExchangeArgs>({
+      queryFn: (args) => toApi(() => requestDecideExchange(args)),
+      invalidatesTags: invalidate,
+    }),
+    removeExchange: build.mutation<unknown, string>({
+      queryFn: (id) => toApi(() => requestRemoveExchange(id)),
+      invalidatesTags: invalidate,
+    }),
     getLabReturns: build.query<Result<typeof requestLabReturns>, 'waiting' | 'done'>({
       queryFn: (status) => fromApi(() => requestLabReturns(status)),
       providesTags: ['returns'],
@@ -267,6 +325,12 @@ export const {
   useRemoveReplacementMutation,
   useGetLabReturnsQuery,
   useDecideLabReturnMutation,
+  useGetExchangesQuery,
+  useGetExchangeableQuery,
+  useQuoteExchangeMutation,
+  useCreateExchangeMutation,
+  useDecideExchangeMutation,
+  useRemoveExchangeMutation,
 } = returnsApi;
 
 export function useReplacements(query: Record<string, unknown>, skip = false) {

@@ -1,4 +1,5 @@
 import {
+  ArrowLeftRight,
   PhoneCall,
   PackageX,
   BadgePercent,
@@ -78,6 +79,7 @@ export interface MenuItem {
     | 'discountRequests'
     | 'returns'
     | 'replacements'
+    | 'exchanges'
     | 'stockReceipts'
     | 'patientRequests'
     | 'patientMessages'
@@ -130,6 +132,7 @@ const DISPATCHER_KEYS = new Set([
   'gdn-report',
   'returns',
   'replacements',
+  'exchanges',
   'write-offs',
   'under-observation',
   'stock',
@@ -409,6 +412,16 @@ export const MENU: MenuGroup[] = [
         label: 'Replacements',
         path: '/replacements',
         icon: PackagePlus,
+        anyOf: ['returns.view'],
+        scope: 'any',
+        showInWarehouse: true,
+      },
+      {
+        key: 'exchanges',
+        badge: 'exchanges',
+        label: 'Exchanges',
+        path: '/exchanges',
+        icon: ArrowLeftRight,
         anyOf: ['returns.view'],
         scope: 'any',
         showInWarehouse: true,

@@ -12,6 +12,11 @@
 | D7 — Accounts, reports and dashboards                          | Done   | 2026-10-01 |
 | D8 — Polish and deployment                                     | Next   |            |
 
+## Exchanges of online orders (2026-12-30)
+
+- `src/features/returns/exchange-parts.tsx`: Exchanges panel on a dispatched online sale (Branch Admin, dispatcher, Super Admin) with the Exchange dialog: quantities sent back (labels picked from the sold labels), new products and quantities, server quote (sent back, new products, difference), account of the money moved, refund-the-difference tick when cheaper, extra payment (method, account, sender details) when dearer. Cards and the `/exchanges` page show status, money, the return and the new sale; the Super Admin approves or rejects, a waiting exchange can be deleted.
+- Menu item Exchanges (badge `exchanges`), return reason label Exchange.
+
 ## Blank page after a deploy (2026-12-30)
 
 - `vercel.json` no longer rewrites `/assets/*` to `index.html`, so a missing old chunk is a 404 instead of HTML with the wrong MIME type. HTML is sent with `Cache-Control: no-cache`, hashed assets as immutable.

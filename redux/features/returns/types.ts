@@ -63,3 +63,16 @@ export interface SendReplacementArgs {
   date?: string;
   serials?: string[];
 }
+
+export type SaleExchange = Schemas['SaleExchange'];
+export type ExchangeStatus = SaleExchange['status'];
+export type SaleExchangeable = Schemas['SaleExchangeable'];
+export type ExchangeQuote = Schemas['SaleExchangeQuote'];
+export type ExchangeQuoteArgs = Schemas['ExchangeQuoteInput'] & { saleId: string };
+export type CreateExchangeArgs = Schemas['CreateSaleExchange'] & { saleId: string; idempotencyKey?: string };
+
+export interface DecideExchangeArgs {
+  exchangeId: string;
+  approve: boolean;
+  note?: string | null;
+}

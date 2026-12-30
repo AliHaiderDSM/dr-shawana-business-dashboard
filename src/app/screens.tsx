@@ -341,6 +341,12 @@ export const screenRoutes: ScreenRoute[] = [
     scope: 'any',
   },
   {
+    path: 'exchanges',
+    element: page(() => import('@/features/returns/exchange-parts'), 'ExchangesPage'),
+    anyOf: ['returns.view'],
+    scope: 'any',
+  },
+  {
     path: 'returns/:id',
     element: page(() => import('@/features/returns/return-detail-page'), 'ReturnDetailPage'),
     anyOf: ['returns.view'],
