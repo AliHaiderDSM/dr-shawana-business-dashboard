@@ -28,7 +28,7 @@ const therapies: Option[] = [
         label: label === 'Dose change' ? `${shortTitle(g.title)}: dose change` : label,
       })),
     ),
-  ...group('treatmentPlan', 'Other').filter((option) => option.value === 'referred_to_specialist'),
+  ...group('treatmentPlan', 'Other'),
 ];
 
 const CLINICAL_FILTERS: { name: string; label: string; width: string; options: Option[] }[] = [

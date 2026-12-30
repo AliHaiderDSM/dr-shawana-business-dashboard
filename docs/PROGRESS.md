@@ -12,6 +12,11 @@
 | D7 — Accounts, reports and dashboards                          | Done   | 2026-10-01 |
 | D8 — Polish and deployment                                     | Next   |            |
 
+## Patient flags Bitter and Overseas; every Other item in the follow-ups Treatment plan filter (2026-12-30)
+
+- Patient Flags add Bitter and Overseas (`visit-categories.ts`); the Follow-up Patients flag filter lists them too.
+- Follow-up Patients Treatment plan filter shows the whole Other group: Labs ordered, Imaging ordered, Lifestyle counseling, Referred to specialist (`clinical-filters.tsx`).
+
 ## Consultation: Clinical Remarks carried from the last filled visit (2026-12-29)
 
 - Clinical Remarks start from the latest earlier visit that has remarks filled in, not just the latest visit. Visits with only an appointment remark (an empty Clinical Remarks made by the posSoft remarks fix) are skipped, so a follow up opens with the last real remarks, editable before saving. `consultation-page.tsx` (`carriedFrom`).
@@ -734,6 +739,7 @@ View Sales table shows amounts without "Rs" (new `formatAmount` in lib/format) a
 - Patient profile "Mobile app" panel: "Create login code" / "New login code"; the dialog tells staff the patient logs in with the phone number and this code.
 
 ## Dispatcher menu and stock out report (2026-10-13)
+
 - "Send stock" on an approved request shows for the Warehouse Keeper only; the Super Admin approves.
 - Staff form: Dispatcher is offered only for the Dispatch Department.
 
@@ -1231,18 +1237,18 @@ View Sales table shows amounts without "Rs" (new `formatAmount` in lib/format) a
 
 The row menu on `/appointments` now has the posSoft options, in posSoft order:
 
-| Option | What it does | Shown when the user can |
-| --- | --- | --- |
-| Add prescription | Opens `/prescriptions/new?patientId=&doctorId=`. The builder fills in that patient and doctor. | `prescriptions.create` |
-| View | Opens the appointment. | always |
-| Copy link | Copies the patient history link (`/patient-history?patientId=`). | `consultations.view` |
-| Remarks 2.0 | Opens the consultation workspace. | `consultations.view` |
-| Remarks | Opens a dialog with status, remark and screenshots. It uses `POST /appointments/{id}/status`. | `appointments.update` |
-| BHRT | Opens a sheet with the patient's BHRT history and status form. | `consultations.view` |
-| Medical record | Opens a sheet with the patient's medical and imaging records and an upload button. | `consultations.view` |
-| Print | Opens the printed appointment. | always |
-| Edit | Edits the appointment. | `appointments.update` |
-| Delete | Deletes the appointment. | `appointments.delete` |
+| Option           | What it does                                                                                   | Shown when the user can |
+| ---------------- | ---------------------------------------------------------------------------------------------- | ----------------------- |
+| Add prescription | Opens `/prescriptions/new?patientId=&doctorId=`. The builder fills in that patient and doctor. | `prescriptions.create`  |
+| View             | Opens the appointment.                                                                         | always                  |
+| Copy link        | Copies the patient history link (`/patient-history?patientId=`).                               | `consultations.view`    |
+| Remarks 2.0      | Opens the consultation workspace.                                                              | `consultations.view`    |
+| Remarks          | Opens a dialog with status, remark and screenshots. It uses `POST /appointments/{id}/status`.  | `appointments.update`   |
+| BHRT             | Opens a sheet with the patient's BHRT history and status form.                                 | `consultations.view`    |
+| Medical record   | Opens a sheet with the patient's medical and imaging records and an upload button.             | `consultations.view`    |
+| Print            | Opens the printed appointment.                                                                 | always                  |
+| Edit             | Edits the appointment.                                                                         | `appointments.update`   |
+| Delete           | Deletes the appointment.                                                                       | `appointments.delete`   |
 
 Complete and Cancel are kept as before.
 

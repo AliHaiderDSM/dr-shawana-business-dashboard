@@ -16750,8 +16750,8 @@ export interface paths {
                     adherence?: "fully_adherent" | "partially_adherent" | "non_adherent" | "adherence_not_assessed";
                     /** @description Super admin only: clinical progress in the latest Clinical Remarks of the patient in the branch */
                     progress?: "improved" | "partially_improved" | "not_improved" | "stable_after_improvement" | "deteriorated_after_improvement" | "deteriorated" | "fluctuating";
-                    /** @description Super admin only: treatment plan (therapies, or referred to specialist) in the latest Clinical Remarks of the patient in the branch */
-                    treatment?: "start_ert" | "stop_ert" | "ert_dose_change" | "continue_ert" | "start_trt" | "stop_trt" | "trt_dose_change" | "continue_trt" | "start_progesterone" | "stop_progesterone" | "progesterone_dose_change" | "continue_progesterone" | "start_bhrt" | "stop_bhrt" | "start_vaginal" | "stop_vaginal" | "vaginal_dose_change" | "continue_vaginal" | "start_glp1" | "stop_glp1" | "glp1_dose_change" | "continue_glp1" | "continue_bhrt" | "stop_therapy" | "change_formulation" | "referred_to_specialist";
+                    /** @description Super admin only: treatment plan (therapies, or an Other item: labs ordered, imaging ordered, lifestyle counseling, referred to specialist) in the latest Clinical Remarks of the patient in the branch */
+                    treatment?: "start_ert" | "stop_ert" | "ert_dose_change" | "continue_ert" | "start_trt" | "stop_trt" | "trt_dose_change" | "continue_trt" | "start_progesterone" | "stop_progesterone" | "progesterone_dose_change" | "continue_progesterone" | "start_bhrt" | "stop_bhrt" | "start_vaginal" | "stop_vaginal" | "vaginal_dose_change" | "continue_vaginal" | "start_glp1" | "stop_glp1" | "glp1_dose_change" | "continue_glp1" | "continue_bhrt" | "stop_therapy" | "change_formulation" | "labs_ordered" | "imaging_ordered" | "lifestyle_counseling" | "referred_to_specialist";
                     /** @description with_date (default): only patients whose latest prescription has a follow up date; no_date: only those without one; all: both. Patients without a prescription are not affected by with_date */
                     followup?: "with_date" | "no_date" | "all";
                     /** @description prescribed (default): patients with a prescription; new: patients with an appointment up to today (not cancelled) but no prescription yet; all: both. Doctors see only their own */
@@ -16776,8 +16776,8 @@ export interface paths {
                     appointment?: "booked" | "not_booked" | "visited";
                     /** @description active: uses the patient app; invited: has a clinic code but has not logged in yet; not_invited: no app and no valid code; disabled: app access turned off */
                     app?: "active" | "invited" | "disabled" | "not_invited";
-                    /** @description Patient flag from the latest consultation: loyal_patient, financial_assistance (any level) or financial_assistance:<off_25, off_50, complimentary>, affordability:<no_budget_constraints, limited_budget, unable_to_afford>, unaffordable:<medication, follow_up_appointment, skincare, supplements>, category:<celebrity, male_patient, transgender, cancer_survivor, medical_professional, vip, complex_case, challenging> */
-                    flag?: "loyal_patient" | "financial_assistance" | "financial_assistance:off_25" | "financial_assistance:off_50" | "financial_assistance:complimentary" | "affordability:no_budget_constraints" | "affordability:limited_budget" | "affordability:unable_to_afford" | "unaffordable:medication" | "unaffordable:follow_up_appointment" | "unaffordable:skincare" | "unaffordable:supplements" | "category:celebrity" | "category:male_patient" | "category:transgender" | "category:cancer_survivor" | "category:medical_professional" | "category:vip" | "category:complex_case" | "category:challenging";
+                    /** @description Patient flag from the latest consultation: loyal_patient, financial_assistance (any level) or financial_assistance:<off_25, off_50, complimentary>, affordability:<no_budget_constraints, limited_budget, unable_to_afford>, unaffordable:<medication, follow_up_appointment, skincare, supplements>, category:<celebrity, male_patient, transgender, cancer_survivor, medical_professional, vip, complex_case, challenging, bitter, overseas> */
+                    flag?: "loyal_patient" | "financial_assistance" | "financial_assistance:off_25" | "financial_assistance:off_50" | "financial_assistance:complimentary" | "affordability:no_budget_constraints" | "affordability:limited_budget" | "affordability:unable_to_afford" | "unaffordable:medication" | "unaffordable:follow_up_appointment" | "unaffordable:skincare" | "unaffordable:supplements" | "category:celebrity" | "category:male_patient" | "category:transgender" | "category:cancer_survivor" | "category:medical_professional" | "category:vip" | "category:complex_case" | "category:challenging" | "category:bitter" | "category:overseas";
                     /** @description When the patient last wrote in chat (to any doctor): today, week (last 7 days), month (last 30 days), older (more than 30 days ago) or never */
                     lastMessage?: "today" | "week" | "month" | "older" | "never";
                     branchId?: string;
@@ -25944,7 +25944,7 @@ export interface paths {
                                 /** @enum {string} */
                                 status: "open" | "completed";
                                 /** @enum {string|null} */
-                                category: "celebrity" | "male_patient" | "transgender" | "cancer_survivor" | "medical_professional" | "vip" | "complex_case" | "challenging" | "serious" | "moderate" | "mild" | "follow_up" | null;
+                                category: "celebrity" | "male_patient" | "transgender" | "cancer_survivor" | "medical_professional" | "vip" | "complex_case" | "challenging" | "bitter" | "overseas" | "serious" | "moderate" | "mild" | "follow_up" | null;
                                 flags: components["schemas"]["ConsultationPatientFlags"];
                                 /** Format: uuid */
                                 appointmentId: string;
@@ -27183,7 +27183,7 @@ export interface paths {
         get: {
             parameters: {
                 query?: {
-                    category?: "celebrity" | "male_patient" | "transgender" | "cancer_survivor" | "medical_professional" | "vip" | "complex_case" | "challenging" | "serious" | "moderate" | "mild" | "follow_up";
+                    category?: "celebrity" | "male_patient" | "transgender" | "cancer_survivor" | "medical_professional" | "vip" | "complex_case" | "challenging" | "bitter" | "overseas" | "serious" | "moderate" | "mild" | "follow_up";
                 };
                 header?: never;
                 path: {
@@ -27270,7 +27270,7 @@ export interface paths {
         get: {
             parameters: {
                 query?: {
-                    category?: "celebrity" | "male_patient" | "transgender" | "cancer_survivor" | "medical_professional" | "vip" | "complex_case" | "challenging" | "serious" | "moderate" | "mild" | "follow_up";
+                    category?: "celebrity" | "male_patient" | "transgender" | "cancer_survivor" | "medical_professional" | "vip" | "complex_case" | "challenging" | "bitter" | "overseas" | "serious" | "moderate" | "mild" | "follow_up";
                 };
                 header?: never;
                 path: {
@@ -43389,7 +43389,7 @@ export interface components {
                     /** @enum {string|null} */
                     financialAssistance: "off_25" | "off_50" | "complimentary" | null;
                     /** @enum {string|null} */
-                    category: "celebrity" | "male_patient" | "transgender" | "cancer_survivor" | "medical_professional" | "vip" | "complex_case" | "challenging" | "serious" | "moderate" | "mild" | "follow_up" | null;
+                    category: "celebrity" | "male_patient" | "transgender" | "cancer_survivor" | "medical_professional" | "vip" | "complex_case" | "challenging" | "bitter" | "overseas" | "serious" | "moderate" | "mild" | "follow_up" | null;
                 };
                 /**
                  * Format: date-time
@@ -44175,7 +44175,7 @@ export interface components {
         };
         ConsultationCategoryChange: {
             /** @enum {string|null} */
-            category: "celebrity" | "male_patient" | "transgender" | "cancer_survivor" | "medical_professional" | "vip" | "complex_case" | "challenging" | null;
+            category: "celebrity" | "male_patient" | "transgender" | "cancer_survivor" | "medical_professional" | "vip" | "complex_case" | "challenging" | "bitter" | "overseas" | null;
         };
         ConsultationPatientFlags: {
             loyalPatient: boolean;
@@ -44221,7 +44221,7 @@ export interface components {
             /** @enum {string} */
             status: "open" | "completed";
             /** @enum {string|null} */
-            category: "celebrity" | "male_patient" | "transgender" | "cancer_survivor" | "medical_professional" | "vip" | "complex_case" | "challenging" | "serious" | "moderate" | "mild" | "follow_up" | null;
+            category: "celebrity" | "male_patient" | "transgender" | "cancer_survivor" | "medical_professional" | "vip" | "complex_case" | "challenging" | "bitter" | "overseas" | "serious" | "moderate" | "mild" | "follow_up" | null;
             flags: components["schemas"]["ConsultationPatientFlags"];
             /** Format: uuid */
             appointmentId: string;
@@ -45047,7 +45047,7 @@ export interface components {
             /** @enum {string} */
             status: "open" | "completed";
             /** @enum {string|null} */
-            category: "celebrity" | "male_patient" | "transgender" | "cancer_survivor" | "medical_professional" | "vip" | "complex_case" | "challenging" | "serious" | "moderate" | "mild" | "follow_up" | null;
+            category: "celebrity" | "male_patient" | "transgender" | "cancer_survivor" | "medical_professional" | "vip" | "complex_case" | "challenging" | "bitter" | "overseas" | "serious" | "moderate" | "mild" | "follow_up" | null;
             flags: components["schemas"]["ConsultationPatientFlags"];
             /** Format: uuid */
             appointmentId: string;
@@ -45183,7 +45183,7 @@ export interface components {
                 /** Format: uuid */
                 consultationId: string | null;
                 /** @enum {string|null} */
-                category: "celebrity" | "male_patient" | "transgender" | "cancer_survivor" | "medical_professional" | "vip" | "complex_case" | "challenging" | "serious" | "moderate" | "mild" | "follow_up" | null;
+                category: "celebrity" | "male_patient" | "transgender" | "cancer_survivor" | "medical_professional" | "vip" | "complex_case" | "challenging" | "bitter" | "overseas" | "serious" | "moderate" | "mild" | "follow_up" | null;
             }[];
             sales: {
                 /** Format: uuid */
@@ -45212,6 +45212,8 @@ export interface components {
                     vip?: number;
                     complex_case?: number;
                     challenging?: number;
+                    bitter?: number;
+                    overseas?: number;
                     serious?: number;
                     moderate?: number;
                     mild?: number;

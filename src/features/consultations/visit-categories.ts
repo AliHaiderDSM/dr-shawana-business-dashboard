@@ -23,6 +23,8 @@ export const VISIT_CATEGORIES: VisitCategoryOption<SettableConsultationCategory>
     tone: 'border-destructive bg-destructive-soft text-destructive',
   },
   { value: 'challenging', label: 'Challenging', tone: 'border-chart-5 bg-chart-5/10 text-chart-5' },
+  { value: 'bitter', label: 'Bitter', tone: 'border-chart-1 bg-chart-1/10 text-chart-1' },
+  { value: 'overseas', label: 'Overseas', tone: 'border-chart-3 bg-chart-3/10 text-chart-3' },
 ];
 
 export const OLD_VISIT_CATEGORIES: VisitCategoryOption[] = [
