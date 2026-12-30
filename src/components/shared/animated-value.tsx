@@ -19,9 +19,14 @@ export function AnimateInView({ className, children }: { className?: string; chi
       const frame = requestAnimationFrame(() => setSeen(true));
       return () => cancelAnimationFrame(frame);
     }
-    const observer = new IntersectionObserver(([entry]) => setSeen(entry?.isIntersecting ?? false), {
-      rootMargin: '0px 0px -15% 0px',
-    });
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry?.isIntersecting) return;
+        setSeen(true);
+        observer.disconnect();
+      },
+      { rootMargin: '0px 0px -15% 0px' },
+    );
     observer.observe(element);
     return () => observer.disconnect();
   }, []);
@@ -75,6 +80,18 @@ export function useCountUp(target: number, duration = COUNT_MS) {
 }
 
 export function AnimatedMoney({ value }: { value: number | string }) {
-  const shown = useCountUp(Number(value) || 0);
-  return <>{formatMoney(Math.round(shown * 100) / 100)}</>;
+  const target = Number(value) || 0;
+  const shown = useCountUp(target);
+  const settled = shown === target;
+  return (
+    <span className="inline-grid whitespace-nowrap tabular-nums">
+      <span aria-hidden className="invisible col-start-1 row-start-1">
+        {formatMoney(target)}
+      </span>
+      <span aria-hidden className="col-start-1 row-start-1 justify-self-end">
+        {formatMoney(settled ? target : Math.round(shown))}
+      </span>
+      <span className="sr-only">{formatMoney(target)}</span>
+    </span>
+  );
 }

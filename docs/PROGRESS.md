@@ -12,6 +12,11 @@
 | D7 — Accounts, reports and dashboards                          | Done   | 2026-10-01 |
 | D8 — Polish and deployment                                     | Next   |            |
 
+## Home: animate once per visit, steady numbers (2026-12-30)
+
+- `AnimateInView` plays once, the first time the section scrolls into view after the page opens, then stops watching; scrolling back no longer replays it.
+- `AnimatedMoney` keeps the width of the final amount (an invisible copy in the same grid cell), counts in whole rupees with tabular digits, and shows the exact amount at the end, so cards and rows no longer shift or flicker while counting.
+
 ## Follow-ups: blue rows for lab results uploaded (2026-12-30)
 
 - Super Admin, Treatment plan filter = Labs ordered: rows with `labResultsUploaded` are blue (`bg-info-soft`), ahead of the green follow-up done colour.
