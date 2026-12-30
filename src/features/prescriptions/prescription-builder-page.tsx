@@ -16,8 +16,6 @@ import { DetailSkeleton } from '@/components/shared/skeletons';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
-import { Input } from '@/components/ui/input';
-import { Textarea } from '@/components/ui/textarea';
 import { useConsultation } from '@redux/features/consultations';
 import { doctorsApi, useMyDoctorProfile } from '@redux/features/doctors';
 import { patientsApi, usePatientSearch } from '@redux/features/patients';
@@ -96,15 +94,12 @@ function splitGroup(entries: CatalogItem[]) {
   return { choices, startOptions: entries.filter(isStartOption), howToUse };
 }
 
-function CatalogItemRow({ item, fixed }: { item: CatalogItem; fixed: boolean }) {
+function CatalogItemRow({ item }: { item: CatalogItem }) {
   const form = useFormContext<Values>();
   const state = useWatch({ control: form.control, name: `items.${item.id}` }) as ItemState | undefined;
   const selected = state?.selected ?? false;
-  const detailed =
-    item.category === 'bhrt' ||
-    item.category === 'supplement' ||
-    item.category === 'medicine' ||
-    item.category === 'glp';
+  const shownDose = (selected ? state?.dose.trim() : '') || item.defaultDose;
+  const shownHowToUse = !item.defaultDose && item.category === 'bhrt' ? item.defaultInstructions : null;
   return (
     <div
       className={cn(
@@ -122,39 +117,13 @@ function CatalogItemRow({ item, fixed }: { item: CatalogItem; fixed: boolean }) 
         />
         <span className="min-w-0 flex-1">
           <span className="font-medium">{item.name}</span>
-          {fixed && selected && state?.dose.trim() ? (
-            <span className="block text-xs text-muted-foreground">{state.dose}</span>
-          ) : item.defaultDose && (!selected || fixed) ? (
-            <span className="block text-xs text-muted-foreground">{item.defaultDose}</span>
-          ) : !item.defaultDose &&
-            item.category === 'bhrt' &&
-            item.defaultInstructions &&
-            (!selected || fixed) ? (
-            <span className="block text-xs text-muted-foreground">{item.defaultInstructions}</span>
+          {shownDose ? (
+            <span className="block text-xs text-muted-foreground">{shownDose}</span>
+          ) : shownHowToUse ? (
+            <span className="block text-xs text-muted-foreground">{shownHowToUse}</span>
           ) : null}
         </span>
       </label>
-      {selected && detailed && !fixed ? (
-        <div className="space-y-2 border-t px-3 py-2.5">
-          <Input
-            aria-label={`${item.name} dose`}
-            placeholder="Dose"
-            value={state?.dose ?? ''}
-            onChange={(e) => form.setValue(`items.${item.id}.dose`, e.target.value, { shouldDirty: true })}
-          />
-          {item.category === 'bhrt' || item.defaultInstructions ? (
-            <Textarea
-              aria-label={`${item.name} instructions`}
-              placeholder="How to use"
-              rows={2}
-              value={state?.instructions ?? ''}
-              onChange={(e) =>
-                form.setValue(`items.${item.id}.instructions`, e.target.value, { shouldDirty: true })
-              }
-            />
-          ) : null}
-        </div>
-      ) : null}
     </div>
   );
 }
@@ -376,7 +345,7 @@ function Builder({
                       </div>
                       <div className={grid}>
                         {choices.map((entry) => (
-                          <CatalogItemRow key={entry.id} item={entry} fixed={isDoctor} />
+                          <CatalogItemRow key={entry.id} item={entry} />
                         ))}
                       </div>
                       {howToUse.length || startOptions.length ? (
@@ -390,7 +359,7 @@ function Builder({
                           {startOptions.length ? (
                             <div className={grid}>
                               {startOptions.map((entry) => (
-                                <CatalogItemRow key={entry.id} item={entry} fixed={isDoctor} />
+                                <CatalogItemRow key={entry.id} item={entry} />
                               ))}
                             </div>
                           ) : null}
@@ -504,7 +473,7 @@ export function PrescriptionBuilderPage() {
       </Button>
       <PageHeader
         title={id ? `Edit prescription #${prescription.data?.prescriptionNo ?? ''}` : 'New prescription'}
-        description="Tick what the patient needs. Dose and instructions start from the catalog defaults."
+        description="Tick what the patient needs. Dose and instructions come from the catalog and cannot be changed here."
       />
       <Builder
         key={prescription.data?.id ?? 'new'}

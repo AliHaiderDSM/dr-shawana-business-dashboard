@@ -1,3 +1,4 @@
+import { AnimatedMoney, useGrowIn } from '@/components/shared/animated-value';
 import { ChevronDown } from 'lucide-react';
 import { useState } from 'react';
 import { ErrorState } from '@/components/shared/error-state';
@@ -182,15 +183,16 @@ function StackedBar({
   className: string;
   labelled?: boolean;
 }) {
+  const grown = useGrowIn();
   const segments = segmentsOf(rows.map((row) => row.part)).filter(({ value }) => value > 0);
   const filled = segments.reduce((total, { value }) => total + value, 0);
   return (
     <span className={cn('block overflow-hidden rounded-full bg-bar-track', className)}>
       <span
-        className="flex h-full gap-0.5 overflow-hidden rounded-full"
+        className="flex h-full gap-0.5 overflow-hidden rounded-full transition-[width] duration-700 ease-out"
         style={{
-          width: max > 0 ? `${Math.min(100, (filled / max) * 100)}%` : 0,
-          minWidth: filled > 0 ? segments.length * 6 : 0,
+          width: grown && max > 0 ? `${Math.min(100, (filled / max) * 100)}%` : 0,
+          minWidth: grown && filled > 0 ? segments.length * 6 : 0,
         }}
       >
         {segments.map(({ kind, value }) => (
@@ -235,7 +237,7 @@ function GroupRow({
         <span className="flex items-center justify-between gap-3 text-sm font-semibold">
           <span className="truncate">{group.name}</span>
           <span className="flex items-center gap-2 tabular-nums">
-            {formatMoney(amount)}
+            <AnimatedMoney value={amount} />
             <span className="w-12 text-right text-xs font-medium text-muted-foreground">
               {percent(amount, total)}
             </span>
@@ -255,7 +257,9 @@ function GroupRow({
                   {row.name}
                   {row.note ? <span className="ml-2 text-xs text-muted-foreground">{row.note}</span> : null}
                 </span>
-                <span className="font-medium tabular-nums">{formatMoney(row.part.amount)}</span>
+                <span className="font-medium tabular-nums">
+                  <AnimatedMoney value={row.part.amount} />
+                </span>
                 <span className="w-12 text-right text-xs text-muted-foreground tabular-nums">
                   {percent(Number(row.part.amount), total)}
                 </span>
@@ -310,7 +314,9 @@ function Amount({ label, value, note }: { label: string; value: number | string;
   return (
     <div>
       <div className="text-xs text-muted-foreground">{label}</div>
-      <div className="mt-1 text-2xl font-semibold tabular-nums">{formatMoney(value)}</div>
+      <div className="mt-1 text-2xl font-semibold tabular-nums">
+        <AnimatedMoney value={value} />
+      </div>
       {note ? <div className="mt-1 text-xs text-muted-foreground tabular-nums">{note}</div> : null}
     </div>
   );

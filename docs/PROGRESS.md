@@ -12,6 +12,12 @@
 | D7 — Accounts, reports and dashboards                          | Done   | 2026-10-01 |
 | D8 — Polish and deployment                                     | Next   |            |
 
+## Prescription dose locked for all; By Branch online card follows its period; animated bars and amounts (2026-12-30)
+
+- Prescription builder: catalog items show their dose and instructions read only for every role (no dose or how-to-use inputs).
+- By Branch: the Online sales card uses the section's own Month / Dates filter.
+- By Branch and Revenue contribution: bars grow from the left on mount and amounts count up (`components/shared/animated-value.tsx`: `useGrowIn`, `useCountUp`, `AnimatedMoney`); off when the system asks for reduced motion.
+
 ## Treatment history: Imaging tab (2026-12-30)
 
 - Treatment history shows an Imaging tab (imaging added in the doctor app). Editing a plan's medicines or blood work keeps its imaging (`plan-sheet.tsx`).

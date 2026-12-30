@@ -1,6 +1,7 @@
 import { Building2 } from 'lucide-react';
 import { type ReactNode } from 'react';
 import { Link } from 'react-router';
+import { AnimatedMoney, useGrowIn } from '@/components/shared/animated-value';
 import { ErrorState } from '@/components/shared/error-state';
 import { Skeleton } from '@/components/ui/skeleton';
 import { formatCompactMoney, formatCount, formatMoney } from '@/lib/format';
@@ -35,14 +36,15 @@ interface Measure {
 }
 
 function MeasureLine({ value, bar, max, muted = false }: Measure) {
+  const grown = useGrowIn();
   return (
     <span className="grid grid-cols-[minmax(0,1fr)_6rem] items-center gap-x-3">
       <span className="block h-2 overflow-hidden rounded-sm bg-bar-track">
         <span
-          className={cn('block h-full rounded-r-sm transition-[width] duration-500', bar)}
+          className={cn('block h-full rounded-r-sm transition-[width] duration-700 ease-out', bar)}
           style={{
-            width: `${Math.min(100, Math.max(0, (value / max) * 100))}%`,
-            minWidth: value > 0 ? 3 : 0,
+            width: grown ? `${Math.min(100, Math.max(0, (value / max) * 100))}%` : 0,
+            minWidth: grown && value > 0 ? 3 : 0,
           }}
         />
       </span>
@@ -53,7 +55,7 @@ function MeasureLine({ value, bar, max, muted = false }: Measure) {
           value === 0 && 'font-normal text-muted-foreground',
         )}
       >
-        {formatMoney(value)}
+        <AnimatedMoney value={value} />
       </span>
     </span>
   );
@@ -128,7 +130,8 @@ function DoctorBar({ part, figures, max }: { part: ContributionPart; figures?: D
       ],
     },
   ];
-  const total = formatMoney(office + online + appointmentPay);
+  const sum = office + online + appointmentPay;
+  const total = formatMoney(sum);
   return (
     <div className={cn(ROW, 'py-1.5')}>
       <span className="truncate text-xs text-muted-foreground" title={name}>
@@ -147,13 +150,17 @@ function DoctorBar({ part, figures, max }: { part: ContributionPart; figures?: D
         >
           <span className="flex justify-between gap-3 text-xs font-semibold tabular-nums">
             <span>Total</span>
-            <span>{total}</span>
+            <span>
+              <AnimatedMoney value={sum} />
+            </span>
           </span>
         </HoverFacts>
         {figures ? (
           <div className="flex justify-between gap-3 py-0.5 text-xs text-muted-foreground tabular-nums">
             <span>Commission ({Number(figures.commissionPercent)}%)</span>
-            <span>{formatMoney(figures.commission)}</span>
+            <span>
+              <AnimatedMoney value={figures.commission} />
+            </span>
           </div>
         ) : null}
       </div>
@@ -243,7 +250,9 @@ function BranchCard({
             <span>
               Total <span className="text-xs font-normal text-muted-foreground">without online sales</span>
             </span>
-            <span className="tabular-nums">{formatMoney(officeSales + appointmentPay)}</span>
+            <span className="tabular-nums">
+              <AnimatedMoney value={officeSales + appointmentPay} />
+            </span>
           </div>
         </div>
         {doctors.length ? (
@@ -287,7 +296,7 @@ export function BranchDoctors({
   year: number;
   period: DashboardPeriod;
   overview: DashboardData;
-  lastCard?: ReactNode;
+  lastCard?: (shown: DashboardData) => ReactNode;
 }) {
   const section = useSectionPeriod(overview, period);
   const query = useDashboard(year, section.period);
@@ -352,10 +361,10 @@ export function BranchDoctors({
               max={max}
             />
           ))}
-          {lastCard}
+          {lastCard?.(data)}
         </div>
       )}
-      {groups.length === 0 ? lastCard : null}
+      {data && groups.length === 0 ? lastCard?.(data) : null}
     </section>
   );
 }

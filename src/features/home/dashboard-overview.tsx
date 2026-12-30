@@ -1109,11 +1109,12 @@ export function DashboardOverview() {
   const branchRows = hasCharts && data.byBranch?.length ? data.byBranch : null;
   const topProducts = data.charts.productSales ? <TopProducts key="top" /> : null;
   const branchInsights = [topProducts, today, data.doctorsByBranch ? null : pending].filter(Boolean);
-  const onlineSales = data.onlineSales ? (
-    <OnlineSalesCard online={data.onlineSales} label={periodLabel(data)} />
-  ) : branchRows ? (
-    <OnlineSalesByBranch rows={branchRows} label={periodLabel(data)} />
-  ) : null;
+  const onlineSalesOf = (shown: DashboardData) => {
+    const rows = hasCharts && shown.byBranch?.length ? shown.byBranch : null;
+    if (shown.onlineSales) return <OnlineSalesCard online={shown.onlineSales} label={periodLabel(shown)} />;
+    return rows ? <OnlineSalesByBranch rows={rows} label={periodLabel(shown)} /> : null;
+  };
+  const onlineSales = onlineSalesOf(data);
   const sideCard = data.doctorsByBranch ? pending : onlineSales;
   const insights = [
     topProducts,
@@ -1204,7 +1205,7 @@ export function DashboardOverview() {
             />
           ))}
           {data.doctorsByBranch ? (
-            <BranchDoctors year={year} period={period} overview={data} lastCard={onlineSales} />
+            <BranchDoctors year={year} period={period} overview={data} lastCard={onlineSalesOf} />
           ) : null}
           {data.contribution ? (
             <div className="mb-60">
