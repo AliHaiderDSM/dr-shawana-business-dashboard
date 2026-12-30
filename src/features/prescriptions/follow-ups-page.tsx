@@ -136,6 +136,7 @@ export function FollowUpsPage() {
     diagnosis: list.filters.menopauseStage === OTHER_DIAGNOSES_STAGE ? list.filters.diagnosis : undefined,
     ...(isSuperAdmin ? {} : Object.fromEntries(CLINICAL_FILTER_NAMES.map((name) => [name, undefined]))),
   });
+  const labsFilter = isSuperAdmin && list.filters.treatment === 'labs_ordered';
   const branches = useBranchOptions(isSuperAdmin);
   const branchOptions = selectableBranchOptions(branches.data).map((b) => ({ value: b.id, label: b.name }));
   const doctors = doctorsApi.useOptions(
@@ -376,7 +377,13 @@ export function FollowUpsPage() {
         inlineToolbar
         exportFileName="follow-up-patients"
         onRowClick={(r) => void navigate(`/follow-ups/patients/${r.patient.id}`)}
-        rowClassName={(r) => (r.followUpDone ? 'bg-success-soft hover:bg-success-soft' : undefined)}
+        rowClassName={(r) =>
+          labsFilter && r.labResultsUploaded
+            ? 'bg-info-soft hover:bg-info-soft'
+            : r.followUpDone
+              ? 'bg-success-soft hover:bg-success-soft'
+              : undefined
+        }
         emptyTitle="No follow-ups"
         emptyDescription="Follow up dates come from prescriptions. Change the dates or filters."
         toolbar={

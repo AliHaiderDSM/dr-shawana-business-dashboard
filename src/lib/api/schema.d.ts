@@ -44096,6 +44096,8 @@ export interface components {
                  */
                 lastMessageAt: string | null;
             };
+            /** @description The latest Clinical Remarks have Labs ordered and a medical record was uploaded after that visit was saved */
+            labResultsUploaded: boolean;
             /** @description The next appointment after the prescription is completed */
             followUpDone: boolean;
             doctor: {

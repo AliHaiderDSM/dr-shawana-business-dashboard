@@ -12,6 +12,10 @@
 | D7 — Accounts, reports and dashboards                          | Done   | 2026-10-01 |
 | D8 — Polish and deployment                                     | Next   |            |
 
+## Follow-ups: blue rows for lab results uploaded (2026-12-30)
+
+- Super Admin, Treatment plan filter = Labs ordered: rows with `labResultsUploaded` are blue (`bg-info-soft`), ahead of the green follow-up done colour.
+
 ## Receive a return: unlabelled pieces and Expired (2026-12-30)
 
 - Receive a return: a labelled product sold without labels shows a "without label" quantity (up to `unlabelled`) next to the label picker, so old sales can be returned. The Exchange dialog follows the same rule.
