@@ -12,6 +12,10 @@
 | D7 — Accounts, reports and dashboards                          | Done   | 2026-10-01 |
 | D8 — Polish and deployment                                     | Next   |            |
 
+## Consultation: Clinical Remarks carried from the last filled visit (2026-12-29)
+
+- Clinical Remarks start from the latest earlier visit that has remarks filled in, not just the latest visit. Visits with only an appointment remark (an empty Clinical Remarks made by the posSoft remarks fix) are skipped, so a follow up opens with the last real remarks, editable before saving. `consultation-page.tsx` (`carriedFrom`).
+
 ## Follow-ups: Referred to specialist in the Treatment plan filter (2026-12-29)
 
 - Super Admin's Treatment plan filter on Follow-up Patients also offers Referred to specialist.

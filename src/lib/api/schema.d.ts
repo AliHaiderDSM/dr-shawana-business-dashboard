@@ -43695,6 +43695,8 @@ export interface components {
                 /** @enum {string} */
                 status: "submitted" | "in_review" | "in_progress" | "resolved" | "closed";
                 note: string | null;
+                /** @description The patient message (when sent) or the reply given with this update */
+                message: string | null;
                 byPatient: boolean;
                 by?: string;
                 at: string;

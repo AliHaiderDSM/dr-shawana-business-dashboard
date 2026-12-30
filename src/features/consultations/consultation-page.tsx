@@ -184,10 +184,24 @@ const KEPT_FROM_ANY_VISIT: Partial<Record<SectionKey, string[]>> = {
   basic_info: ['education', 'occupation', 'husbandOccupation'],
 };
 
+const SKIP_EMPTY_VISITS: SectionKey[] = ['clinical_assessment'];
+
 const hasText = (value: unknown) => typeof value === 'string' && value.trim() !== '';
+const hasValue = (value: unknown) =>
+  hasText(value) || (Array.isArray(value) && value.length > 0) || typeof value === 'number';
+
+function carriedFrom(key: SectionKey, earlier: PreviousEntry[]) {
+  if (!SKIP_EMPTY_VISITS.includes(key)) return earlier[0] ?? null;
+  const skip = new Set(NOT_CARRIED[key] ?? []);
+  return (
+    earlier.find((entry) => Object.entries(entry.data).some(([k, v]) => !skip.has(k) && hasValue(v))) ??
+    earlier[0] ??
+    null
+  );
+}
 
 function startFrom(key: SectionKey, saved: unknown, earlier: PreviousEntry[], isFollowup = false) {
-  const last = saved && !isFollowup ? null : (earlier[0] ?? null);
+  const last = saved && !isFollowup ? null : carriedFrom(key, earlier);
   if (!last) return { from: null, data: {} as FormValues };
   const skip = new Set(NOT_CARRIED[key] ?? []);
   const kept = (KEPT_FROM_ANY_VISIT[key] ?? []).flatMap((field) => {
