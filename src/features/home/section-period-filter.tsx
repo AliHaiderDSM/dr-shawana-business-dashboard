@@ -52,7 +52,7 @@ export function SectionPeriodFilter({
   const chooseMode = (next: Mode) => {
     if (next === mode) return;
     setMode(next);
-    onChange(null);
+    onChange(next === 'range' ? { kind: 'range', from: today, to: today } : null);
   };
 
   const chooseRange = ({ from, to }: { from?: string; to?: string }) => {

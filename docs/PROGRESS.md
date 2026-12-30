@@ -12,6 +12,14 @@
 | D7 — Accounts, reports and dashboards                          | Done   | 2026-10-01 |
 | D8 — Polish and deployment                                     | Next   |            |
 
+## Dashboard: no flicker on section filters, animate in view, Dates start today, thin scrollbar (2026-12-30)
+
+- By Branch and Revenue contribution keep showing the last figures (slightly faded) while a new period loads, instead of a skeleton.
+- Bars and amounts animate each time the section scrolls into view (`AnimateInView`), and from the old to the new figure when the filter changes.
+- Picking Dates selects today right away.
+- Top products list uses a thin theme scrollbar (`scrollbar-thin` utility in `index.css`) with more room right of the bars.
+- Booked today shows Al-Latif Center (online sales) as its own row.
+
 ## Prescription dose locked for all; By Branch online card follows its period; animated bars and amounts (2026-12-30)
 
 - Prescription builder: catalog items show their dose and instructions read only for every role (no dose or how-to-use inputs).

@@ -1,7 +1,7 @@
 import { Building2 } from 'lucide-react';
 import { type ReactNode } from 'react';
 import { Link } from 'react-router';
-import { AnimatedMoney, useGrowIn } from '@/components/shared/animated-value';
+import { AnimatedMoney, AnimateInView, useGrowIn } from '@/components/shared/animated-value';
 import { ErrorState } from '@/components/shared/error-state';
 import { Skeleton } from '@/components/ui/skeleton';
 import { formatCompactMoney, formatCount, formatMoney } from '@/lib/format';
@@ -300,7 +300,8 @@ export function BranchDoctors({
 }) {
   const section = useSectionPeriod(overview, period);
   const query = useDashboard(year, section.period);
-  const data = query.currentData;
+  const data = query.data;
+  const refreshing = query.isFetching && !query.currentData;
   const groups = data?.doctorsByBranch ?? [];
   const totalsOf = new Map((data?.byBranch ?? []).map((b) => [b.branch, b]));
   const partsOf = new Map(
@@ -350,7 +351,12 @@ export function BranchDoctors({
           No doctor activity in {label}
         </div>
       ) : (
-        <div className="grid gap-4 lg:grid-cols-2 2xl:grid-cols-3">
+        <AnimateInView
+          className={cn(
+            'grid gap-4 transition-opacity lg:grid-cols-2 2xl:grid-cols-3',
+            refreshing && 'opacity-70',
+          )}
+        >
           {groups.map((group) => (
             <BranchCard
               key={group.branch}
@@ -362,7 +368,7 @@ export function BranchDoctors({
             />
           ))}
           {lastCard?.(data)}
-        </div>
+        </AnimateInView>
       )}
       {data && groups.length === 0 ? lastCard?.(data) : null}
     </section>

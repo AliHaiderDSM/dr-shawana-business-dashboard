@@ -1,4 +1,4 @@
-import { AnimatedMoney, useGrowIn } from '@/components/shared/animated-value';
+import { AnimatedMoney, AnimateInView, useGrowIn } from '@/components/shared/animated-value';
 import { ChevronDown } from 'lucide-react';
 import { useState } from 'react';
 import { ErrorState } from '@/components/shared/error-state';
@@ -380,7 +380,8 @@ export function RevenueContribution({
 }) {
   const section = useSectionPeriod(overview, period);
   const query = useDashboard(year, section.period);
-  const contribution = query.currentData && withAppointments(query.currentData);
+  const contribution = query.data && withAppointments(query.data);
+  const refreshing = query.isFetching && !query.currentData;
   const label = section.label;
 
   return (
@@ -392,10 +393,10 @@ export function RevenueContribution({
         </div>
         <SectionPeriodFilter overview={overview} picked={section.picked} onChange={section.setPicked} />
       </header>
-      <div className="space-y-5 p-5">
+      <AnimateInView className={cn('space-y-5 p-5 transition-opacity', refreshing && 'opacity-70')}>
         {contribution ? (
           <>
-            <RevenueTotal data={contribution} appointments={query.currentData?.appointments?.month.count} />
+            <RevenueTotal data={contribution} appointments={query.data?.appointments?.month.count} />
             <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground">
               {Object.values(KINDS).map(({ label: name, color }) => (
                 <span key={name} className="inline-flex items-center gap-1.5">
@@ -411,7 +412,7 @@ export function RevenueContribution({
         ) : (
           <Skeleton className="h-80 w-full rounded-lg" />
         )}
-      </div>
+      </AnimateInView>
     </section>
   );
 }

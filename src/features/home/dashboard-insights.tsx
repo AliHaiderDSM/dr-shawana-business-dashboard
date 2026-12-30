@@ -117,7 +117,7 @@ export function TopProducts() {
         </p>
       ) : (
         <div className="relative min-h-72 flex-1">
-          <ol className="absolute inset-0 space-y-3 overflow-y-auto pr-2">
+          <ol className="absolute inset-0 scrollbar-thin space-y-3 overflow-y-auto pr-5">
             {totals.map((p, index) => (
               <li key={p.name} className="space-y-1">
                 <div className="flex items-baseline justify-between gap-3 text-sm">
