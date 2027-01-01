@@ -12,6 +12,10 @@
 | D7 — Accounts, reports and dashboards                          | Done   | 2026-10-01 |
 | D8 — Polish and deployment                                     | Next   |            |
 
+## Reports open on the current month (2027-01-01)
+
+- Every report opened from the Reports page (Delivery Report too) starts with the current month (first to last day) in the date filter. The dates can still be changed or cleared.
+
 ## Home: animate once per visit, steady numbers (2026-12-30)
 
 - `AnimateInView` plays once, the first time the section scrolls into view after the page opens, then stops watching; scrolling back no longer replays it.
