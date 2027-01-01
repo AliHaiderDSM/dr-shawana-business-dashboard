@@ -9,7 +9,7 @@ import { Button } from '@/components/ui/button';
 import { useAuth } from '@/lib/auth/auth-context';
 import { roleLabel } from '@/features/staff/constants';
 import { useHasDispatch, useInDispatch, useInWarehouse } from '@/lib/auth/branches';
-import { visibleMenu } from '@/lib/permissions/menu';
+import { menuHref, visibleMenu } from '@/lib/permissions/menu';
 import { DashboardOverview } from './dashboard-overview';
 import { DispatchOverview, KeeperOverview } from './dispatch-overview';
 
@@ -75,7 +75,7 @@ function BranchHome() {
           {links.map((item) => (
             <Link
               key={item.key}
-              to={item.path}
+              to={menuHref(item)}
               className="group flex items-center gap-3 bg-card px-5 py-4 transition-colors hover:bg-accent"
             >
               <div className="flex size-9 items-center justify-center rounded-lg border bg-background text-muted-foreground group-hover:text-foreground">

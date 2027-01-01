@@ -5,6 +5,7 @@ import { useNavigate, useSearchParams } from 'react-router';
 import { toast } from 'sonner';
 import { ConfirmDialog } from '@/components/shared/confirm-dialog';
 import { DataTable } from '@/components/shared/data-table';
+import { DateRangeFilter } from '@/components/shared/list-filters';
 import { PageHeader } from '@/components/shared/page-header';
 import { RowActions } from '@/components/shared/row-actions';
 import { StatusBadge } from '@/components/shared/status-badge';
@@ -193,17 +194,20 @@ export function PatientsPage() {
         searchPlaceholder="Phone or name"
         inlineToolbar
         toolbar={
-          <div className="relative">
-            <Hash className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
-            <Input
-              value={list.filters.patientNo ?? ''}
-              onChange={(e) => list.setFilter('patientNo', e.target.value.replace(/\D/g, '') || undefined)}
-              placeholder={`${Person} ID`}
-              inputMode="numeric"
-              className="h-9 w-40 pl-9 tabular-nums"
-              aria-label={`Search by ${person} ID`}
-            />
-          </div>
+          <>
+            <div className="relative">
+              <Hash className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
+              <Input
+                value={list.filters.patientNo ?? ''}
+                onChange={(e) => list.setFilter('patientNo', e.target.value.replace(/\D/g, '') || undefined)}
+                placeholder={`${Person} ID`}
+                inputMode="numeric"
+                className="h-9 w-40 pl-9 tabular-nums"
+                aria-label={`Search by ${person} ID`}
+              />
+            </div>
+            <DateRangeFilter list={list} placeholder="Registered on" />
+          </>
         }
         exportFileName={`${person}s`}
         onRowClick={(p) => void navigate(`/patients/${p.id}`)}

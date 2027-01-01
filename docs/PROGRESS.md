@@ -12,6 +12,12 @@
 | D7 — Accounts, reports and dashboards                          | Done   | 2026-10-01 |
 | D8 — Polish and deployment                                     | Next   |            |
 
+## Current month by default on more pages; Booked on label (2027-01-01)
+
+- Audit Log, Customers, View Sales and Patient History open on the current month when clicked from the sidebar or the home quick links (menu items with `currentMonth`, link from `menuHref`; the dates come from `currentMonthQuery` in `src/lib/format.ts`).
+- Customers has a Registered on date filter (`from`/`to` on `GET /branch/patients`).
+- Appointments: the entry date filter shows a Booked on label next to the date.
+
 ## Reports open on the current month (2027-01-01)
 
 - Every report opened from the Reports page (Delivery Report too) starts with the current month (first to last day) in the date filter. The dates can still be changed or cleared.

@@ -442,17 +442,20 @@ export function AppointmentsPage() {
                 />
               </div>
               <DateRangeFilter list={list} placeholder="Appointment date" />
-              <div className="relative">
-                <CalendarPlus className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
+              <label
+                className="flex h-9 items-center gap-2 rounded-md border bg-background pl-3 text-sm text-muted-foreground"
+                title="The date the appointment was entered"
+              >
+                <CalendarPlus className="size-4 shrink-0" />
+                Booked on
                 <Input
                   type="date"
                   value={list.filters.createdOn ?? ''}
                   onChange={(e) => list.setFilter('createdOn', e.target.value || undefined)}
-                  className="h-9 w-44 pl-9 tabular-nums"
-                  aria-label="Booked on (entry date)"
-                  title="Booked on — the date the appointment was entered"
+                  className="h-8 w-36 border-0 tabular-nums shadow-none focus-visible:ring-0"
+                  aria-label="Booked on"
                 />
-              </div>
+              </label>
               {isDoctor ? null : (
                 <FilterSelect
                   list={list}

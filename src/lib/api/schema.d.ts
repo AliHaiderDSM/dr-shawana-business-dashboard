@@ -10521,6 +10521,10 @@ export interface paths {
                     bhrtStatus?: "none" | "on" | "off" | "recommended";
                     patientNo?: number;
                     branchId?: string;
+                    /** @description Registered on or after this day (Pakistan time) */
+                    from?: string;
+                    /** @description Registered on or before this day (Pakistan time) */
+                    to?: string;
                 };
                 header?: never;
                 path?: never;

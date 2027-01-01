@@ -47,6 +47,7 @@ import {
   Smartphone,
 } from 'lucide-react';
 import type { Role } from '@/lib/api/types';
+import { currentMonthQuery } from '@/lib/format';
 import { getRegion } from '@/lib/region';
 
 export type BranchScope = 'branch' | 'platform' | 'any';
@@ -66,6 +67,7 @@ export interface MenuItem {
   showInWarehouse?: boolean;
   dispatchOnly?: boolean;
   dispatchOrSuperAdmin?: boolean;
+  currentMonth?: boolean;
   observersOnly?: boolean;
   labOrSuperAdmin?: boolean;
   notInDispatch?: boolean;
@@ -207,6 +209,7 @@ export const MENU: MenuGroup[] = [
         key: 'audit-log',
         label: 'Audit Log',
         path: '/admin/audit-log',
+        currentMonth: true,
         icon: ScrollText,
         anyOf: ['auditLogs.view'],
         scope: 'platform',
@@ -258,6 +261,7 @@ export const MENU: MenuGroup[] = [
         key: 'patients',
         label: 'Customers',
         path: '/patients',
+        currentMonth: true,
         icon: Users,
         anyOf: ['patients.view'],
         scope: 'branch',
@@ -329,6 +333,7 @@ export const MENU: MenuGroup[] = [
         key: 'patient-history',
         label: 'Patient History',
         path: '/patient-history',
+        currentMonth: true,
         icon: History,
         anyOf: ['consultations.view'],
         scope: 'branch',
@@ -352,6 +357,7 @@ export const MENU: MenuGroup[] = [
         key: 'sales',
         label: 'View Sales',
         path: '/sales',
+        currentMonth: true,
         icon: Receipt,
         badge: 'salesAwaitingApproval',
         anyOf: ['sales.view'],
@@ -775,6 +781,10 @@ export function visibleMenu(
       )
       .map((item) => ({ ...item, label: (role && item.roleLabels?.[role]) ?? item.label })),
   })).filter((group) => group.items.length > 0);
+}
+
+export function menuHref(item: MenuItem) {
+  return item.currentMonth ? `${item.path}?${currentMonthQuery()}` : item.path;
 }
 
 export function findMenuItem(pathname: string): MenuItem | undefined {

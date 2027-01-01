@@ -1,10 +1,9 @@
-import { endOfMonth, startOfMonth } from 'date-fns';
 import { ArrowUpRight } from 'lucide-react';
 import { Link } from 'react-router';
 import { EmptyState } from '@/components/shared/empty-state';
 import { PageHeader } from '@/components/shared/page-header';
 import { useAuth } from '@/lib/auth/auth-context';
-import { isoDate } from '@/lib/format';
+import { currentMonthQuery } from '@/lib/format';
 import { REPORT_ICON, REPORTS, usedInRegion, type ReportDef } from './reports-config';
 
 const GROUPS: ReportDef['group'][] = ['Sales', 'Clinic', 'Inventory', 'Finance'];
@@ -12,8 +11,7 @@ const GROUPS: ReportDef['group'][] = ['Sales', 'Clinic', 'Inventory', 'Finance']
 export function ReportsPage() {
   const { can, me, isSuperAdmin } = useAuth();
   const available = REPORTS.filter((r) => r.allowed(can, me?.role) && usedInRegion(r));
-  const now = new Date();
-  const thisMonth = new URLSearchParams({ from: isoDate(startOfMonth(now)), to: isoDate(endOfMonth(now)) });
+  const thisMonth = currentMonthQuery();
 
   return (
     <>
@@ -41,7 +39,7 @@ export function ReportsPage() {
                   {items.map((report) => (
                     <Link
                       key={report.key}
-                      to={`${report.path ?? `/reports/${report.key}`}?${thisMonth.toString()}`}
+                      to={`${report.path ?? `/reports/${report.key}`}?${thisMonth}`}
                       className="group flex gap-4 rounded-xl border bg-card p-5 shadow-xs transition-all hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-sm"
                     >
                       <span className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-primary-soft text-primary-soft-foreground">

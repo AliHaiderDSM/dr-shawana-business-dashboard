@@ -5,7 +5,7 @@ import { ScrollArea } from '@/components/ui/scroll-area';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { useAuth } from '@/lib/auth/auth-context';
 import { useHasDispatch, useInDispatch, useInWarehouse } from '@/lib/auth/branches';
-import { findMenuItem, visibleMenu } from '@/lib/permissions/menu';
+import { findMenuItem, menuHref, visibleMenu } from '@/lib/permissions/menu';
 import { cn } from '@/lib/utils';
 import { useSidebarBadges } from '@redux/features/layout';
 
@@ -56,7 +56,7 @@ export function SidebarNav({ collapsed, onNavigate }: { collapsed?: boolean; onN
             const link = (
               <NavLink
                 key={item.key}
-                to={item.path}
+                to={menuHref(item)}
                 onClick={onNavigate}
                 className={() =>
                   cn(
