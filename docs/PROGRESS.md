@@ -16,6 +16,7 @@
 
 - Audit Log, Customers, View Sales and Patient History open on the current month when clicked from the sidebar or the home quick links (menu items with `currentMonth`, link from `menuHref`; the dates come from `currentMonthQuery` in `src/lib/format.ts`).
 - Customers has a Registered on date filter (`from`/`to` on `GET /branch/patients`).
+- Customers: typing a search or a patient ID clears the Registered on dates, so old patients are found. A date can be picked again after searching.
 - Appointments: the entry date filter shows a Booked on label next to the date.
 
 ## Reports open on the current month (2027-01-01)

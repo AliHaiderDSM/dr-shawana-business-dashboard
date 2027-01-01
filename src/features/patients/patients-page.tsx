@@ -28,7 +28,20 @@ export function PatientsPage() {
   const navigate = useNavigate();
   const { can, canBookAppointments } = useAuth();
   const [params, setParams] = useSearchParams();
-  const list = useListState({ defaultSort: '-createdAt' });
+  const baseList = useListState({ defaultSort: '-createdAt' });
+  const withoutDates = (changes: Record<string, string | undefined>, searching: boolean) =>
+    baseList.setFilters(
+      searching && (baseList.filters.from || baseList.filters.to)
+        ? { ...changes, from: undefined, to: undefined }
+        : changes,
+    );
+  const list = {
+    ...baseList,
+    setSearchInput: (value: string) => {
+      baseList.setSearchInput(value);
+      if (value.trim() && (baseList.filters.from || baseList.filters.to)) withoutDates({}, true);
+    },
+  };
   const query = patientsApi.useList(list.query);
   const [remove] = patientsApi.useRemove();
   const [editing, setEditing] = useState<Patient | null>(null);
@@ -199,7 +212,10 @@ export function PatientsPage() {
               <Hash className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
               <Input
                 value={list.filters.patientNo ?? ''}
-                onChange={(e) => list.setFilter('patientNo', e.target.value.replace(/\D/g, '') || undefined)}
+                onChange={(e) => {
+                  const patientNo = e.target.value.replace(/\D/g, '') || undefined;
+                  withoutDates({ patientNo }, Boolean(patientNo));
+                }}
                 placeholder={`${Person} ID`}
                 inputMode="numeric"
                 className="h-9 w-40 pl-9 tabular-nums"

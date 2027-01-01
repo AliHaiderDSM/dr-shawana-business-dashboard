@@ -34733,7 +34733,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Counts for the red sidebar badges. Super Admin: requests waiting for a decision or to send, transfers not received yet, write-offs and discounts to approve, returns to inspect. Branch: approved or on-the-way stock requests, transfers to receive, write-offs and discounts waiting or ready, returns to inspect. */
+        /** Counts for the red sidebar badges. Super Admin: requests waiting for a decision or to send, transfers not received yet, write-offs and discounts to approve, returns to inspect. Branch: approved or on-the-way stock requests, transfers to receive, write-offs waiting or ready, discount requests waiting for a decision, returns to inspect. */
         get: {
             parameters: {
                 query?: never;
