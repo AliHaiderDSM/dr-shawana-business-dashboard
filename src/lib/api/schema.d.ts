@@ -30527,6 +30527,8 @@ export interface paths {
                     due?: "true";
                     method?: "cash" | "online";
                     accountSheetId?: string;
+                    /** @description new: the first sale of the patient (no earlier sale in any branch); repeat: the patient had an earlier sale. Deleted sales and cancelled or returned orders do not count as earlier sales. */
+                    customerType?: "new" | "repeat";
                     from?: string;
                     to?: string;
                     /** @description Only sales entered on or after this day */
