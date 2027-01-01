@@ -12,6 +12,10 @@
 | D7 — Accounts, reports and dashboards                          | Done   | 2026-10-01 |
 | D8 — Polish and deployment                                     | Next   |            |
 
+## View Sales: New / Repeat sale filter (2027-01-01)
+
+- View Sales has a New & repeat filter (`customerType`): New sale = the patient's first sale, Repeat sale = the patient bought before.
+
 ## Current month by default on more pages; Booked on label (2027-01-01)
 
 - Audit Log, Customers, View Sales and Patient History open on the current month when clicked from the sidebar or the home quick links (menu items with `currentMonth`, link from `menuHref`; the dates come from `currentMonthQuery` in `src/lib/format.ts`).

@@ -636,6 +636,16 @@ export function SalesPage() {
           <>
             <DateRangeFilter list={list} placeholder="Sale date" />
             <DateRangeFilter list={list} fromKey="enteredFrom" toKey="enteredTo" placeholder="Entered on" />
+            <FilterSelect
+              list={list}
+              name="customerType"
+              allLabel="New & repeat"
+              className="w-40"
+              options={[
+                { value: 'new', label: 'New sale' },
+                { value: 'repeat', label: 'Repeat sale' },
+              ]}
+            />
             {everyBranch ? (
               <FilterSelect
                 list={list}
