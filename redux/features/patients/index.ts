@@ -20,6 +20,7 @@ export * from './types';
 const patientsCrud = createCrud<Patient, PatientInput, PatientUpdate, PatientOption>(
   'patients',
   '/branch/patients',
+  { invalidates: ['appointments', 'sales'] },
 );
 
 export const patientsQueryApi = baseApi.injectEndpoints({
