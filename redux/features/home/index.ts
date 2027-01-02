@@ -70,12 +70,10 @@ export const {
   useGetDailyRevenueQuery,
 } = homeApi;
 
+const HOME_REFRESH = { pollingInterval: 2 * 60_000, skipPollingIfUnfocused: true };
+
 export function useBookedToday(date: string | null) {
-  return useGetBookedTodayQuery(date, {
-    pollingInterval: 60_000,
-    skipPollingIfUnfocused: true,
-    refetchOnFocus: true,
-  });
+  return useGetBookedTodayQuery(date, HOME_REFRESH);
 }
 
 export function useDailyRevenue(month: string | null) {
@@ -94,19 +92,9 @@ export function useComparedRevenue(months: string[]) {
 }
 
 export function useTopProducts(range: TopProductsRange, date: string | null, to: string | null = null) {
-  return useGetTopProductsQuery(
-    { range, date, to },
-    {
-      pollingInterval: 60_000,
-      skipPollingIfUnfocused: true,
-      refetchOnFocus: true,
-    },
-  );
+  return useGetTopProductsQuery({ range, date, to }, HOME_REFRESH);
 }
 
 export function useDashboard(year: number, period: DashboardPeriod = {}) {
-  return useGetDashboardQuery(
-    { year, from: period.from ?? null, to: period.to ?? null },
-    { pollingInterval: 60_000, skipPollingIfUnfocused: true, refetchOnFocus: true },
-  );
+  return useGetDashboardQuery({ year, from: period.from ?? null, to: period.to ?? null }, HOME_REFRESH);
 }

@@ -9,7 +9,6 @@ export const STAFF_PING_TAGS: TagType[] = [
   'sidebar-badges',
   'stock-requests',
   'incoming-stock',
-  'stock',
   'discount-requests',
   'returns',
   'patient-requests',
