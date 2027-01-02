@@ -21,7 +21,7 @@ export * from './types';
 export const doctorsApi = createCrud<Doctor, DoctorInput, DoctorUpdate, DoctorOption>(
   'doctors',
   '/branch/doctors',
-  { invalidates: ['staff'] },
+  { invalidates: ['staff', 'appointments', 'visiting-doctors'] },
 );
 
 export const doctorsQueryApi = baseApi.injectEndpoints({

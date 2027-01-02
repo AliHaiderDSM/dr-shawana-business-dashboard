@@ -12,6 +12,10 @@
 | D7 — Accounts, reports and dashboards                          | Done   | 2026-10-01 |
 | D8 — Polish and deployment                                     | Next   |            |
 
+## Doctors: fresh names after an edit (2027-01-02)
+
+- Editing or deleting a doctor also refreshes the appointment and visiting doctor lists (`appointments`, `visiting-doctors` tags).
+
 ## Patients: fresh names after an edit (2027-01-02)
 
 - Editing or deleting a patient also refreshes the appointment and sale lists (`appointments`, `sales` tags), so the patient profile tabs show the new name.
