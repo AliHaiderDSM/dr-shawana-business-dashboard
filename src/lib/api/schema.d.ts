@@ -13540,6 +13540,9 @@ export interface paths {
                     repeat?: "true" | "false";
                     search?: string;
                     enteredBy?: string;
+                    patientNo?: number;
+                    /** @description Booking date, as on the list */
+                    createdOn?: string;
                 };
                 header?: never;
                 path?: never;

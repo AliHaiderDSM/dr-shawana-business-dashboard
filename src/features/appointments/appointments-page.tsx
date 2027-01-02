@@ -61,6 +61,8 @@ const SUMMARY_KEYS = new Set([
   'repeat',
   'search',
   'enteredBy',
+  'patientNo',
+  'createdOn',
 ]);
 
 function PatientName({ name }: { name: string | undefined }) {

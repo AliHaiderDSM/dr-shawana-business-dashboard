@@ -12,6 +12,11 @@
 | D7 — Accounts, reports and dashboards                          | Done   | 2026-10-01 |
 | D8 — Polish and deployment                                     | Next   |            |
 
+## Appointments: summary filters and payment cache (2027-01-01)
+
+- The appointment summary cards follow the Patient ID and Booked on filters too.
+- Booking, payment, refund, edit and delete of an appointment refresh the account balances and reports (`account-sheets`, `reports` tags), not only the appointment lists.
+
 ## View Sales: New / Repeat sale filter (2027-01-01)
 
 - View Sales has a New & repeat filter (`customerType`): New sale = the patient's first sale, Repeat sale = the patient bought before.

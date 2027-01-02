@@ -40,11 +40,12 @@ import type {
 export * from './types';
 
 const DEPENDENTS: TagType[] = ['appointments', 'patients', 'consultations'];
+const MONEY_DEPENDENTS: TagType[] = [...DEPENDENTS, 'account-sheets', 'reports'];
 
 export const appointmentsApi = createCrud<AppointmentDetail, AppointmentInput, AppointmentUpdate>(
   'appointments',
   '/branch/appointments',
-  { invalidates: DEPENDENTS.slice(1) },
+  { invalidates: MONEY_DEPENDENTS.slice(1) },
 );
 
 export const appointmentsQueryApi = baseApi.injectEndpoints({
@@ -138,7 +139,7 @@ export const appointmentsQueryApi = baseApi.injectEndpoints({
             idempotencyHeaders(idempotencyKey),
           ),
         ),
-      invalidatesTags: (_r, error) => (error ? [] : DEPENDENTS),
+      invalidatesTags: (_r, error) => (error ? [] : MONEY_DEPENDENTS),
     }),
     changeAppointmentStatus: build.mutation<AppointmentDetail, ChangeAppointmentStatusArg>({
       queryFn: ({ id, status, remark, files }) =>
@@ -174,7 +175,7 @@ export const appointmentsQueryApi = baseApi.injectEndpoints({
             form,
           );
         }),
-      invalidatesTags: (_r, error) => (error ? [] : DEPENDENTS),
+      invalidatesTags: (_r, error) => (error ? [] : MONEY_DEPENDENTS),
     }),
     removeAppointmentPayment: build.mutation<unknown, RemoveAppointmentPaymentArg>({
       queryFn: ({ appointmentId, paymentId }) =>
@@ -185,7 +186,7 @@ export const appointmentsQueryApi = baseApi.injectEndpoints({
             }),
           ),
         ),
-      invalidatesTags: (_r, error) => (error ? [] : DEPENDENTS),
+      invalidatesTags: (_r, error) => (error ? [] : MONEY_DEPENDENTS),
     }),
     addAppointmentRefund: build.mutation<AppointmentRefund, AddAppointmentRefundArg>({
       queryFn: ({ appointmentId, body, idempotencyKey }) =>
@@ -198,7 +199,7 @@ export const appointmentsQueryApi = baseApi.injectEndpoints({
             }),
           ).then((r) => r.data as AppointmentRefund),
         ),
-      invalidatesTags: (_r, error) => (error ? [] : [...DEPENDENTS, 'account-sheets', 'reports']),
+      invalidatesTags: (_r, error) => (error ? [] : MONEY_DEPENDENTS),
     }),
     removeAppointmentRefund: build.mutation<unknown, RemoveAppointmentRefundArg>({
       queryFn: ({ appointmentId, refundId }) =>
@@ -209,7 +210,7 @@ export const appointmentsQueryApi = baseApi.injectEndpoints({
             }),
           ),
         ),
-      invalidatesTags: (_r, error) => (error ? [] : [...DEPENDENTS, 'account-sheets', 'reports']),
+      invalidatesTags: (_r, error) => (error ? [] : MONEY_DEPENDENTS),
     }),
     joinAppointmentMeeting: build.mutation<AppointmentMeetingLink, string>({
       queryFn: (appointmentId) =>
