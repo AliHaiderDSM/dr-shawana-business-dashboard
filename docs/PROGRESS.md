@@ -12,6 +12,10 @@
 | D7 — Accounts, reports and dashboards                          | Done   | 2026-10-01 |
 | D8 — Polish and deployment                                     | Next   |            |
 
+## Consultations: appointment status after completing (2027-01-02)
+
+- Marking a consultation completed or open again also refreshes the appointment lists (`appointments` tag), since the server moves the appointment between booked and completed.
+
 ## Doctors: fresh names after an edit (2027-01-02)
 
 - Editing or deleting a doctor also refreshes the appointment and visiting doctor lists (`appointments`, `visiting-doctors` tags).

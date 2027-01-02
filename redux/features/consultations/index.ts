@@ -119,7 +119,7 @@ export const consultationsApi = baseApi.injectEndpoints({
           );
         return outcome;
       },
-      invalidatesTags: (_r, error) => (error ? [] : [LIST_TAG]),
+      invalidatesTags: (_r, error) => (error ? [] : [LIST_TAG, 'appointments']),
     }),
     setConsultationCategory: build.mutation<ChangedConsultationCategory, SetConsultationCategoryArg>({
       queryFn: async ({ consultation, category }, { dispatch }) => {
